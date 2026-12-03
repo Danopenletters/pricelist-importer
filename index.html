@@ -390,6 +390,7 @@ const ICON={
  alert:'<path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17.2v.1"/>',
  arrow:'<path d="M5 12h14m-5-5 5 5-5 5"/>',
  chev:'<path d="m6 9 6 6 6-6"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.7c1.7.7 2.8 2.4 3 5.3"/>',
  layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>'};
 const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
@@ -426,8 +427,8 @@ const SAMPLE_CSV='Code,Description,Cost per m2,Retail per m2\n'+SAMPLE.map(r=>r.
 let S={lists:[],sel:{},rules:JSON.parse(JSON.stringify(DEF_RULES)),tol:{g:10,a:25},centre:'Dartford',tab:'select',opts:{hidden:true,header:false,incomplete:false},each:{type:'Discrete',unit:'Each'},seeded:{},crules:{},rscope:'centre',filt:{q:'',sup:'',cats:[],only:false,priced:false},rfilter:'all'};
 let P=null,ITEM={};
 const KEY='pricelist-importer-v1';
-function save(){if(REMOTE){cloudQueue();return}try{localStorage.setItem(KEY,JSON.stringify({lists:S.lists,sel:S.sel,rules:S.rules,crules:S.crules,tol:S.tol,centre:S.centre,opts:S.opts,each:S.each,seeded:S.seeded,demoPending:S.demoPending}))}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.lists&&d.lists.length){Object.assign(S,d);S.opts=Object.assign({hidden:true,header:false,incomplete:false},d.opts||{});S.each=Object.assign({type:'Discrete',unit:'Each'},d.each||{});if(S.each.type==='Quantity')S.each.type='Discrete';S.seeded=d.seeded||{};S.crules=d.crules||{};S.rscope='centre';for(const k in DEF_RULES)if(!S.rules[k])S.rules[k]=JSON.parse(JSON.stringify(DEF_RULES[k]));S.lists.forEach(l=>{if(l.centre===undefined)l.centre=l.sample?'Dartford':''});S.tab='select';return true}}catch(e){}return false}
+function save(){if(REMOTE){cloudQueue();return}try{localStorage.setItem(KEY,JSON.stringify({lists:S.lists,sel:S.sel,rules:S.rules,crules:S.crules,tol:S.tol,centre:S.centre,opts:S.opts,each:S.each,seeded:S.seeded,demoPending:S.demoPending,centres:CENTRES}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.lists&&d.lists.length){Object.assign(S,d);if(Array.isArray(d.centres)&&d.centres.length){CENTRES.length=0;d.centres.forEach(c=>CENTRES.push(c));delete S.centres}S.opts=Object.assign({hidden:true,header:false,incomplete:false},d.opts||{});S.each=Object.assign({type:'Discrete',unit:'Each'},d.each||{});if(S.each.type==='Quantity')S.each.type='Discrete';S.seeded=d.seeded||{};S.crules=d.crules||{};S.rscope='centre';for(const k in DEF_RULES)if(!S.rules[k])S.rules[k]=JSON.parse(JSON.stringify(DEF_RULES[k]));S.lists.forEach(l=>{if(l.centre===undefined)l.centre=l.sample?'Dartford':''});S.tab='select';return true}}catch(e){}return false}
 const vis=()=>{const own=new Set(S.lists.filter(l=>l.centre===S.centre).map(l=>l.supplier.toLowerCase()));return S.lists.filter(l=>l.centre===S.centre||(!l.centre&&!own.has(l.supplier.toLowerCase())))};
 const baseId=id=>id.replace(/^[^~|]*~/,'');
 function scopeList(l){l.centre=S.upScope==='network'?'':S.centre;if(l.centre)l.items.forEach(i=>{i.id=l.centre+'~'+baseId(i.id)});return l}
@@ -612,15 +613,15 @@ const unitTag=i=>i.pack==='roll'?'roll':i.pack==='per lm'?'per lm':isEach(i)?'ea
 /* ---------- shell ---------- */
 const NAV=[['lists','Pricelists','upload'],['select','Select materials','list'],['review','Review prices','tag'],['export','Export','export'],['rules','Markup rules','sliders']];
 function renderNav(){
- const NV=REMOTE&&isAdmin()?NAV.concat([['users','Users','users']]):NAV;
+ const NV=isAdmin()?NAV.concat([['settings','Settings','gear']]):NAV;
  const items=selItems(),n=items.length,bad=items.filter(i=>eff(i).req.length).length;
  const badge=k=>k==='select'&&n?`<span class="bd">${n}</span>`:k==='review'&&bad?`<span class="bd red" title="Rows with required blanks">${bad}</span>`:k==='review'&&n?`<span class="bd">${n}</span>`:'';
  $('#nav').innerHTML=NV.map(([k,l,i])=>`${k==='rules'?'<div class="sep"></div>':''}<button class="nv" data-tab="${k}"${S.tab===k?' aria-current="page"':''}>${ic(i,19)}${l}${badge(k)}</button>`).join('');
  $('#bnav').innerHTML=NV.map(([k,l,i])=>`<button class="bn" data-tab="${k}"${S.tab===k?' aria-current="page"':''}>${ic(i,21)}${l.replace('Select materials','Select').replace('Review prices','Review').replace('Markup rules','Rules')}${badge(k)}</button>`).join('')}
 function render(){closeMenu();renderNav();
  const CL=myCentres();$('#centreSel').innerHTML=CL.map(c=>`<option${c===S.centre?' selected':''}>${c}</option>`).join('');$('#centreSel').disabled=CL.length<2;renderAcct();
- ({lists:vLists,select:vSelect,review:vReview,export:vExport,rules:vRules,users:vUsers})[S.tab]()}
-const EYE={'Pricelists':'Step 1 · Upload','Select materials':'Step 2 · Select','Review prices':'Step 3 · Review','Export':'Step 4 · Export','Markup rules':'Settings'};
+ ({lists:vLists,select:vSelect,review:vReview,export:vExport,rules:vRules,settings:vSettings})[S.tab]()}
+const EYE={'Pricelists':'Step 1 · Upload','Select materials':'Step 2 · Select','Review prices':'Step 3 · Review','Export':'Step 4 · Export','Markup rules':'Markup'};
 const head=(t,sub,act)=>`<div class="mhead"><div>${EYE[t]?`<div class="eyebrow">${EYE[t]}</div>`:''}<h1>${t}</h1><p class="sub">${sub}</p></div><div class="row">${act||''}</div></div>`;
 
 /* ---------- pricelists ---------- */
@@ -904,6 +905,10 @@ document.addEventListener('click',e=>{
  if(t.id==='useSample'){startMap(parseCSV(SAMPLE_CSV),'Amari-sample.csv',true);return}
  if(t.id==='doImport'){doImport();return}
  if(t.id==='cancelMap'){P=null;render();return}
+ if(t.dataset.settab){S.setTab=t.dataset.settab;vSettings();return}
+ if(t.dataset.plcopy){const sel=$('#cp-'+t.dataset.plcopy);if(!sel||!sel.value){toast('Choose a centre to copy to');return}copyListTo(t.dataset.plcopy,sel.value);return}
+ if(t.dataset.pldel){if(!t.dataset.arm){t.dataset.arm='1';t.textContent='Click again to remove';t.classList.add('pri');setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='Remove';t.classList.remove('pri')}},3500);return}removeListId(t.dataset.pldel);return}
+ if(t.id==='addCentre'){const n=$('#newCentre').value.trim();if(!n)return;if(CENTRES.some(c=>c.toLowerCase()===n.toLowerCase())){toast('That centre exists');return}if(/[~|]/.test(n)){toast('Centre names cannot contain ~ or |');return}CENTRES.push(n);CENTRES.sort();save();render();toast('Added '+n);return}
  if(t.dataset.copy){copyList(t.dataset.copy);return}
  if(t.dataset.share){shareList(t.dataset.share);return}
  if(t.dataset.rm){S.lists=S.lists.filter(l=>l.id!==t.dataset.rm);indexItems();for(const c in S.sel)for(const id in S.sel[c])if(!ITEM[id])delete S.sel[c][id];save();render();return}
@@ -941,6 +946,7 @@ document.addEventListener('keydown',e=>{
 function OVR_SET(id){const s=S.sel[S.centre]=S.sel[S.centre]||{};return s[id]=s[id]||{}}
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset&&t.dataset.uf){setUser(t);return}
+ if(t.dataset&&t.dataset.plnote){const l=S.lists.find(x=>x.id===t.dataset.plnote);if(l){l.note=t.value.trim();save()}return}
  if(t.dataset&&t.dataset.c!==undefined){const tr=t.closest('tr'),id=tr&&tr.dataset.id;if(!id||!(S.sel[S.centre]||{})[id])return;const c=+t.dataset.c,ov=OVR_SET(id);ov.cols=ov.cols||{};const e0=eff(ITEM[id]),def=tplBase(ITEM[id],e0)[c];
   if(String(t.value)===String(def))delete ov.cols[c];else ov.cols[c]=t.value;
   if(c===20){const u=DEFU[t.value]||'',d2=tplBase(ITEM[id],e0)[21];if(u===String(d2))delete ov.cols[21];else ov.cols[21]=u}
@@ -1035,7 +1041,7 @@ async function loadRemote(user){
   S.sel={};sl.forEach(r=>{(S.sel[r.centre]=S.sel[r.centre]||{})[r.item_id]=r.ov||{}});
   S.rules=JSON.parse(JSON.stringify(DEF_RULES));S.crules={};
   ru.forEach(r=>{if(r.scope==='network')S.rules[r.category]=r.data;else(S.crules[r.scope]=S.crules[r.scope]||{})[r.category]=r.data});
-  se.filter(r=>r.scope==='network').forEach(r=>{if(r.key==='tol')S.tol=r.value;else if(r.key==='each')S.each=r.value;else if(r.key==='seeded')S.seeded=r.value||{}});
+  se.filter(r=>r.scope==='network').forEach(r=>{if(r.key==='tol')S.tol=r.value;else if(r.key==='each')S.each=r.value;else if(r.key==='seeded')S.seeded=r.value||{};else if(r.key==='centres'&&Array.isArray(r.value)&&r.value.length){CENTRES.length=0;r.value.forEach(c=>CENTRES.push(c))}});
   S.seeded=S.seeded||{};
   S.centre=ME.role==='admin'?(CENTRES.includes(S.centre)?S.centre:CENTRES[0]):ME.centre;
   indexItems();S.tab=S.lists.length?'select':'lists';
@@ -1056,7 +1062,7 @@ function snap(){const m={lists:{},sel:{},rules:{},settings:{}};
  for(const c in S.sel)for(const id in S.sel[c])m.sel[c+SEP+id]=JSON.stringify(S.sel[c][id]);
  for(const k in S.rules)m.rules['network'+SEP+k]=JSON.stringify(S.rules[k]);
  for(const c in S.crules)for(const k in S.crules[c])if(Object.keys(S.crules[c][k]||{}).length)m.rules[c+SEP+k]=JSON.stringify(S.crules[c][k]);
- m.settings.tol=JSON.stringify(S.tol);m.settings.each=JSON.stringify(S.each);m.settings.seeded=JSON.stringify(S.seeded||{});
+ m.settings.tol=JSON.stringify(S.tol);m.settings.each=JSON.stringify(S.each);m.settings.seeded=JSON.stringify(S.seeded||{});m.settings.centres=JSON.stringify(CENTRES);
  return m}
 function cloudQueue(){if(!ME||!LAST)return;clearTimeout(syncT);setSync('saving');syncT=setTimeout(push,900)}
 const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
@@ -1097,21 +1103,43 @@ addEventListener('beforeunload',e=>{if(REMOTE&&(syncT||syncing)){e.preventDefaul
 
 /* admin: manage people */
 let USERS=null;
-async function vUsers(){
- $('#view').innerHTML=head('Users','People who can sign in. New accounts start with no centre. Assign each person to their centre, or make them a network admin.')+`<div class="muted">Loading…</div>`;
- try{const r=await SB.from('profiles').select('*');if(r.error)throw r.error;USERS=(r.data||[]).sort((a,b)=>String(a.email).localeCompare(String(b.email)))}catch(e){$('#view').innerHTML+=`<p>Could not load users: ${esc(e.message||e)}</p>`;return}
+async function usersBody(){const el=$('#setBody');if(!el)return;el.innerHTML='<div class="muted">Loading…</div>';
+ try{const r=await SB.from('profiles').select('*');if(r.error)throw r.error;USERS=(r.data||[]).sort((a,b)=>String(a.email).localeCompare(String(b.email)))}catch(e){el.innerHTML=`<p>Could not load users: ${esc(e.message||e)}</p>`;return}
  const rows=USERS.map(u=>{const me=u.user_id===ME.id;return`<tr><td><strong>${esc(u.email)}</strong>${me?' <span class="tag">you</span>':''}</td>
   <td><select class="cell" data-uid="${esc(u.user_id)}" data-uf="role" aria-label="Role for ${esc(u.email)}"${me?' disabled':''}><option value="centre"${u.role==='centre'?' selected':''}>Centre user</option><option value="admin"${u.role==='admin'?' selected':''}>Network admin</option></select></td>
   <td><select class="cell" data-uid="${esc(u.user_id)}" data-uf="centre" aria-label="Centre for ${esc(u.email)}"><option value=""${u.centre?'':' selected'}>${u.role==='admin'?'All centres':'Not assigned'}</option>${CENTRES.map(c=>`<option${u.centre===c?' selected':''}>${esc(c)}</option>`).join('')}</select></td></tr>`}).join('');
- $('#view').innerHTML=head('Users','People who can sign in. New accounts start with no centre. Assign each person to their centre, or make them a network admin.')+
-  `<div class="stack"><div class="tw"><table><thead><tr><th>Email</th><th>Role</th><th>Centre</th></tr></thead><tbody>${rows||'<tr><td colspan="3">No users yet.</td></tr>'}</tbody></table></div><p class="muted" style="margin:0">To add someone, ask them to open this site and choose <b>Create an account</b> (or add them in Supabase under Authentication, then they sign in). They appear here once they have an account.</p></div>`}
+ el.innerHTML=`<div class="stack"><p class="muted" style="margin:0">New accounts start with no centre. Assign each person to their centre, or make them a network admin. To add someone, ask them to open the site and choose <b>Create an account</b>, then assign them here.</p><div class="tw"><table><thead><tr><th>Email</th><th>Role</th><th>Centre</th></tr></thead><tbody>${rows||'<tr><td colspan="3">No users yet.</td></tr>'}</tbody></table></div></div>`}
 async function setUser(sel){const u=USERS.find(x=>x.user_id===sel.dataset.uid);if(!u)return;
  const patch={};patch[sel.dataset.uf]=sel.value||null;if(sel.dataset.uf==='role'&&!sel.value)return;
  const r=await SB.from('profiles').update(patch).eq('user_id',u.user_id);
- if(r.error){toast('Could not update: '+r.error.message);vUsers();return}
- Object.assign(u,patch);toast('Updated '+u.email);if(sel.dataset.uf==='role')vUsers()}
+ if(r.error){toast('Could not update: '+r.error.message);usersBody();return}
+ Object.assign(u,patch);toast('Updated '+u.email);if(sel.dataset.uf==='role')usersBody()}
 
 document.addEventListener('submit',e=>{if(e.target.id==='loginForm'){e.preventDefault();doLogin($('#lgSwap')&&$('#lgSwap').dataset.mode==='in'?'up':'in')}});
+
+/* ---------- settings (admin) ---------- */
+function copyListTo(id,centre){const o=S.lists.find(l=>l.id===id);if(!o||!centre)return;const c=JSON.parse(JSON.stringify(o));c.id=Math.random().toString(36).slice(2,9);c.centre=centre;c.items.forEach(i=>{i.id=centre+'~'+baseId(i.id)});c.note=(o.note?o.note+' · ':'')+'copied from '+(o.centre||'network');addList(c);save();render();toast(`Copied ${o.supplier} to ${centre}.`)}
+function removeListId(id){S.lists=S.lists.filter(l=>l.id!==id);indexItems();for(const c in S.sel)for(const k in S.sel[c])if(!ITEM[k])delete S.sel[c][k];save();render()}
+function vSettings(){
+ if(!isAdmin()){S.tab='lists';render();return}
+ const tabs=(REMOTE?[['users','Users']]:[]).concat([['pricelists','Pricelists'],['general','General']]);
+ if(!tabs.some(t=>t[0]===S.setTab))S.setTab=REMOTE?'users':'pricelists';
+ $('#view').innerHTML=head('Settings','Manage people, every pricelist across the network, and network-wide settings.')+`<div class="stack"><div><div class="seg" role="group" aria-label="Settings section">${tabs.map(([k,l])=>`<button data-settab="${k}" class="${S.setTab===k?'on':''}">${l}</button>`).join('')}</div></div><div id="setBody"></div></div>`;
+ const el=$('#setBody');
+ if(S.setTab==='users'){usersBody();return}
+ if(S.setTab==='general'){
+  el.innerHTML=`<div class="stack"><div class="panel stack"><h2 style="margin:0">Colour tolerances and units</h2><div class="grid2">
+   <div class="fld"><label for="tolg">Green when within (± % of target)</label><input type="number" id="tolg" min="0" value="${S.tol.g}"></div>
+   <div class="fld"><label for="tola">Amber when within (± % of target)</label><input type="number" id="tola" min="0" value="${S.tol.a}"></div>
+   <div class="fld"><label for="eachType">Per-item rows: consumption unit type</label><input type="text" id="eachType" value="${esc(S.each.type)}"></div>
+   <div class="fld"><label for="eachUnit">Per-item rows: consumption unit</label><input type="text" id="eachUnit" value="${esc(S.each.unit)}"></div></div></div>
+   <div class="panel stack"><h2 style="margin:0">Centres</h2><p class="muted" style="margin:0">${CENTRES.map(esc).join(', ')}</p><div class="row"><input type="text" id="newCentre" placeholder="New centre name" aria-label="New centre name"><button class="btn sm" id="addCentre">Add centre</button></div></div></div>`;return}
+ const rows=S.lists.slice().sort((a,b)=>(a.centre||'').localeCompare(b.centre||'')||a.supplier.localeCompare(b.supplier)).map(l=>{
+  const others=CENTRES.filter(c=>c!==l.centre);
+  return`<tr><td><strong>${esc(l.supplier)}</strong>${l.sample?' <span class="tag">sample</span>':''}</td><td><span class="tag ${l.centre?'u':'src'}">${l.centre?esc(l.centre):'Network'}</span></td><td class="muted">${esc(l.file)}</td><td class="muted">${new Date(l.at).toLocaleDateString('en-GB')}</td><td class="r">${l.items.length}</td><td class="r">${l.items.filter(i=>i.cost!=null).length}</td>
+  <td><input type="text" class="cell" data-plnote="${esc(l.id)}" value="${esc(l.note||'')}" placeholder="Add a note" aria-label="Note for ${esc(l.supplier)}"></td>
+  <td><div class="row" style="flex-wrap:nowrap;gap:6px"><select class="cell" id="cp-${esc(l.id)}" aria-label="Copy ${esc(l.supplier)} to"><option value="">Copy to…</option>${others.map(c=>`<option>${esc(c)}</option>`).join('')}</select><button class="btn sm" data-plcopy="${esc(l.id)}">Copy</button>${l.centre?`<button class="btn sm" data-share="${esc(l.id)}">Share with network</button>`:''}<button class="btn sm" data-pldel="${esc(l.id)}">Remove</button></div></td></tr>`}).join('');
+ el.innerHTML=`<div class="stack"><p class="muted" style="margin:0">Every pricelist in the system. Copy a list to another centre if the prices are the same, share a centre's list with the whole network, or remove one. Removing a list also removes any selected materials that came from it.</p><div class="tw"><table><thead><tr><th>Supplier</th><th>Where</th><th>File</th><th>Uploaded</th><th class="r">Rows</th><th class="r">Priced</th><th>Note</th><th>Actions</th></tr></thead><tbody>${rows||'<tr><td colspan="8">No pricelists yet.</td></tr>'}</tbody></table></div></div>`}
 /* ---------- start ---------- */
 $('#logoI').innerHTML=ic('layers',17);
 if(!REMOTE&&!load()){
