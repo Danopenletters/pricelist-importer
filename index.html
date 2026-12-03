@@ -331,6 +331,7 @@ th{font-family:var(--f-mono);letter-spacing:.1em;font-weight:500}
 @media (max-width:899px){.logo small{display:none}.mhead h1{font-size:30px}}
 .actionbar{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--accent)}
 #toast{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.it{user-select:none;-webkit-user-select:none}
 .cell.g{min-width:120px}.cell.nmi{min-width:210px;margin-bottom:3px}.cell.cust{border-color:var(--accent)}
 td.doc,input.doc{min-width:200px}
 #rtab.compact .uc{display:none}
@@ -713,7 +714,7 @@ function selBody(){
   list.map(i=>{const on=!!sel[i.id],ut=unitTag(i);return`<label class="it${on?' on':''}"><input type="checkbox" data-pick="${esc(i.id)}"${on?' checked':''}><span class="box">${ic('check',14)}</span><span class="it-main"><b>${esc(i.name)}</b><small>${esc(i.code||'no code')} · ${sizeLabel(i)}${i.supplier?` · ${esc(i.supplier)}`:''}${i.src?` · ${esc(i.src)}`:''}</small>${i.desc?`<span class="ds" title="${esc(i.desc)}">${esc(i.desc)}</span>`:''}</span><span class="it-price">${i.cost!=null?`£${fmt(i.cost)}<small>${isEach(i)?'each':'per m²'}</small>`:'<span class="tag warn">No price</span>'}</span></label>`}).join('')+`</section>`}
  if(!rows.length)html=`<div class="empty"><strong>Nothing matches</strong>Try a different search or clear the filters.</div>`;
  else if(rows.length>n)html+=`<p class="muted">Showing the first ${cap} of ${rows.length}. Narrow the search to see the rest.</p>`;
- $('#selList').innerHTML=html;
+ lastPick=null;$('#selList').innerHTML=html;
  $('#rbar').innerHTML=`<span><b>${rows.length}</b> material${rows.length===1?'':'s'} shown</span><span class="row"><button class="btn sm" data-allshown="1">Select all shown</button><button class="btn sm" data-noneshown="1">Clear shown</button></span>`;
  refreshSelMeta()}
 function refreshSelMeta(){
@@ -911,7 +912,8 @@ async function downloadXlsx(i){
 
 /* ---------- events ---------- */
 let shiftHeld=false,lastPick=null;
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.it'))shiftHeld=e.shiftKey},true);
+document.addEventListener('mousedown',e=>{if(e.shiftKey&&e.target.closest&&e.target.closest('.it'))e.preventDefault()},true);
+document.addEventListener('click',e=>{if(e.shiftKey&&e.target.closest&&e.target.closest('.it'))shiftHeld=true},true);
 function menuPick(mi,e){
  if(mi.dataset.sup!==undefined){S.filt.sup=mi.dataset.sup;closeMenu();selBody();return}
  if(mi.dataset.addsup){closeMenu();S.tab='lists';render();return}
