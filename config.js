@@ -3,5 +3,5 @@
 // Leave both empty to run in local mode (data saved in this browser only, no login).
 window.APP_CONFIG = window.APP_CONFIG || {
   supabaseUrl: 'https://rnkrjlexevfdocsdoaxb.supabase.co',
-  supabaseAnonKey: ''
+  supabaseAnonKey: 'sb_publishable_iXTKyqX5ijBL5rk-wZdtuw_ZnZFLjty'
 };
