@@ -78,7 +78,7 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--r
 .fld{display:flex;flex-direction:column;gap:4px;min-width:0}
 .fld label{font-size:12px;color:var(--muted)}
 .fld label b{color:var(--bad)}
-.tw.rv{max-height:calc(100vh - 150px);min-height:320px}
+.tw.rv{min-height:260px}
 .tw.rv th{z-index:4}
 .tw{overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 table{border-collapse:collapse;width:100%;font-size:13px}
@@ -626,7 +626,7 @@ function renderNav(){
  $('#bnav').innerHTML=NV.map(([k,l,i])=>`<button class="bn" data-tab="${k}"${S.tab===k?' aria-current="page"':''}>${ic(i,21)}${l.replace('Select materials','Select').replace('Review prices','Review').replace('Markup rules','Rules')}${badge(k)}</button>`).join('')}
 function render(){closeMenu();renderNav();
  const CL=myCentres();$('#centreSel').innerHTML=CL.map(c=>`<option${c===S.centre?' selected':''}>${c}</option>`).join('');$('#centreSel').disabled=CL.length<2;renderAcct();
- ({lists:vLists,select:vSelect,review:vReview,export:vExport,rules:vRules,settings:vSettings})[S.tab]()}
+ ({lists:vLists,select:vSelect,review:vReview,export:vExport,rules:vRules,settings:vSettings})[S.tab]();fitReview()}
 const EYE={'Pricelists':'Step 1 · Upload','Select materials':'Step 2 · Select','Review prices':'Step 3 · Review','Export':'Step 4 · Export','Markup rules':'Markup'};
 const head=(t,sub,act)=>`<div class="mhead"><div>${EYE[t]?`<div class="eyebrow">${EYE[t]}</div>`:''}<h1>${t}</h1><p class="sub">${sub}</p></div><div class="row">${act||''}</div></div>`;
 
@@ -1167,6 +1167,12 @@ function vSettings(){
   <td><input type="text" class="cell" data-plnote="${esc(l.id)}" value="${esc(l.note||'')}" placeholder="Add a note" aria-label="Note for ${esc(l.supplier)}"></td>
   <td><div class="row" style="flex-wrap:nowrap;gap:6px"><select class="cell" id="cp-${esc(l.id)}" aria-label="Copy ${esc(l.supplier)} to"><option value="">Copy to…</option>${others.map(c=>`<option>${esc(c)}</option>`).join('')}</select><button class="btn sm" data-plcopy="${esc(l.id)}">Copy</button>${l.centre?`<button class="btn sm" data-share="${esc(l.id)}">Share with network</button>`:''}<button class="btn sm" data-pldel="${esc(l.id)}">Remove</button></div></td></tr>`}).join('');
  el.innerHTML=`<div class="stack"><p class="muted" style="margin:0">Every pricelist in the system. Copy a list to another centre if the prices are the same, share a centre's list with the whole network, or remove one. Removing a list also removes any selected materials that came from it.</p><div class="tw"><table><thead><tr><th>Supplier</th><th>Where</th><th>File</th><th>Uploaded</th><th class="r">Rows</th><th class="r">Priced</th><th>Note</th><th>Actions</th></tr></thead><tbody>${rows||'<tr><td colspan="8">No pricelists yet.</td></tr>'}</tbody></table></div></div>`}
+
+function fitReview(){const w=document.querySelector('.tw.rv');if(!w||S.tab!=='review')return;
+ const top=innerWidth>=900?78:8,r=w.getBoundingClientRect();
+ if(r.top<top-1&&innerWidth>=900&&scrollY>0){scrollBy(0,r.top-top)}
+ const t2=w.getBoundingClientRect().top;w.style.height=Math.max(260,Math.min(innerHeight-t2-14,innerHeight-top-14))+'px'}
+addEventListener('scroll',fitReview,{passive:true});addEventListener('resize',fitReview);
 /* ---------- start ---------- */
 $('#logoI').innerHTML=ic('layers',17);
 if(!REMOTE&&!load()){
