@@ -121,3 +121,19 @@ drop policy if exists set_write on public.settings;
 create policy set_read  on public.settings for select to authenticated using (true);
 create policy set_write on public.settings for all    to authenticated
   using (public.is_admin()) with check (public.is_admin());
+
+-- ---------- permissions ----------
+-- Newer Supabase projects do not auto-grant table access to logged-in users. The row level
+-- security policies above still decide which rows each person can see or change.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant execute on all functions in schema public to authenticated;
+alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;
+alter default privileges in schema public grant execute on functions to authenticated;
+
+-- Give any account created before the trigger existed a profile (the oldest becomes the network admin).
+insert into public.profiles (user_id, email, role)
+select u.id, u.email,
+       case when u.id = (select id from auth.users order by created_at limit 1) then 'admin' else 'centre' end
+from auth.users u
+on conflict (user_id) do nothing;
