@@ -908,6 +908,8 @@ document.addEventListener('click',e=>{
  if(t.dataset.settab){S.setTab=t.dataset.settab;vSettings();return}
  if(t.dataset.plcopy){const sel=$('#cp-'+t.dataset.plcopy);if(!sel||!sel.value){toast('Choose a centre to copy to');return}copyListTo(t.dataset.plcopy,sel.value);return}
  if(t.dataset.pldel){if(!t.dataset.arm){t.dataset.arm='1';t.textContent='Click again to remove';t.classList.add('pri');setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='Remove';t.classList.remove('pri')}},3500);return}removeListId(t.dataset.pldel);return}
+ if(t.dataset.cenren){const inp=$('#cn-'+t.dataset.cenren);if(inp)renameCentre(t.dataset.cenren,inp.value);return}
+ if(t.dataset.cendel){if(!t.dataset.arm){t.dataset.arm='1';t.textContent='Click again to remove';t.classList.add('pri');setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='Remove';t.classList.remove('pri')}},3500);return}removeCentre(t.dataset.cendel);return}
  if(t.id==='addCentre'){const n=$('#newCentre').value.trim();if(!n)return;if(CENTRES.some(c=>c.toLowerCase()===n.toLowerCase())){toast('That centre exists');return}if(/[~|]/.test(n)){toast('Centre names cannot contain ~ or |');return}CENTRES.push(n);CENTRES.sort();save();render();toast('Added '+n);return}
  if(t.dataset.copy){copyList(t.dataset.copy);return}
  if(t.dataset.share){shareList(t.dataset.share);return}
@@ -1120,6 +1122,25 @@ document.addEventListener('submit',e=>{if(e.target.id==='loginForm'){e.preventDe
 /* ---------- settings (admin) ---------- */
 function copyListTo(id,centre){const o=S.lists.find(l=>l.id===id);if(!o||!centre)return;const c=JSON.parse(JSON.stringify(o));c.id=Math.random().toString(36).slice(2,9);c.centre=centre;c.items.forEach(i=>{i.id=centre+'~'+baseId(i.id)});c.note=(o.note?o.note+' · ':'')+'copied from '+(o.centre||'network');addList(c);save();render();toast(`Copied ${o.supplier} to ${centre}.`)}
 function removeListId(id){S.lists=S.lists.filter(l=>l.id!==id);indexItems();for(const c in S.sel)for(const k in S.sel[c])if(!ITEM[k])delete S.sel[c][k];save();render()}
+
+async function renameCentre(o,n){
+ n=n.trim();if(!n||n===o)return;
+ if(CENTRES.some(c=>c.toLowerCase()===n.toLowerCase()&&c!==o)){toast('That centre name is taken');return}
+ if(/[~|]/.test(n)){toast('Centre names cannot contain ~ or |');return}
+ if(REMOTE){const r=await SB.from('profiles').update({centre:n}).eq('centre',o);if(r.error){toast('Could not rename: '+r.error.message);return}}
+ const i=CENTRES.indexOf(o);if(i>=0)CENTRES[i]=n;CENTRES.sort();
+ const re=id=>id.indexOf(o+'~')===0?n+'~'+id.slice(o.length+1):id;
+ S.lists.forEach(l=>{if(l.centre===o){l.centre=n;l.items.forEach(it=>{it.id=re(it.id)})}});
+ if(S.sel[o]){const m={};for(const id in S.sel[o])m[re(id)]=S.sel[o][id];S.sel[n]=Object.assign(S.sel[n]||{},m);delete S.sel[o]}
+ if(S.crules[o]){S.crules[n]=S.crules[o];delete S.crules[o]}
+ if(S.centre===o)S.centre=n;
+ indexItems();save();render();toast(`Renamed ${o} to ${n}`)}
+async function removeCentre(c){
+ const nl=S.lists.filter(l=>l.centre===c).length,ns=Object.keys(S.sel[c]||{}).length;let nu=0;
+ if(REMOTE){const r=await SB.from('profiles').select('*').eq('centre',c);if(r.error){toast('Could not check users: '+r.error.message);return}nu=(r.data||[]).length}
+ if(nl||ns||nu){toast(`${c} still has ${nl} list${nl===1?'':'s'}, ${ns} selected material${ns===1?'':'s'}${REMOTE?` and ${nu} user${nu===1?'':'s'}`:''}. Remove or reassign them first.`);return}
+ if(CENTRES.length<2){toast('You need at least one centre');return}
+ CENTRES.splice(CENTRES.indexOf(c),1);delete S.crules[c];if(S.centre===c)S.centre=CENTRES[0];save();render();toast('Removed '+c)}
 function vSettings(){
  if(!isAdmin()){S.tab='lists';render();return}
  const tabs=(REMOTE?[['users','Users']]:[]).concat([['pricelists','Pricelists'],['general','General']]);
@@ -1133,7 +1154,7 @@ function vSettings(){
    <div class="fld"><label for="tola">Amber when within (± % of target)</label><input type="number" id="tola" min="0" value="${S.tol.a}"></div>
    <div class="fld"><label for="eachType">Per-item rows: consumption unit type</label><input type="text" id="eachType" value="${esc(S.each.type)}"></div>
    <div class="fld"><label for="eachUnit">Per-item rows: consumption unit</label><input type="text" id="eachUnit" value="${esc(S.each.unit)}"></div></div></div>
-   <div class="panel stack"><h2 style="margin:0">Centres</h2><p class="muted" style="margin:0">${CENTRES.map(esc).join(', ')}</p><div class="row"><input type="text" id="newCentre" placeholder="New centre name" aria-label="New centre name"><button class="btn sm" id="addCentre">Add centre</button></div></div></div>`;return}
+   <div class="panel stack"><h2 style="margin:0">Centres</h2><p class="muted" style="margin:0">Rename a centre and everything it owns (lists, selections, markups, users) moves with it. A centre can only be removed once it has no lists, selections or users.</p><div class="stack" style="gap:8px">${CENTRES.map(c=>`<div class="row" style="flex-wrap:nowrap"><input type="text" class="cell" id="cn-${esc(c)}" value="${esc(c)}" aria-label="Name of ${esc(c)}" style="max-width:260px"><button class="btn sm" data-cenren="${esc(c)}">Rename</button><button class="btn sm" data-cendel="${esc(c)}">Remove</button></div>`).join('')}</div><div class="row"><input type="text" id="newCentre" placeholder="New centre name" aria-label="New centre name"><button class="btn sm" id="addCentre">Add centre</button></div></div></div>`;return}
  const rows=S.lists.slice().sort((a,b)=>(a.centre||'').localeCompare(b.centre||'')||a.supplier.localeCompare(b.supplier)).map(l=>{
   const others=CENTRES.filter(c=>c!==l.centre);
   return`<tr><td><strong>${esc(l.supplier)}</strong>${l.sample?' <span class="tag">sample</span>':''}</td><td><span class="tag ${l.centre?'u':'src'}">${l.centre?esc(l.centre):'Network'}</span></td><td class="muted">${esc(l.file)}</td><td class="muted">${new Date(l.at).toLocaleDateString('en-GB')}</td><td class="r">${l.items.length}</td><td class="r">${l.items.filter(i=>i.cost!=null).length}</td>
