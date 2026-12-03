@@ -15,9 +15,22 @@ in the CoreBridge material import template layout, and download the filled templ
 - `tools/` – PDF parsers used to create the Spandex, Papergraphics and Premier JSON (need `pdftotext -layout` output and pdfplumber for Spandex).
 
 ## Notes
-- Data is stored in each browser's localStorage (key `pricelist-importer-v1`). A shared backend is the next step for real multi-centre use.
+- With `config.js` empty the app runs in **local mode**: data lives in the browser's localStorage (key `pricelist-importer-v1`), no login.
+- With Supabase configured it runs in **shared mode**: email + password login, one shared database (see below).
 - Libraries load from cdnjs (SheetJS, JSZip) and fonts from Google Fonts.
 - Excel export writes inline strings into `xl/worksheets/sheet2.xml` of the template, preserving its dropdowns and protection.
+
+## Shared database and logins (Supabase)
+1. Create a free project at supabase.com.
+2. SQL Editor > New query: paste `supabase/schema.sql` and Run. This creates the tables and the access rules.
+3. Project Settings > API: copy the **Project URL** and the **anon / public** key into `config.js`. Never use the `service_role` key.
+4. Authentication > Providers > Email: for a quick start, turn off "Confirm email" (or keep it on and people confirm by email).
+5. Deploy, open the site and **create an account first yourself: the first account becomes the network admin.**
+6. As admin: Pricelists > Load starter pricelists (Metamark, Spandex, Dartford's lists), then use the **Users** tab to assign each person to a centre.
+
+Roles: **Network admin** edits the network guide markups and network pricelists and sees every centre. **Centre user** sees the network pricelists plus
+only their own centre's lists, selections and markup overrides. These limits are enforced by Postgres row level security in `schema.sql`, not just by the UI.
+Copying a list from another centre is an admin action; to give every centre a list, share it with the network.
 
 ## Deploy
 Any static host: Cloudflare Pages, Netlify, Vercel or GitHub Pages. Build command: none. Publish directory: repo root.

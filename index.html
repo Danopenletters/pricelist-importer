@@ -336,6 +336,20 @@ th.hlp{background:var(--accent-soft);color:var(--accent)}td.hlp{background:rgba(
 td.nm small{display:block}
 .cell.g[data-c="3"]{min-width:240px}.cell.g[data-c="25"],.cell.g[data-c="17"]{min-width:150px}
 .tools .sw{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+
+.acct{display:flex;flex-direction:row;align-items:center;gap:10px;padding:0 8px;white-space:nowrap;font-size:12px;color:var(--side-ink)}
+.acct:empty{display:none}
+.acct .who{display:flex;flex-direction:column;min-width:0;max-width:150px;line-height:1.25}.acct .who b{color:#fff;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acct .who small{color:#7E958B}
+.acct .sync{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#7E958B}.acct .sync[data-s=saving]{color:var(--warn)}.acct .sync[data-s=error]{color:var(--bad)}
+@media (min-width:900px){.acct{order:4;padding:0}.acct .who{display:none}.rem .nv{padding:9px 9px}.rem .nv svg{display:none}.rem .side{gap:12px}.rem .logo{padding-right:14px}.rem .guidebtn{padding:9px 10px}.rem .guidebtn .gt{display:none}}
+@media (max-width:899px){.acct{order:4;padding:0}.acct .who{display:none}}
+.lcardx .logo{border:0}
+#login{position:fixed;inset:0;z-index:200;background:var(--bg);display:grid;place-items:center;padding:16px}
+.lcardx{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--pop)}
+.lcardx h1{margin:4px 0 0;font-size:24px}.lcardx p{margin:0}
+.lgmsg{min-height:18px;color:var(--bad);font-size:13px}
+.lglink{background:none;border:0;color:var(--accent);cursor:pointer;font:inherit;font-size:13px;padding:2px;text-align:center}
+.lcardx .logo{padding:0;margin-bottom:6px}
 </style>
 
 <div class="app">
@@ -343,6 +357,7 @@ td.nm small{display:block}
     <div class="logo"><i id="logoI"></i><span>Pricelist Importer<small>FOR COREBRIDGE</small></span></div>
     <div class="cpick"><label for="centreSel">Centre</label><select id="centreSel" aria-label="Centre"></select></div>
     <nav class="nav" id="nav" aria-label="Steps"></nav>
+    <div class="acct" id="acct"></div>
     <button class="guidebtn" id="tourStart" type="button" aria-label="Start the guided walkthrough"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg><span class="gt">Guide me</span></button>
     <div class="side-foot">Prototype. Data is saved in this browser only.</div>
   </aside>
@@ -353,6 +368,8 @@ td.nm small{display:block}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
 <script>
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -373,6 +390,7 @@ const ICON={
  alert:'<path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17.2v.1"/>',
  arrow:'<path d="M5 12h14m-5-5 5 5-5 5"/>',
  chev:'<path d="m6 9 6 6 6-6"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.7c1.7.7 2.8 2.4 3 5.3"/>',
  layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>'};
 const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 
@@ -408,7 +426,7 @@ const SAMPLE_CSV='Code,Description,Cost per m2,Retail per m2\n'+SAMPLE.map(r=>r.
 let S={lists:[],sel:{},rules:JSON.parse(JSON.stringify(DEF_RULES)),tol:{g:10,a:25},centre:'Dartford',tab:'select',opts:{hidden:true,header:false,incomplete:false},each:{type:'Discrete',unit:'Each'},seeded:{},crules:{},rscope:'centre',filt:{q:'',sup:'',cats:[],only:false,priced:false},rfilter:'all'};
 let P=null,ITEM={};
 const KEY='pricelist-importer-v1';
-function save(){try{localStorage.setItem(KEY,JSON.stringify({lists:S.lists,sel:S.sel,rules:S.rules,crules:S.crules,tol:S.tol,centre:S.centre,opts:S.opts,each:S.each,seeded:S.seeded,demoPending:S.demoPending}))}catch(e){}}
+function save(){if(REMOTE){cloudQueue();return}try{localStorage.setItem(KEY,JSON.stringify({lists:S.lists,sel:S.sel,rules:S.rules,crules:S.crules,tol:S.tol,centre:S.centre,opts:S.opts,each:S.each,seeded:S.seeded,demoPending:S.demoPending}))}catch(e){}}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.lists&&d.lists.length){Object.assign(S,d);S.opts=Object.assign({hidden:true,header:false,incomplete:false},d.opts||{});S.each=Object.assign({type:'Discrete',unit:'Each'},d.each||{});if(S.each.type==='Quantity')S.each.type='Discrete';S.seeded=d.seeded||{};S.crules=d.crules||{};S.rscope='centre';for(const k in DEF_RULES)if(!S.rules[k])S.rules[k]=JSON.parse(JSON.stringify(DEF_RULES[k]));S.lists.forEach(l=>{if(l.centre===undefined)l.centre=l.sample?'Dartford':''});S.tab='select';return true}}catch(e){}return false}
 const vis=()=>{const own=new Set(S.lists.filter(l=>l.centre===S.centre).map(l=>l.supplier.toLowerCase()));return S.lists.filter(l=>l.centre===S.centre||(!l.centre&&!own.has(l.supplier.toLowerCase())))};
 const baseId=id=>id.replace(/^[^~|]*~/,'');
@@ -594,13 +612,14 @@ const unitTag=i=>i.pack==='roll'?'roll':i.pack==='per lm'?'per lm':isEach(i)?'ea
 /* ---------- shell ---------- */
 const NAV=[['lists','Pricelists','upload'],['select','Select materials','list'],['review','Review prices','tag'],['export','Export','export'],['rules','Markup rules','sliders']];
 function renderNav(){
+ const NV=REMOTE&&isAdmin()?NAV.concat([['users','Users','users']]):NAV;
  const items=selItems(),n=items.length,bad=items.filter(i=>eff(i).req.length).length;
  const badge=k=>k==='select'&&n?`<span class="bd">${n}</span>`:k==='review'&&bad?`<span class="bd red" title="Rows with required blanks">${bad}</span>`:k==='review'&&n?`<span class="bd">${n}</span>`:'';
- $('#nav').innerHTML=NAV.map(([k,l,i])=>`${k==='rules'?'<div class="sep"></div>':''}<button class="nv" data-tab="${k}"${S.tab===k?' aria-current="page"':''}>${ic(i,19)}${l}${badge(k)}</button>`).join('');
- $('#bnav').innerHTML=NAV.map(([k,l,i])=>`<button class="bn" data-tab="${k}"${S.tab===k?' aria-current="page"':''}>${ic(i,21)}${l.replace('Select materials','Select').replace('Review prices','Review').replace('Markup rules','Rules')}${badge(k)}</button>`).join('')}
+ $('#nav').innerHTML=NV.map(([k,l,i])=>`${k==='rules'?'<div class="sep"></div>':''}<button class="nv" data-tab="${k}"${S.tab===k?' aria-current="page"':''}>${ic(i,19)}${l}${badge(k)}</button>`).join('');
+ $('#bnav').innerHTML=NV.map(([k,l,i])=>`<button class="bn" data-tab="${k}"${S.tab===k?' aria-current="page"':''}>${ic(i,21)}${l.replace('Select materials','Select').replace('Review prices','Review').replace('Markup rules','Rules')}${badge(k)}</button>`).join('')}
 function render(){closeMenu();renderNav();
- $('#centreSel').innerHTML=CENTRES.map(c=>`<option${c===S.centre?' selected':''}>${c}</option>`).join('');
- ({lists:vLists,select:vSelect,review:vReview,export:vExport,rules:vRules})[S.tab]()}
+ const CL=myCentres();$('#centreSel').innerHTML=CL.map(c=>`<option${c===S.centre?' selected':''}>${c}</option>`).join('');$('#centreSel').disabled=CL.length<2;renderAcct();
+ ({lists:vLists,select:vSelect,review:vReview,export:vExport,rules:vRules,users:vUsers})[S.tab]()}
 const EYE={'Pricelists':'Step 1 · Upload','Select materials':'Step 2 · Select','Review prices':'Step 3 · Review','Export':'Step 4 · Export','Markup rules':'Settings'};
 const head=(t,sub,act)=>`<div class="mhead"><div>${EYE[t]?`<div class="eyebrow">${EYE[t]}</div>`:''}<h1>${t}</h1><p class="sub">${sub}</p></div><div class="row">${act||''}</div></div>`;
 
@@ -608,12 +627,14 @@ const head=(t,sub,act)=>`<div class="mhead"><div>${EYE[t]?`<div class="eyebrow">
 function vLists(){
  let h=head('Pricelists',"Each centre uploads its own pricelists. Suppliers with network-wide pricing (like Metamark) can be shared once with every centre, and a centre can copy another centre's list if the prices are the same.",vis().length?`<button class="btn pri" data-go="select">Choose materials ${ic('arrow',16)}</button>`:'');
  h+='<div class="stack">';
- h+=`<div class="row"><div class="fld" style="min-width:240px"><label for="upScope">This upload is for</label><select id="upScope"><option value="centre"${S.upScope!=='network'?' selected':''}>${esc(S.centre)} only</option><option value="network"${S.upScope==='network'?' selected':''}>All centres (network pricing)</option></select></div></div>`;
+ if(!isAdmin())S.upScope='centre';
+ h+=seedBanner();
+ if(isAdmin())h+=`<div class="row"><div class="fld" style="min-width:240px"><label for="upScope">This upload is for</label><select id="upScope"><option value="centre"${S.upScope!=='network'?' selected':''}>${esc(S.centre)} only</option><option value="network"${S.upScope==='network'?' selected':''}>All centres (network pricing)</option></select></div></div>`;
  if(P){h+=mapPanel()}else{
   h+=`<label class="drop" id="drop"><input type="file" id="file" accept=".csv,.xlsx,.xls,.txt"><span class="ico">${ic('upload',24)}</span><strong>Drop a pricelist here, or click to choose</strong><span>CSV or Excel. Metamark price files are recognised and converted automatically.</span></label>
   <div class="row"><span class="muted">No file to hand?</span><button class="btn sm" id="useSample">Try the sample Amari file</button></div>`}
  const mine=vis(),net=mine.filter(l=>!l.centre),own=mine.filter(l=>l.centre),oth=S.lists.filter(l=>l.centre&&l.centre!==S.centre&&!own.some(o=>o.supplier.toLowerCase()===l.supplier.toLowerCase()));
- const card=(l,m)=>`<div class="panel lcard"><div class="top"><span class="av">${esc(l.supplier[0])}</span><b>${esc(l.supplier)}</b>${l.sample?'<span class="tag">sample data</span>':''}<span class="tag ${l.centre?'u':'src'}" style="margin-left:auto">${l.centre?esc(l.centre)+' only':'Network'}</span></div><span class="muted">${esc(l.file)} · ${new Date(l.at).toLocaleDateString('en-GB')}${l.note?`<br>${esc(l.note)}`:''}</span><div class="lstats"><span><b>${l.items.length}</b>rows</span><span><b>${l.items.filter(i=>i.cost!=null).length}</b>priced</span></div><div class="row">${m==='oth'?`<button class="btn sm pri" data-copy="${l.id}">Use at ${esc(S.centre)}</button>`:`${m==='own'?`<button class="btn sm" data-share="${l.id}">Share with all centres</button>`:''}<button class="btn sm" data-rm="${l.id}">${m==='net'?'Remove for all centres':'Remove'}</button>`}</div></div>`;
+ const card=(l,m)=>`<div class="panel lcard"><div class="top"><span class="av">${esc(l.supplier[0])}</span><b>${esc(l.supplier)}</b>${l.sample?'<span class="tag">sample data</span>':''}<span class="tag ${l.centre?'u':'src'}" style="margin-left:auto">${l.centre?esc(l.centre)+' only':'Network'}</span></div><span class="muted">${esc(l.file)} · ${new Date(l.at).toLocaleDateString('en-GB')}${l.note?`<br>${esc(l.note)}`:''}</span><div class="lstats"><span><b>${l.items.length}</b>rows</span><span><b>${l.items.filter(i=>i.cost!=null).length}</b>priced</span></div><div class="row">${m==='oth'?`<button class="btn sm pri" data-copy="${l.id}">Use at ${esc(S.centre)}</button>`:`${m==='own'&&isAdmin()?`<button class="btn sm" data-share="${l.id}">Share with all centres</button>`:''}${m==='net'&&!isAdmin()?'<span class="muted">Managed by the network admin</span>':`<button class="btn sm" data-rm="${l.id}">${m==='net'?'Remove for all centres':'Remove'}</button>`}`}</div></div>`;
  const sec=(t,sub,arr,m)=>arr.length?`<div><h2 style="margin-bottom:2px">${t}</h2><p class="muted" style="margin:0 0 10px">${sub}</p><div class="lgrid">${arr.map(l=>card(l,m)).join('')}</div></div>`:'';
  h+=sec(esc(S.centre)+' pricelists','Only '+esc(S.centre)+' can see and use these.',own,'own')+sec('Network pricelists','Shared with every centre. One upload covers everyone.',net,'net')+sec('Used at other centres','Same prices here? Copy a list across, then re-upload later if yours differ.',oth,'oth');
  if(!mine.length&&!oth.length)h+=`<div class="muted">No pricelists for ${esc(S.centre)} yet.</div>`;
@@ -809,9 +830,11 @@ function vExport(){
 
 /* ---------- rules ---------- */
 function vRules(){
+ if(!isAdmin())S.rscope='centre';
+ const adm=isAdmin(),ro=adm?'':' disabled';
  const net=S.rscope==='network',ce=S.centre,co=S.crules[ce]||{},ncust=Object.keys(co).filter(k=>Object.keys(co[k]).length).length;
  const sub=net?'These are the network guide prices. Every centre starts from them. A centre only sees a change here if it has not set its own markup for that category.':`${esc(ce)} starts from the network guide. Change any markup, material type, account or pricing mode below to set your own. Leave a box alone to keep following the guide.`;
- const seg=`<div class="seg" role="group" aria-label="Whose rules"><button data-rscope="centre" class="${net?'':'on'}">${esc(ce)}${ncust?` · ${ncust} custom`:''}</button><button data-rscope="network" class="${net?'on':''}">Network guide</button></div>`;
+ const seg=`<div class="seg" role="group" aria-label="Whose rules"><button data-rscope="centre" class="${net?'':'on'}">${esc(ce)}${ncust?` · ${ncust} custom`:''}</button>${adm?`<button data-rscope="network" class="${net?'on':''}">Network guide</button>`:''}</div>`;
  const pm=(v,k)=>`<select class="cell" data-rule="fixed" data-cat="${esc(k)}" aria-label="Pricing for ${esc(k)}"><option value="markup"${v?'':' selected'}>Markup</option><option value="fixed"${v?' selected':''}>Fixed price</option></select>`;
  const rows=Object.keys(S.rules).map(k=>{const g=S.rules[k],o=net?{}:(co[k]||{}),r=Object.assign({},g,o),has=f=>Object.prototype.hasOwnProperty.call(o,f),cl=f=>has(f)?' cust':'';
   const tgt=`<input type="number" class="cell num${cl('target')}" step="1" data-rule="target" data-cat="${esc(k)}" value="${has('target')||net?r.target:''}" placeholder="${net?'':g.target}" aria-label="${net?'Guide':'Your'} markup for ${esc(k)}">`;
@@ -820,10 +843,10 @@ function vRules(){
   `<td class="mono muted r">${fmt(g.target,0)}%${g.src==='guess'?' <span class="tag">placeholder</span>':''}</td><td>${tgt}</td><td>${Object.keys(o).length?`<button class="btn sm" data-rreset="${esc(k)}">Reset</button>`:''}</td>`)+`</tr>`}).join('');
  $('#view').innerHTML=head('Markup rules',sub+' Markup means percent on top of cost, the same as the Margin column in your master sheet.',net?'':(ncust?`<button class="btn" id="rresetAll">Reset all to guide</button>`:''))+
  `<div class="stack"><div>${seg}</div><div class="panel stack"><div class="grid2">
-  <div class="fld"><label for="tolg">Green when within (± % of target)</label><input type="number" id="tolg" min="0" value="${S.tol.g}"></div>
-  <div class="fld"><label for="tola">Amber when within (± % of target)</label><input type="number" id="tola" min="0" value="${S.tol.a}"></div>
-  <div class="fld"><label for="eachType">Per-item rows: consumption unit type</label><input type="text" id="eachType" value="${esc(S.each.type)}"></div>
-  <div class="fld"><label for="eachUnit">Per-item rows: consumption unit</label><input type="text" id="eachUnit" value="${esc(S.each.unit)}"></div></div>
+  <div class="fld"><label for="tolg">Green when within (± % of target)</label><input type="number" id="tolg" min="0" value="${S.tol.g}"${ro}></div>
+  <div class="fld"><label for="tola">Amber when within (± % of target)</label><input type="number" id="tola" min="0" value="${S.tol.a}"${ro}></div>
+  <div class="fld"><label for="eachType">Per-item rows: consumption unit type</label><input type="text" id="eachType" value="${esc(S.each.type)}"${ro}></div>
+  <div class="fld"><label for="eachUnit">Per-item rows: consumption unit</label><input type="text" id="eachUnit" value="${esc(S.each.unit)}"${ro}></div></div>
  <div class="tw"><table><thead><tr><th>Category</th><th>Pricing</th><th>Material type</th><th>COGS account</th>${net?'<th class="r">Guide markup %</th><th>Source</th><th></th>':`<th class="r">Network guide</th><th class="r">${esc(ce)} markup %</th><th></th>`}</tr></thead><tbody>${rows}</tbody></table></div>
  <p class="muted" style="margin:0"><b>Fixed price</b> categories (for fixings and similar) are sold at a price you type on the review page instead of cost plus markup. You can also switch single rows to fixed there.</p>
  ${net?`<div class="row"><input type="text" id="newCat" placeholder="New category name" aria-label="New category name"><button class="btn sm" id="addCat">Add category</button></div>`:''}</div></div>`}
@@ -867,6 +890,7 @@ function menuPick(mi,e){
  if(mi.dataset.addsup){closeMenu();S.tab='lists';render();return}
  if(mi.dataset.cat){const id=MENU.anchor.dataset.catmenu,tr=MENU.anchor.closest('tr');toggleCat(id,mi.dataset.cat);save();refreshMenu();paintRow(tr,true)}}
 document.addEventListener('click',e=>{
+ {const t0=e.target.closest&&e.target.closest('#signOut,#signOut2,#seedAll,#lgSwap');if(t0){if(t0.id==='lgSwap')showLogin('',t0.dataset.mode);else if(t0.id==='seedAll'){t0.disabled=true;seedMetamark().then(seedSpandex).then(seedDartford).then(()=>render())}else signOut();return}}
  if(MENU){const m=e.target.closest('.menu');
   if(m){const pr=e.target.closest('[data-prim]');
    if(pr){const id=MENU.anchor.dataset.catmenu,tr=MENU.anchor.closest('tr');primeCat(id,pr.dataset.prim);save();refreshMenu();paintRow(tr,true);return}
@@ -916,6 +940,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='/'&&S.tab==='select'&&!/input|textarea|select/i.test(e.target.tagName)){const q=$('#q');if(q){e.preventDefault();q.focus()}}});
 function OVR_SET(id){const s=S.sel[S.centre]=S.sel[S.centre]||{};return s[id]=s[id]||{}}
 document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset&&t.dataset.uf){setUser(t);return}
  if(t.dataset&&t.dataset.c!==undefined){const tr=t.closest('tr'),id=tr&&tr.dataset.id;if(!id||!(S.sel[S.centre]||{})[id])return;const c=+t.dataset.c,ov=OVR_SET(id);ov.cols=ov.cols||{};const e0=eff(ITEM[id]),def=tplBase(ITEM[id],e0)[c];
   if(String(t.value)===String(def))delete ov.cols[c];else ov.cols[c]=t.value;
   if(c===20){const u=DEFU[t.value]||'',d2=tplBase(ITEM[id],e0)[21];if(u===String(d2))delete ov.cols[21];else ov.cols[21]=u}
@@ -958,9 +983,138 @@ document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.f==='mname'||t.dataset.f==='code'){const tr=t.closest('tr');if(!(S.sel[S.centre]||{})[tr.dataset.id])return;const ov=OVR_SET(tr.dataset.id);if(t.dataset.f==='mname')ov.name=t.value;else ov.code=t.value;t.classList.toggle('rb',t.dataset.f==='mname'&&!t.value.trim());return}
  if(t.dataset.f==='doc'){t.classList.toggle('rb',!t.value.trim());const tr=t.closest('tr');if(!(S.sel[S.centre]||{})[tr.dataset.id])return;OVR_SET(tr.dataset.id).doc=t.value;paintRow(tr,false)}});
 
+/* ---------- shared database + login (Supabase) ---------- */
+const CFG=window.APP_CONFIG||{};
+const REMOTE=!!(CFG.client||(CFG.supabaseUrl&&CFG.supabaseAnonKey));
+let SB=null,ME=null,LAST=null,syncT=null,syncing=false,syncAgain=false,SYNCSTATE='';
+const isAdmin=()=>!REMOTE||!!(ME&&ME.role==='admin');
+const myCentres=()=>!REMOTE||isAdmin()?CENTRES:(ME&&ME.centre?[ME.centre]:[]);
+const SEP='\u0001';
+const seedMissing=()=>REMOTE&&isAdmin()&&['metamark','spandex','papergraphics','premier'].some(k=>!(S.seeded||{})[k]);
+function seedBanner(){return seedMissing()?`<div class="panel row" style="justify-content:space-between"><div><b>Load the starter pricelists</b><div class="muted">Adds Metamark and Spandex for the whole network, and Papergraphics and Premier for Dartford. Only needed once.</div></div><button class="btn pri" id="seedAll">Load starter pricelists</button></div>`:''}
+function renderAcct(){document.body.classList.toggle('rem',!!(REMOTE&&ME));const a=$('#acct');if(!a)return;
+ const sf=$('.side-foot');if(sf&&REMOTE)sf.textContent='Shared database. Changes save automatically.';
+ if(!REMOTE||!ME){a.innerHTML='';return}
+ const who=ME.role==='admin'?'Network admin':(ME.centre||'No centre yet');
+ a.innerHTML=`<span class="who" title="${esc(ME.email)}"><b>${esc(ME.email||'')}</b><small>${esc(who)}</small></span><span class="sync" id="sync" data-s="${SYNCSTATE}">${SYNCSTATE==='saving'?'Saving…':SYNCSTATE==='error'?'Not saved':SYNCSTATE==='ok'?'Saved':''}</span><button class="btn sm" id="signOut" type="button" title="Signed in as ${esc(ME.email||'')} (${esc(who)})">Sign out</button>`}
+function setSync(s){SYNCSTATE=s;const e=$('#sync');if(e){e.dataset.s=s;e.textContent=s==='saving'?'Saving…':s==='error'?'Not saved':s==='ok'?'Saved':''}}
+
+/* login screen */
+function showLogin(msg,mode){mode=mode||'in';let o=$('#login');if(!o){o=document.createElement('div');o.id='login';document.body.appendChild(o)}
+ o.innerHTML=`<form class="lcardx" id="loginForm" novalidate><div class="logo"><i>${ic('layers',17)}</i><span>Pricelist Importer<small>FOR COREBRIDGE</small></span></div>
+ <h1>${mode==='up'?'Create your account':'Sign in'}</h1><p class="muted">${mode==='up'?'Use your work email. A network admin will then assign you to your centre.':'Use the email and password for your centre.'}</p>
+ <div class="fld"><label for="lgEmail">Email</label><input id="lgEmail" type="email" autocomplete="username" required></div>
+ <div class="fld"><label for="lgPass">Password</label><input id="lgPass" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}" minlength="6" required></div>
+ <div class="lgmsg" id="lgMsg" role="alert">${esc(msg||'')}</div>
+ <button class="btn pri" id="lgGo" type="submit">${mode==='up'?'Create account':'Sign in'}</button>
+ ${CFG.allowSignUp===false?'':`<button class="lglink" id="lgSwap" type="button" data-mode="${mode==='up'?'in':'up'}">${mode==='up'?'I already have an account':'First time here? Create an account'}</button>`}</form>`;
+ $('#lgEmail').focus()}
+const hideLogin=()=>{const o=$('#login');if(o)o.remove()};
+async function doLogin(mode){const email=$('#lgEmail').value.trim(),pw=$('#lgPass').value,m=$('#lgMsg'),go=$('#lgGo');
+ if(!email||pw.length<6){m.textContent='Enter your email and a password of at least 6 characters.';return}
+ go.disabled=true;m.textContent='';
+ try{const r=mode==='up'?await SB.auth.signUp({email,password:pw}):await SB.auth.signInWithPassword({email,password:pw});
+  if(r.error){m.textContent=r.error.message||'Could not sign in.';go.disabled=false;return}
+  if(!r.data||!r.data.session){showLogin('Check your email to confirm your account, then sign in.','in');return}
+  await loadRemote(r.data.session.user)}
+ catch(e){m.textContent='Could not reach the server. Check your connection.';go.disabled=false}}
+
+/* load everything this person is allowed to see */
+const rowList=r=>({id:r.id,supplier:r.supplier,centre:r.centre||'',file:r.file||'',note:r.note||'',sample:!!r.sample,at:Number(r.at)||Date.now(),items:r.items||[]});
+const listRow=l=>({id:l.id,supplier:l.supplier,centre:l.centre||null,file:l.file||'',note:l.note||'',sample:!!l.sample,at:l.at,items:l.items,updated_at:new Date().toISOString()});
+async function loadRemote(user){
+ const get=async(t,f)=>{let q=SB.from(t).select('*');if(f)q=f(q);const r=await q;if(r.error)throw r.error;return r.data||[]};
+ let prof;try{prof=(await get('profiles',q=>q.eq('user_id',user.id)))[0]}catch(e){showLogin('Could not load your profile: '+(e.message||e));return}
+ if(!prof){showLogin('Your account has no profile yet. Ask the network admin, or run supabase/schema.sql.');return}
+ ME={id:user.id,email:prof.email||user.email,name:prof.name||'',role:prof.role,centre:prof.centre||''};
+ hideLogin();
+ if(ME.role!=='admin'&&!ME.centre){showPending();return}
+ try{
+  const [pl,sl,ru,se]=await Promise.all([get('pricelists'),get('selections'),get('rules'),get('settings')]);
+  S.lists=pl.map(rowList);
+  S.sel={};sl.forEach(r=>{(S.sel[r.centre]=S.sel[r.centre]||{})[r.item_id]=r.ov||{}});
+  S.rules=JSON.parse(JSON.stringify(DEF_RULES));S.crules={};
+  ru.forEach(r=>{if(r.scope==='network')S.rules[r.category]=r.data;else(S.crules[r.scope]=S.crules[r.scope]||{})[r.category]=r.data});
+  se.filter(r=>r.scope==='network').forEach(r=>{if(r.key==='tol')S.tol=r.value;else if(r.key==='each')S.each=r.value;else if(r.key==='seeded')S.seeded=r.value||{}});
+  S.seeded=S.seeded||{};
+  S.centre=ME.role==='admin'?(CENTRES.includes(S.centre)?S.centre:CENTRES[0]):ME.centre;
+  indexItems();S.tab=S.lists.length?'select':'lists';
+  LAST=snap();SYNCSTATE='';render();
+  try{if(!localStorage.getItem('pricelist-tour-seen'))setTimeout(tourStart,900)}catch(e){}
+ }catch(e){toast('Could not load data: '+(e.message||e))}}
+function showPending(){const v=$('#view');renderNav();renderAcct();$('#nav').innerHTML='';$('#bnav').innerHTML='';
+ v.innerHTML=`<div class="panel stack" style="max-width:520px;margin:40px auto"><h1>Waiting for a centre</h1><p class="muted">You are signed in as <b>${esc(ME.email)}</b>, but your account has not been assigned to a centre yet. Ask your network admin to assign you, then sign in again.</p><div class="row"><button class="btn" id="signOut2" type="button">Sign out</button></div></div>`}
+async function initCloud(){
+ try{SB=CFG.client||window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey)}catch(e){showLogin('Could not start Supabase. Check config.js and your internet connection.');return}
+ renderNav();
+ try{const r=await SB.auth.getSession();const s=r.data&&r.data.session;if(s)await loadRemote(s.user);else showLogin()}catch(e){showLogin('Could not reach the server.')}}
+async function signOut(){try{await SB.auth.signOut()}catch(e){}ME=null;LAST=null;S.lists=[];S.sel={};S.crules={};indexItems();$('#view').innerHTML='';$('#nav').innerHTML='';$('#bnav').innerHTML='';renderAcct();showLogin()}
+
+/* saving: debounced diff against what the database last confirmed */
+function snap(){const m={lists:{},sel:{},rules:{},settings:{}};
+ S.lists.forEach(l=>m.lists[l.id]=JSON.stringify([l.supplier,l.centre||'',l.file,l.note||'',!!l.sample,l.at,l.items]));
+ for(const c in S.sel)for(const id in S.sel[c])m.sel[c+SEP+id]=JSON.stringify(S.sel[c][id]);
+ for(const k in S.rules)m.rules['network'+SEP+k]=JSON.stringify(S.rules[k]);
+ for(const c in S.crules)for(const k in S.crules[c])if(Object.keys(S.crules[c][k]||{}).length)m.rules[c+SEP+k]=JSON.stringify(S.crules[c][k]);
+ m.settings.tol=JSON.stringify(S.tol);m.settings.each=JSON.stringify(S.each);m.settings.seeded=JSON.stringify(S.seeded||{});
+ return m}
+function cloudQueue(){if(!ME||!LAST)return;clearTimeout(syncT);setSync('saving');syncT=setTimeout(push,900)}
+const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
+async function push(){
+ syncT=null;if(syncing){syncAgain=true;return}
+ syncing=true;const adm=isAdmin();let failed=null;
+ const must=async p=>{const r=await p;if(r&&r.error)throw r.error;return r};
+ const cur=snap(),L=LAST;
+ const ok=(g,k)=>{if(cur[g][k]===undefined)delete L[g][k];else L[g][k]=cur[g][k]};
+ const step=async fn=>{try{await fn()}catch(e){failed=failed||e}};
+ const changed=g=>Object.keys(cur[g]).filter(k=>cur[g][k]!==L[g][k]);
+ const gone=g=>Object.keys(L[g]).filter(k=>!(k in cur[g]));
+ // pricelists
+ await step(async()=>{
+  const up=changed('lists').map(id=>S.lists.find(l=>l.id===id)).filter(l=>l&&(adm||(l.centre&&l.centre===ME.centre)));
+  for(const l of up){await must(SB.from('pricelists').upsert(listRow(l),{onConflict:'id'}));ok('lists',l.id)}
+  for(const id of gone('lists')){await must(SB.from('pricelists').delete().eq('id',id));ok('lists',id)}});
+ // selections
+ await step(async()=>{
+  const up=changed('sel').map(k=>k.split(SEP)).filter(([c])=>adm||c===ME.centre);
+  for(const part of chunk(up,400)){await must(SB.from('selections').upsert(part.map(([c,id])=>({centre:c,item_id:id,ov:S.sel[c][id],updated_at:new Date().toISOString()})),{onConflict:'centre,item_id'}));part.forEach(([c,id])=>ok('sel',c+SEP+id))}
+  const del={};gone('sel').forEach(k=>{const [c,id]=k.split(SEP);(del[c]=del[c]||[]).push(id)});
+  for(const c in del)for(const part of chunk(del[c],150)){await must(SB.from('selections').delete().eq('centre',c).in('item_id',part));part.forEach(id=>ok('sel',c+SEP+id))}});
+ // rules
+ await step(async()=>{
+  const okScope=s=>s==='network'?adm:(adm||s===ME.centre);
+  const up=changed('rules').map(k=>k.split(SEP)).filter(([s])=>okScope(s));
+  if(up.length){const rows=up.map(([s,k])=>({scope:s,category:k,data:s==='network'?S.rules[k]:S.crules[s][k],updated_at:new Date().toISOString()}));
+   await must(SB.from('rules').upsert(rows,{onConflict:'scope,category'}));up.forEach(([s,k])=>ok('rules',s+SEP+k))}
+  for(const key of gone('rules')){const [s,k]=key.split(SEP);if(!okScope(s))continue;await must(SB.from('rules').delete().eq('scope',s).eq('category',k));ok('rules',key)}});
+ // settings (admin only)
+ if(adm)await step(async()=>{const up=changed('settings');
+  if(up.length){await must(SB.from('settings').upsert(up.map(k=>({scope:'network',key:k,value:JSON.parse(cur.settings[k]),updated_at:new Date().toISOString()})),{onConflict:'scope,key'}));up.forEach(k=>ok('settings',k))}});
+ syncing=false;
+ if(failed){setSync('error');toast('Could not save: '+(failed.message||failed)+'. Your changes will retry on the next edit.');if(!syncAgain)return}
+ if(syncAgain){syncAgain=false;syncT=setTimeout(push,300)}else if(!failed)setSync('ok')}
+addEventListener('beforeunload',e=>{if(REMOTE&&(syncT||syncing)){e.preventDefault();e.returnValue=''}});
+
+/* admin: manage people */
+let USERS=null;
+async function vUsers(){
+ $('#view').innerHTML=head('Users','People who can sign in. New accounts start with no centre. Assign each person to their centre, or make them a network admin.')+`<div class="muted">Loading…</div>`;
+ try{const r=await SB.from('profiles').select('*');if(r.error)throw r.error;USERS=(r.data||[]).sort((a,b)=>String(a.email).localeCompare(String(b.email)))}catch(e){$('#view').innerHTML+=`<p>Could not load users: ${esc(e.message||e)}</p>`;return}
+ const rows=USERS.map(u=>{const me=u.user_id===ME.id;return`<tr><td><strong>${esc(u.email)}</strong>${me?' <span class="tag">you</span>':''}</td>
+  <td><select class="cell" data-uid="${esc(u.user_id)}" data-uf="role" aria-label="Role for ${esc(u.email)}"${me?' disabled':''}><option value="centre"${u.role==='centre'?' selected':''}>Centre user</option><option value="admin"${u.role==='admin'?' selected':''}>Network admin</option></select></td>
+  <td><select class="cell" data-uid="${esc(u.user_id)}" data-uf="centre" aria-label="Centre for ${esc(u.email)}"><option value=""${u.centre?'':' selected'}>${u.role==='admin'?'All centres':'Not assigned'}</option>${CENTRES.map(c=>`<option${u.centre===c?' selected':''}>${esc(c)}</option>`).join('')}</select></td></tr>`}).join('');
+ $('#view').innerHTML=head('Users','People who can sign in. New accounts start with no centre. Assign each person to their centre, or make them a network admin.')+
+  `<div class="stack"><div class="tw"><table><thead><tr><th>Email</th><th>Role</th><th>Centre</th></tr></thead><tbody>${rows||'<tr><td colspan="3">No users yet.</td></tr>'}</tbody></table></div><p class="muted" style="margin:0">To add someone, ask them to open this site and choose <b>Create an account</b> (or add them in Supabase under Authentication, then they sign in). They appear here once they have an account.</p></div>`}
+async function setUser(sel){const u=USERS.find(x=>x.user_id===sel.dataset.uid);if(!u)return;
+ const patch={};patch[sel.dataset.uf]=sel.value||null;if(sel.dataset.uf==='role'&&!sel.value)return;
+ const r=await SB.from('profiles').update(patch).eq('user_id',u.user_id);
+ if(r.error){toast('Could not update: '+r.error.message);vUsers();return}
+ Object.assign(u,patch);toast('Updated '+u.email);if(sel.dataset.uf==='role')vUsers()}
+
+document.addEventListener('submit',e=>{if(e.target.id==='loginForm'){e.preventDefault();doLogin($('#lgSwap')&&$('#lgSwap').dataset.mode==='in'?'up':'in')}});
 /* ---------- start ---------- */
 $('#logoI').innerHTML=ic('layers',17);
-if(!load()){
+if(!REMOTE&&!load()){
  const sup='Amari';const items=[];
  parseCSV(SAMPLE_CSV).slice(1).forEach(r=>{const s=parseSize(r[1]);items.push({id:sup+'|'+(r[0]||r[1]),supplier:sup,code:r[0],name:r[1],cat:guessCat(r[1]),unit:'area',w:s?s[0]:null,h:s?s[1]:null,cost:num(r[2]),retail:num(r[3])})});
  S.lists=[{id:'sample',centre:'Dartford',supplier:sup,file:'Amari-sample.csv',at:Date.now(),sample:true,items}];
@@ -1028,6 +1182,6 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('keydown',e=>{if(!TR||/input|textarea|select/i.test(e.target.tagName))return;
  if(e.key==='Escape')tourEnd();else if(e.key==='ArrowRight')tourGo(TR.i+1);else if(e.key==='ArrowLeft')tourGo(TR.i-1)});
 
-indexItems();render();try{if(!localStorage.getItem('pricelist-tour-seen'))setTimeout(tourStart,900)}catch(e){}
-seedMetamark().then(seedSpandex).then(seedDartford);
+if(REMOTE)initCloud();else{indexItems();render();try{if(!localStorage.getItem('pricelist-tour-seen'))setTimeout(tourStart,900)}catch(e){}
+seedMetamark().then(seedSpandex).then(seedDartford)}
 </script>
