@@ -334,6 +334,14 @@ th{font-family:var(--f-mono);letter-spacing:.1em;font-weight:500}
 .cell.g{min-width:120px}.cell.nmi{min-width:210px;margin-bottom:3px}.cell.cust{border-color:var(--accent)}
 td.doc,input.doc{min-width:200px}
 #rtab.compact .uc{display:none}
+#rtab.simple td.nm{min-width:190px;max-width:220px}#rtab.simple .cell.nmi{min-width:170px}
+#rtab.simple .cell.g{min-width:84px}#rtab.simple td.doc,#rtab.simple input.doc{min-width:190px}
+#rtab.simple td.fin{min-width:130px;position:sticky;right:38px;z-index:2;background:var(--surface);box-shadow:-10px 0 14px -10px rgba(0,0,0,.6)}#rtab.simple th:nth-child(31){position:sticky;right:38px;z-index:6;box-shadow:-10px 0 14px -10px rgba(0,0,0,.6)}
+#rtab.simple .ovr .cell{min-width:84px}
+#rtab.simple .catbtn{min-width:140px;max-width:170px}
+#rtab.simple th,#rtab.simple td{padding-left:7px;padding-right:7px}#rtab.simple th{letter-spacing:.03em;font-size:10px}
+#rtab.simple td.mkc .cell,#rtab.simple td .cell.num{min-width:84px}
+.main.wide{max-width:1800px!important}
 th.hlp{background:var(--accent-soft);color:var(--accent)}td.hlp{background:rgba(164,208,78,.06)}
 td.nm small{display:block}
 .cell.g[data-c="3"]{min-width:240px}.cell.g[data-c="25"],.cell.g[data-c="17"]{min-width:150px}
@@ -626,7 +634,7 @@ function renderNav(){
  $('#bnav').innerHTML=NV.map(([k,l,i])=>`<button class="bn" data-tab="${k}"${S.tab===k?' aria-current="page"':''}>${ic(i,21)}${l.replace('Select materials','Select').replace('Review prices','Review').replace('Markup rules','Rules')}${badge(k)}</button>`).join('')}
 function render(){closeMenu();renderNav();
  const CL=myCentres();$('#centreSel').innerHTML=CL.map(c=>`<option${c===S.centre?' selected':''}>${c}</option>`).join('');$('#centreSel').disabled=CL.length<2;renderAcct();
- ({lists:vLists,select:vSelect,review:vReview,export:vExport,rules:vRules,settings:vSettings})[S.tab]();fitReview()}
+ ({lists:vLists,select:vSelect,review:vReview,export:vExport,rules:vRules,settings:vSettings})[S.tab]();{const m=$('.main');if(m)m.classList.toggle('wide',S.tab==='review'&&!!selItems().length)}fitReview()}
 const EYE={'Pricelists':'Step 1 · Upload','Select materials':'Step 2 · Select','Review prices':'Step 3 · Review','Export':'Step 4 · Export','Markup rules':'Markup'};
 const head=(t,sub,act)=>`<div class="mhead"><div>${EYE[t]?`<div class="eyebrow">${EYE[t]}</div>`:''}<h1>${t}</h1><p class="sub">${sub}</p></div><div class="row">${act||''}</div></div>`;
 
@@ -762,21 +770,33 @@ function stCell(e){return chip(e)+(e.req.length||e.warn.length?`<div class="iss"
 function counts(){const a=selItems().map(eff);return{all:a.length,req:a.filter(e=>e.req.length).length,warn:a.filter(e=>!e.req.length&&e.warn.length).length,ready:a.filter(e=>!e.req.length&&!e.warn.length).length}}
 function tilesHTML(){const c=counts(),f=S.rfilter;const t=(k,n,l,cls)=>`<button class="tile ${cls}${f===k?' on':''}" data-tile="${k}"><b>${n}</b><span>${l}</span></button>`;
  return t('all',c.all,'In basket','')+t('req',c.req,'Missing required fields',c.req?'bad':'')+t('warn',c.warn,'To check',c.warn?'warn':'')+t('ready',c.ready,'Ready to export','ok')}
-function refreshTiles(){const t=$('#tiles');if(t)t.innerHTML=tilesHTML();renderNav()}
+function refreshTiles(){const t=$('#tiles');if(t)t.innerHTML=tilesHTML();renderNav();applyCols()}
 function vReview(){
  const v=$('#view'),items=selItems();
  if(!items.length){v.innerHTML=head('Review prices',`Nothing selected for ${esc(S.centre)} yet.`)+`<div class="empty"><strong>Your basket is empty</strong>Pick materials first. <button class="lnk" data-go="select">Go to Select materials</button></div>`;return}
  v.innerHTML=head('Review prices',`This is the CoreBridge import template, row by row. Edit any cell, change the markup to see the new RRP, type an RRP override, or switch a row to <b>Fixed</b> for a set price. Blank required fields are outlined in red, things worth a look in amber.`,
   `<button class="btn" id="nextIssue">${ic('alert',16)} Next blank</button><button class="btn pri" data-go="export">Export ${ic('arrow',16)}</button>`)+
  `<div class="tiles" id="tiles">${tilesHTML()}</div>
- <div class="panel tools"><span class="lbl">Names on documents</span><input type="text" id="frFind" placeholder="Find" aria-label="Find in names"><input type="text" id="frRep" placeholder="Replace with" aria-label="Replace with"><button class="btn sm" id="applyFR">Apply to all</button><button class="btn sm" id="resetNames">Reset to supplier names</button><span class="gap"></span><label class="sw"><input type="checkbox" id="oCompact"${S.opts.compact?' checked':''}>Hide columns we never fill</label><button class="btn sm" id="clearRrp">Clear RRP overrides</button><button class="btn sm" id="resetMk">Reset markups to target</button></div>
- <p class="muted" style="margin:0 0 8px">Columns follow the CoreBridge material import template, left to right. The green-tinted columns are pricing tools and are not exported. Starred columns are required.</p>
- <div class="tw rv"><table id="rtab" class="${S.opts.compact?'compact':''}"><thead><tr>${HEAD.map((h,c)=>(c===26?`<th class="hlp r">Markup %</th><th class="hlp">Target</th><th class="hlp r">Calc. RRP</th><th class="hlp">RRP override / Fixed</th>`:'')+`<th class="${c===0?'sticky':''}${UNUSED.includes(c)?' uc':''}${NUMIN.has(c)||c===7||c===9||c===24||c===26?' r':''}">${esc(h)}</th>`).join('')}<th></th></tr></thead><tbody id="rb"></tbody></table></div>
+ <div class="panel tools"><span class="lbl">Names on documents</span><input type="text" id="frFind" placeholder="Find" aria-label="Find in names"><input type="text" id="frRep" placeholder="Replace with" aria-label="Replace with"><button class="btn sm" id="applyFR">Apply to all</button><button class="btn sm" id="resetNames">Reset to supplier names</button><span class="gap"></span><label class="sw"><input type="checkbox" id="oFull"${S.opts.full?' checked':''}>Show all 35 template columns</label>${S.opts.full?`<label class="sw"><input type="checkbox" id="oCompact"${S.opts.compact?' checked':''}>Hide columns we never fill</label>`:''}<button class="btn sm" id="clearRrp">Clear RRP overrides</button><button class="btn sm" id="resetMk">Reset markups to target</button></div>
+ <p class="muted" id="colnote" style="margin:0 0 8px"></p>
+ <div class="tw rv"><table id="rtab" class="${S.opts.full?(S.opts.compact?'compact':''):'simple'}"><thead><tr>${HEAD.map((h,c)=>(c===26?`<th class="hlp r">Markup %</th><th class="hlp">Target</th><th class="hlp r">Calc. RRP</th><th class="hlp">RRP override / Fixed</th>`:'')+`<th class="${c===0?'sticky':''}${UNUSED.includes(c)?' uc':''}${NUMIN.has(c)||c===7||c===9||c===24||c===26?' r':''}">${esc(h)}</th>`).join('')}<th></th></tr></thead><tbody id="rb"></tbody></table></div>
  <div class="foot"><button class="btn" data-go="select">← Select materials</button><button class="btn pri" data-go="export">Export ${ic('arrow',16)}</button></div>`;
  revBody()}
+const SIMPLE_BASE=[0,1,2,4,24,26];
+const dom=c=>c<26?c+1:c===26?31:c+5;
+function applyCols(){const tb=$('#rtab');if(!tb)return;let st=$('#colcss');if(!st){st=document.createElement('style');st.id='colcss';document.head.appendChild(st)}
+ const note=$('#colnote');
+ if(S.opts.full){st.textContent='';if(note)note.textContent='All 35 CoreBridge template columns, left to right. The green-tinted columns are pricing tools and are not exported. Starred columns are required.';return}
+ const es=selItems().map(eff),extra=new Set(),why=[];
+ const REQC={6:'type',19:'qty',20:'utype',21:'unit',22:'round',25:'cogs',27:'income',28:'tax'};
+ for(const c in REQC)if(es.some(e=>e.req.includes(REQC[c]))){extra.add(+c);why.push(HEAD[c].replace('*',''))}
+ const show=new Set(SIMPLE_BASE.concat([...extra]));
+ const hide=[];for(let c=0;c<HEAD.length;c++)if(!show.has(c))hide.push(dom(c));
+ st.textContent=hide.map(n=>`#rtab.simple th:nth-child(${n}),#rtab.simple td:nth-child(${n})`).join(',')+'{display:none}';
+ if(note)note.innerHTML=`Showing the columns you need to check. The other ${HEAD.length-show.size} template columns are filled in for you and are still exported.${why.length?` <b>Also showing${why.length>1?'':' '}: ${esc(why.join(', '))}</b>, because some rows are blank there.`:''} Tick <b>Show all 35 template columns</b> to see everything.`}
 function revBody(){const f=S.rfilter;
  const rows=selItems().filter(it=>{const e=eff(it);return f==='all'||(f==='req'&&e.req.length)||(f==='warn'&&!e.req.length&&e.warn.length)||(f==='ready'&&!e.req.length&&!e.warn.length)});
- $('#rb').innerHTML=rows.length?rows.map(rowHTML).join(''):`<tr><td colspan="41" class="muted" style="padding:28px;text-align:center">Nothing in this view.</td></tr>`}
+ $('#rb').innerHTML=rows.length?rows.map(rowHTML).join(''):`<tr><td colspan="41" class="muted" style="padding:28px;text-align:center">Nothing in this view.</td></tr>`;applyCols()}
 function paintRow(tr,full){const it=ITEM[tr.dataset.id],e=eff(it),act=document.activeElement;
  const set=(f,val)=>{const el=$(`[data-f="${f}"]`,tr);if(el&&el!==act&&full)el.value=val};
  set('doc',e.doc);set('mname',e.name);set('code',e.code||'');set('w',e.w||'');set('h',e.h||'');set('cost',e.cost!=null?e.cost:'');set('mk',e.cost!=null?(e.fixed?e.emk:e.mk).toFixed(2):'');set('rrp',OVR(it.id).rrp!=null?OVR(it.id).rrp:'');
@@ -959,6 +979,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(String(t.value)===String(def))delete ov.cols[c];else ov.cols[c]=t.value;
   if(c===20){const u=DEFU[t.value]||'',d2=tplBase(ITEM[id],e0)[21];if(u===String(d2))delete ov.cols[21];else ov.cols[21]=u}
   if(!Object.keys(ov.cols).length)delete ov.cols;save();paintRow(tr,true);return}
+ if(t.id==='oFull'){S.opts.full=t.checked;save();vReview();return}
  if(t.id==='oCompact'){S.opts.compact=t.checked;save();const tb=$('#rtab');if(tb)tb.classList.toggle('compact',t.checked);return}
  if(t.id==='upScope'){S.upScope=t.value;return}
  if(t.id==='centreSel'){S.centre=t.value;save();render();return}
