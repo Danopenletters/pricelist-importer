@@ -206,12 +206,19 @@ td.nm small{display:block;color:var(--muted);font-family:var(--f-mono);font-size
 .cell.wb::placeholder{color:var(--warn);opacity:.9}
 .cell:disabled{background:var(--soft);color:var(--muted)}
 .catbtn{display:flex;align-items:center;gap:6px;width:100%;min-width:170px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);cursor:pointer;font-size:13px;text-align:left}
+.cbbtn{display:flex;align-items:center;gap:6px;width:100%;min-width:170px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);cursor:pointer;font-size:13px;text-align:left}
 .catbtn:hover{border-color:#B9C4CC}
+.cbbtn:hover{border-color:#B9C4CC}
 .catbtn[aria-expanded=true]{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
+.cbbtn[aria-expanded=true]{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
 .catbtn .cn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbbtn .cn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .catbtn .plus{font-family:var(--f-mono);font-size:11px;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:0 6px}
+.cbbtn .plus{font-family:var(--f-mono);font-size:11px;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:0 6px}
 .catbtn svg{color:var(--muted)}
+.cbbtn svg{color:var(--muted)}
 .catbtn.wb{border:1px dashed var(--warn);background:var(--warn-bg)}
+.cbbtn.wb{border:1px dashed var(--warn);background:var(--warn-bg)}
 .ovr{display:flex;align-items:center;gap:2px}
 .ovr .cell{min-width:104px}
 .cell.ov{border-color:var(--accent);background:var(--accent-soft)}
@@ -340,9 +347,10 @@ td.doc,input.doc{min-width:200px}
 #rtab.compact .uc{display:none}
 #rtab.simple td.nm{min-width:170px;max-width:200px}#rtab.simple .cell.nmi{min-width:150px}
 #rtab.simple .cell.g{min-width:84px}#rtab.simple td.doc,#rtab.simple input.doc{min-width:160px}
-#rtab.simple td.fin{min-width:100px;max-width:150px;white-space:normal;position:sticky;right:38px;z-index:2;background:var(--surface);box-shadow:-10px 0 14px -10px rgba(0,0,0,.6)}#rtab.simple th:nth-child(31){position:sticky;right:38px;z-index:6;box-shadow:-10px 0 14px -10px rgba(0,0,0,.6)}
+#rtab.simple td.fin{min-width:100px;max-width:150px;white-space:normal;position:sticky;right:38px;z-index:2;background:var(--surface);box-shadow:-10px 0 14px -10px rgba(0,0,0,.6)}#rtab.simple th:nth-child(32){position:sticky;right:38px;z-index:6;box-shadow:-10px 0 14px -10px rgba(0,0,0,.6)}
 #rtab.simple .ovr .cell{min-width:84px}
-#rtab.simple .catbtn{min-width:120px;max-width:140px}
+#rtab.simple .catbtn{min-width:120px;max-width:140px}#rtab.simple .cbbtn{min-width:130px;max-width:150px}
+.cbbtn.cust{border-color:var(--accent)}
 #rtab.simple td.fin small{font-size:10.5px;line-height:1.3}
 #rtab.simple th,#rtab.simple td{padding-left:7px;padding-right:7px}#rtab.simple th{letter-spacing:.03em;font-size:10px}
 #rtab.simple td.tg{white-space:normal;min-width:64px;max-width:96px;font-size:12px}#rtab.simple td.tg .tag{display:block;margin-top:3px;width:max-content}
@@ -444,11 +452,14 @@ const SAMPLE=[
 ['149643','Bubble Board 4mm 2440 x 1220','7.05','7.05'],['102332','Correx White 4mm 2440 x 1220','',''],['','Correx White 10mm','','']];
 const SAMPLE_CSV='Code,Description,Cost per m2,Retail per m2\n'+SAMPLE.map(r=>r.join(',')).join('\n');
 
-let S={lists:[],sel:{},rules:JSON.parse(JSON.stringify(DEF_RULES)),tol:{g:10,a:25},centre:'Dartford',tab:'select',opts:{hidden:true,header:false,incomplete:false},each:{type:'Discrete',unit:'Each'},seeded:{},crules:{},rscope:'centre',filt:{q:'',sup:'',cats:[],only:false,priced:false},rfilter:'all'};
+const CBCATS=["ACM Sheet", "Acrylic Sheet", "Aluminum", "Aluminum Sheet", "Banner", "Bindings", "Coil Binding", "Comb Bindings", "Comodity pricing items", "Corner Connectors", "Coroplast", "Correx - Fluted Board Sheet", "Cut Vinyl Material", "Digital Vinyl Media", "Dye Sub Fabrics", "Dye Sub Roll Paper", "Finishing Stud", "Fixings", "Foamex Sheet", "Frames", "Grommets", "Ink", "Magnetics Material", "Misc Material", "Other Stock Substrates", "Other Vinyl Media", "Outsourced", "Paint", "Paint - ClearCoat", "Paint - Latex", "Paint - Primer", "Paint - Spray", "Paint - Stain", "Post Caps", "Post Hardware", "Posts", "PVC", "Rigid Materials", "Roll Adhesives", "Roll Laminates", "Roll Stock Substrates", "Service Parts", "Small Format Paper", "Spray Coatings", "Stakes", "Stands", "Stretcher Bars - Custom Materials", "Stretcher Bars - Stock", "Structural Aluminum", "Studs", "System Parts", "Tape", "Vehicle: 4x4 Pickup", "Vehicle: Extra Large Van", "Vehicle: Large Van", "Vehicle: Medium Van", "Vehicle: Small Van", "Vehicle: Tipper", "Vinyl - Cut", "Vinyl - Window", "Vinyl - Wrap", "Vinyl: Printed", "Wood Post", "Wrapping Vinyl"];
+const CB_RULES0=[{"sup": "", "cat": "", "kw": "foamalux,foam pvc,foamex", "cb": "Foamex Sheet"}, {"sup": "", "cat": "", "kw": "coroplast", "cb": "Coroplast"}, {"sup": "", "cat": "", "kw": "magnetic,magnetix,teslaflex,ferrous", "cb": "Magnetics Material"}, {"sup": "", "cat": "", "kw": "packaging,edge protector", "cb": "Misc Material"}, {"sup": "", "cat": "", "kw": "snap rail,portable display", "cb": "Stands"}, {"sup": "", "cat": "Digital Media", "kw": "mount film,mediatac", "cb": "Roll Adhesives"}, {"sup": "", "cat": "Application Tape", "kw": "", "cb": "Tape"}, {"sup": "", "cat": "Accessories", "kw": "primer", "cb": "Misc Material"}, {"sup": "", "cat": "Accessories", "kw": "tape", "cb": "Tape"}, {"sup": "", "cat": "Digital Media", "kw": "laminat,prem lam ban", "cb": "Roll Laminates"}, {"sup": "", "cat": "Overlaminates", "kw": "", "cb": "Roll Laminates"}, {"sup": "", "cat": "Digital Media", "kw": "roller banner media,roll-up,roll up,pop up,poster,billboard,paper,fabric,soft signage,polypropylene film", "cb": "Roll Stock Substrates"}, {"sup": "", "cat": "Digital Media", "kw": "banner", "cb": "Banner"}, {"sup": "", "cat": "Digital Media", "kw": "wrap", "cb": "Wrapping Vinyl"}, {"sup": "", "cat": "Wrapping Vinyl", "kw": "", "cb": "Wrapping Vinyl"}, {"sup": "", "cat": "Sign Vinyl", "kw": "", "cb": "Vinyl - Cut"}, {"sup": "", "cat": "Window Film", "kw": "", "cb": "Vinyl - Window"}, {"sup": "", "cat": "Architectural", "kw": "", "cb": "Other Vinyl Media"}, {"sup": "", "cat": "Chevrons", "kw": "", "cb": "Other Vinyl Media"}, {"sup": "", "cat": "Display Stands", "kw": "", "cb": "Stands"}, {"sup": "", "cat": "Accessories", "kw": "", "cb": "Misc Material"}, {"sup": "", "cat": "ACM Sheet", "kw": "", "cb": "ACM Sheet"}, {"sup": "", "cat": "Acrylic Sheet", "kw": "", "cb": "Acrylic Sheet"}, {"sup": "", "cat": "Correx - Fluted Board", "kw": "", "cb": "Correx - Fluted Board Sheet"}, {"sup": "", "cat": "Other Stock Substrates", "kw": "", "cb": "Other Stock Substrates"}, {"sup": "", "cat": "Digital Media", "kw": "", "cb": "Digital Vinyl Media"}, {"sup": "", "cat": "Uncategorised", "kw": "", "cb": "Misc Material"}, {"sup": "", "cat": "", "kw": "", "cb": "Misc Material"}];
+const CBMEMO=new Map();
+let S={cbcats:CBCATS.slice(),cbrules:JSON.parse(JSON.stringify(CB_RULES0)),lists:[],sel:{},rules:JSON.parse(JSON.stringify(DEF_RULES)),tol:{g:10,a:25},centre:'Dartford',tab:'select',opts:{hidden:true,header:false,incomplete:false},each:{type:'Discrete',unit:'Each'},seeded:{},crules:{},rscope:'centre',filt:{q:'',sup:'',cats:[],only:false,priced:false},rfilter:'all'};
 let P=null,ITEM={};
 const KEY='pricelist-importer-v1';
-function save(){if(REMOTE){cloudQueue();return}try{localStorage.setItem(KEY,JSON.stringify({lists:S.lists,sel:S.sel,rules:S.rules,crules:S.crules,tol:S.tol,centre:S.centre,opts:S.opts,each:S.each,seeded:S.seeded,demoPending:S.demoPending,centres:CENTRES}))}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.lists&&d.lists.length){Object.assign(S,d);if(Array.isArray(d.centres)&&d.centres.length){CENTRES.length=0;d.centres.forEach(c=>CENTRES.push(c));delete S.centres}S.opts=Object.assign({hidden:true,header:false,incomplete:false},d.opts||{});S.each=Object.assign({type:'Discrete',unit:'Each'},d.each||{});if(S.each.type==='Quantity')S.each.type='Discrete';S.seeded=d.seeded||{};S.crules=d.crules||{};S.rscope='centre';for(const k in DEF_RULES)if(!S.rules[k])S.rules[k]=JSON.parse(JSON.stringify(DEF_RULES[k]));S.lists.forEach(l=>{if(l.centre===undefined)l.centre=l.sample?'Dartford':''});S.tab='select';return true}}catch(e){}return false}
+function save(){if(REMOTE){cloudQueue();return}try{localStorage.setItem(KEY,JSON.stringify({lists:S.lists,sel:S.sel,rules:S.rules,crules:S.crules,tol:S.tol,centre:S.centre,opts:S.opts,each:S.each,seeded:S.seeded,demoPending:S.demoPending,centres:CENTRES,cbcats:S.cbcats,cbrules:S.cbrules}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.lists&&d.lists.length){Object.assign(S,d);if(Array.isArray(d.centres)&&d.centres.length){CENTRES.length=0;d.centres.forEach(c=>CENTRES.push(c));delete S.centres}S.opts=Object.assign({hidden:true,header:false,incomplete:false},d.opts||{});if(!Array.isArray(S.cbcats)||!S.cbcats.length)S.cbcats=CBCATS.slice();if(!Array.isArray(S.cbrules)||!S.cbrules.length)S.cbrules=JSON.parse(JSON.stringify(CB_RULES0));CBMEMO.clear();S.each=Object.assign({type:'Discrete',unit:'Each'},d.each||{});if(S.each.type==='Quantity')S.each.type='Discrete';S.seeded=d.seeded||{};S.crules=d.crules||{};S.rscope='centre';for(const k in DEF_RULES)if(!S.rules[k])S.rules[k]=JSON.parse(JSON.stringify(DEF_RULES[k]));S.lists.forEach(l=>{if(l.centre===undefined)l.centre=l.sample?'Dartford':''});S.tab='select';return true}}catch(e){}return false}
 const vis=()=>{const own=new Set(S.lists.filter(l=>l.centre===S.centre).map(l=>l.supplier.toLowerCase()));return S.lists.filter(l=>l.centre===S.centre||(!l.centre&&!own.has(l.supplier.toLowerCase())))};
 const baseId=id=>id.replace(/^[^~|]*~/,'');
 function scopeList(l){l.centre=S.upScope==='network'?'':S.centre;if(l.centre)l.items.forEach(i=>{i.id=l.centre+'~'+baseId(i.id)});return l}
@@ -466,7 +477,7 @@ function openMenu(anchor,build,onItem,minW){
  let left=Math.max(12,Math.min(r.left,innerWidth-el.offsetWidth-12)),top=r.bottom+6;
  if(top+el.offsetHeight>innerHeight-12)top=Math.max(12,r.top-el.offsetHeight-6);
  el.style.left=left+'px';el.style.top=top+'px';anchor.setAttribute('aria-expanded','true');
- MENU={el,anchor,build,onItem};const f=$('.mi',el);if(f&&!anchor.matches('.catbtn'))f.focus({preventScroll:true})}
+ MENU={el,anchor,build,onItem};const f=$('.mi',el);if(f&&!anchor.matches('.catbtn,.cbbtn'))f.focus({preventScroll:true})}
 function refreshMenu(){if(!MENU)return;const st=MENU.el.scrollTop;MENU.el.innerHTML=MENU.build();MENU.el.scrollTop=st}
 window.addEventListener('scroll',e=>{if(MENU&&!MENU.el.contains(e.target))closeMenu()},true);
 window.addEventListener('resize',closeMenu);
@@ -596,12 +607,16 @@ const ROUNDS=['No Rounding','Next 1,000','Next 500','Next 100','Next 25','Next 1
 const SELS={6:['Roll','Sheet','Other'],8:DIMU,10:DIMU,12:DIMU,14:WGTU,16:VOLU,20:Object.keys(CUNITS),22:ROUNDS};
 const NUMIN=new Set([11,13,15,19,23]),UNUSED=[5,11,12,13,14,15,16,17,18,23,29,30,31,32,33,34];
 function tplBase(it,e){const each=isEach(it);
- return[e.name,e.code,e.doc,it.desc?`${it.supplier} - ${it.desc}`:`${it.supplier} - ${it.name}`,e.cats.join(', '),'',e.r.type||'',each?'':(e.w||''),!each&&e.w?'Millimeters':'',each?'':(e.h||''),!each&&e.h?'Millimeters':'','','','','','','','','',1,each?S.each.type:'Area',each?S.each.unit:'Square Meters','No Rounding','',e.cost!=null?fmtCost(e.cost):'',e.r.cogs||'',e.retail!=null?e.retail.toFixed(2):'','Income','Goods','','','','','','']}
+ return[e.name,e.code,e.doc,it.desc?`${it.supplier} - ${it.desc}`:`${it.supplier} - ${it.name}`,e.cbcats.join(', '),'',e.r.type||'',each?'':(e.w||''),!each&&e.w?'Millimeters':'',each?'':(e.h||''),!each&&e.h?'Millimeters':'','','','','','','','','',1,each?S.each.type:'Area',each?S.each.unit:'Square Meters','No Rounding','',e.cost!=null?fmtCost(e.cost):'',e.r.cogs||'',e.retail!=null?e.retail.toFixed(2):'','Income','Goods','','','','','','']}
 function tplRow(it,e){const b=tplBase(it,e),oc=e.oc||{};for(const k in oc)b[k]=oc[k];return b}
 const LAB={name:'No material name',qty:'No qty in set',utype:'No consumption type',unit:'No consumption unit',round:'No rounding',income:'No income account',tax:'No taxability code',rrp:'No fixed price',loss:'Price below cost',cost:'No cost',doc:'No name on documents',type:'No material type',cogs:'No COGS account',size:'No size',sku:'No SKU',cat:'Uncategorised',markup:'Markup off target'};
+function cbMatch(r,it,pc){if(r.sup&&r.sup!==it.supplier)return false;if(r.cat&&r.cat!==pc)return false;
+ if(r.kw){const t=((it.series||'')+' '+it.name).toLowerCase();if(!r.kw.split(',').some(k=>{k=k.trim().toLowerCase();return k&&t.includes(k)}))return false}return true}
+function cbGuess(it,pc){const k=it.id+'\u0001'+pc;let v=CBMEMO.get(k);if(!v){const i=S.cbrules.findIndex(r=>cbMatch(r,it,pc));v=(i<0||!S.cbrules[i].cb)?[]:[S.cbrules[i].cb];CBMEMO.set(k,v)}return v}
 function eff(it){
  const ov=OVR(it.id),oc=ov.cols||{},name=ov.name!==undefined?ov.name:it.name,code=ov.code!==undefined?ov.code:it.code;
  const cats=(ov.cats&&ov.cats.length)?ov.cats:[ov.cat||it.cat],cat=cats[0],r=rule(cat);
+ const cbo=Array.isArray(ov.cbcats),cbcats=cbo?ov.cbcats:cbGuess(it,cat);
  const cost=ov.cost!==undefined?ov.cost:it.cost;
  const base=(it.retail&&it.cost>0)?(it.retail/it.cost-1)*100:r.target;
  const mk=ov.mk!=null?ov.mk:base;
@@ -615,7 +630,7 @@ function eff(it){
  let st='none',d=0;
   if(fixed)st='fixed';else if(cost!=null){d=r.target>0?(emk-r.target)/r.target*100:emk-r.target;const a=Math.abs(d);st=a<=S.tol.g?'green':a<=S.tol.a?'amber':'red'}
  const req=[],warn=[];
- {const row=tplRow(it,{name,code,doc,cats,r,w,h,cost,retail,oc}),K={0:'name',2:'doc',6:'type',19:'qty',20:'utype',21:'unit',22:'round',24:'cost',25:'cogs',27:'income',28:'tax'};
+ {const row=tplRow(it,{name,code,doc,cats,cbcats,r,w,h,cost,retail,oc}),K={0:'name',2:'doc',6:'type',19:'qty',20:'utype',21:'unit',22:'round',24:'cost',25:'cogs',27:'income',28:'tax'};
   for(const i in K)if(!String(row[i]==null?'':row[i]).trim())req.push(K[i])}
  if(fixed&&ov.rrp==null)req.push('rrp');
  if(!isEach(it)&&!(w&&h))warn.push('size');
@@ -623,7 +638,7 @@ function eff(it){
  if(cat==='Uncategorised')warn.push('cat');
  if(st==='red')warn.push('markup');
  if(fixed&&cost>0&&retail!=null&&retail<cost)warn.push('loss');
- return{name,code,oc,cat,cats,r,cost,mk,calc,over,fixed,emk,retail,doc,w,h,st,d,req,warn}}
+ return{name,code,oc,cat,cats,cbcats,cbo,r,cost,mk,calc,over,fixed,emk,retail,doc,w,h,st,d,req,warn}}
 const selItems=()=>{const s=S.sel[S.centre]||{};return Object.keys(s).map(id=>ITEM[id]).filter(Boolean)};
 const ST={green:['On target','ok'],amber:['Check','warn'],red:['Off target','bad'],none:['No cost','none'],fixed:['Fixed price','src']};
 const chip=c=>{const[l,k]=ST[c.st];const dd=(c.st==='none'||c.st==='fixed')?'':(c.d>=0?'+':'−')+Math.abs(c.d).toFixed(0)+'%';return`<span class="chip ${k}" title="Markup compared with the category target">${l}${dd?`<i>${dd}</i>`:''}</span>`};
@@ -738,6 +753,11 @@ function renderBasket(){
  const a=$('#abar');if(a)a.innerHTML=`<span><b>${n}</b> selected for ${esc(S.centre)}</span><button class="btn pri" data-go="review"${n?'':' disabled'}>Review prices ${ic('arrow',16)}</button>`}
 
 /* ---------- review ---------- */
+const cbBtnHTML=e=>`<span class="cn">${e.cbcats.length?esc(e.cbcats[0]):'Choose…'}</span>${e.cbcats.length>1?`<span class="plus">+${e.cbcats.length-1}</span>`:''}${ic('chev',14)}`;
+function cbMenuHTML(id){const e=eff(ITEM[id]),list=S.cbcats.slice();e.cbcats.forEach(c=>{if(!list.includes(c))list.push(c)});
+ return`<div class="mhd">CoreBridge material categories<small>${e.cbo?'You changed this one. ':'Suggested from your rules in Settings. '}Pick one or more.</small>${e.cbo?'<button class="lnk sm" data-cbreset="1">Back to suggested</button>':''}</div>`+list.map(c=>{const on=e.cbcats.includes(c);
+  return`<div class="mi${on?' on':''}" role="option" tabindex="0" data-cb="${esc(c)}"><span class="ck">${ic('check',12)}</span><span class="lb"><b>${esc(c)}</b></span></div>`}).join('')}
+function toggleCB(id,c){const ov=OVR_SET(id),cur=eff(ITEM[id]).cbcats.slice(),i=cur.indexOf(c);if(i>=0)cur.splice(i,1);else cur.push(c);ov.cbcats=cur}
 const catBtnHTML=e=>`<span class="cn">${esc(e.cat)}</span>${e.cats.length>1?`<span class="plus">+${e.cats.length-1}</span>`:''}${ic('chev',14)}`;
 function catMenuHTML(id){const e=eff(ITEM[id]);
  return`<div class="mhd">Categories<small>Pick several. The primary one sets the markup rule and accounts.</small></div>`+Object.keys(S.rules).map(c=>{const on=e.cats.includes(c),prim=e.cats[0]===c;
@@ -754,13 +774,14 @@ function rowHTML(it){const e=eff(it),ov=OVR(it.id),rq=k=>e.req.includes(k),wn=k=
   if(c===0)return`<td class="sticky nm"><input type="text" class="cell nmi${rq('name')?' rb':''}" data-f="mname" value="${esc(e.name)}" placeholder="Required" aria-label="Material name"><small>${esc(it.supplier)} · <span class="utag ${each?'each':'area'}">${each?'Each':'Per m²'}</span></small><div class="st">${stCell(e)}</div></td>`;
   if(c===1)return`<td><input type="text" class="cell g${wn('sku')?' wb':''}" data-f="code" value="${esc(e.code||'')}" placeholder="No SKU" aria-label="Internal SKU"></td>`;
   if(c===2)return`<td><input type="text" class="cell doc${rq('doc')?' rb':''}" data-f="doc" value="${esc(e.doc)}" placeholder="Required" aria-label="Name on documents for ${esc(it.name)}"></td>`;
-  if(c===4)return`<td><button class="catbtn${wn('cat')?' wb':''}" data-catmenu="${esc(it.id)}" aria-haspopup="listbox" aria-expanded="false" aria-label="Material categories">${catBtnHTML(e)}</button></td>`;
+  if(c===4)return`<td><button class="cbbtn${e.cbo?' cust':''}${e.cbcats.length?'':' wb'}" data-cbmenu="${esc(it.id)}" aria-haspopup="listbox" aria-expanded="false" aria-label="CoreBridge material categories" title="${e.cbo?'Set by you':'Suggested from the rules in Settings'}">${cbBtnHTML(e)}</button></td>`;
   if(c===7)return`<td><input type="number" min="0" class="cell num${wn('size')&&!e.w?' wb':''}" data-f="w" value="${e.w||''}" placeholder="${each?'–':'mm'}" ${each?'disabled':''} aria-label="Width mm"></td>`;
   if(c===9)return`<td><input type="number" min="0" class="cell num${wn('size')&&!e.h?' wb':''}" data-f="h" value="${e.h||''}" placeholder="${each?'–':'mm'}" ${each?'disabled':''} aria-label="Length mm"></td>`;
   if(c===24)return`<td><input type="number" step="0.0001" min="0" class="cell num${rq('cost')?' rb':''}" data-f="cost" value="${e.cost!=null?e.cost:''}" placeholder="Needed" aria-label="Cost per unit"></td>`;
   if(c===26)return`<td class="fin">${finHTML(e,it)}</td>`;
   return`<td>${genCell(c,it,e,row,REQC[c]&&rq(REQC[c]))}</td>`};
- const help=`<td class="mkc hlp ${ST[e.st][1]}"><input type="number" step="0.01" class="cell num" data-f="mk" value="${e.cost!=null?(e.fixed?e.emk:e.mk).toFixed(2):''}" ${e.cost==null||e.fixed?'disabled':''} aria-label="Markup percent"></td>
+ const help=`<td class="hlp"><button class="catbtn${wn('cat')?' wb':''}" data-catmenu="${esc(it.id)}" aria-haspopup="listbox" aria-expanded="false" aria-label="Markup category" title="Markup category: sets the markup rule and accounts">${catBtnHTML(e)}</button></td>
+ <td class="mkc hlp ${ST[e.st][1]}"><input type="number" step="0.01" class="cell num" data-f="mk" value="${e.cost!=null?(e.fixed?e.emk:e.mk).toFixed(2):''}" ${e.cost==null||e.fixed?'disabled':''} aria-label="Markup percent"></td>
  <td class="mono muted tg hlp">${tgHTML(e)}</td>
  <td class="r calc hlp${e.over?' muted':''}">${e.calc!=null?'£'+fmt(e.calc):'–'}</td>
  <td class="hlp"><div class="ovr"><button class="fixb" data-fix="${esc(it.id)}" aria-pressed="${e.fixed}" title="Fixed price: sell at a set price whatever the cost (for fixings and similar)">Fixed</button><input type="number" step="0.01" min="0" class="cell num${e.over?' ov':''}${rq('rrp')?' rb':''}" data-f="rrp" value="${ov.rrp!=null?ov.rrp:''}" ${e.cost==null&&!e.fixed?'disabled':''} placeholder="${e.fixed?'Price £':'Set RRP'}" aria-label="${e.fixed?'Fixed price':'RRP override'}"><button class="x" data-clrrp="${esc(it.id)}" aria-label="Clear RRP override"${e.over?'':' hidden'}>${ic('x',14)}</button></div></td>`;
@@ -789,11 +810,11 @@ function vReview(){
  <div class="row" id="unitSeg" style="margin:0 0 10px;align-items:center;gap:10px">${unitSegHTML()}</div>
  <div class="panel tools"><span class="lbl">Names on documents</span><input type="text" id="frFind" placeholder="Find" aria-label="Find in names"><input type="text" id="frRep" placeholder="Replace with" aria-label="Replace with"><button class="btn sm" id="applyFR">Apply to all</button><button class="btn sm" id="resetNames">Reset to supplier names</button><span class="gap"></span><label class="sw"><input type="checkbox" id="oFull"${S.opts.full?' checked':''}>Show all 35 template columns</label>${S.opts.full?`<label class="sw"><input type="checkbox" id="oCompact"${S.opts.compact?' checked':''}>Hide columns we never fill</label>`:''}<button class="btn sm" id="clearRrp">Clear RRP overrides</button><button class="btn sm" id="resetMk">Reset markups to target</button></div>
  <p class="muted" id="colnote" style="margin:0 0 8px"></p>
- <div class="tw rv"><table id="rtab" class="${S.opts.full?(S.opts.compact?'compact':''):'simple'}"><thead><tr>${HEAD.map((h,c)=>(c===26?`<th class="hlp r">Markup %</th><th class="hlp">Target</th><th class="hlp r">Calc. RRP</th><th class="hlp">RRP override / Fixed</th>`:'')+`<th class="${c===0?'sticky':''}${UNUSED.includes(c)?' uc':''}${NUMIN.has(c)||c===7||c===9||c===24||c===26?' r':''}">${esc(h)}</th>`).join('')}<th></th></tr></thead><tbody id="rb"></tbody></table></div>
+ <div class="tw rv"><table id="rtab" class="${S.opts.full?(S.opts.compact?'compact':''):'simple'}"><thead><tr>${HEAD.map((h,c)=>(c===26?`<th class="hlp">Markup category</th><th class="hlp r">Markup %</th><th class="hlp">Target</th><th class="hlp r">Calc. RRP</th><th class="hlp">RRP override / Fixed</th>`:'')+`<th class="${c===0?'sticky':''}${UNUSED.includes(c)?' uc':''}${NUMIN.has(c)||c===7||c===9||c===24||c===26?' r':''}">${esc(h)}</th>`).join('')}<th></th></tr></thead><tbody id="rb"></tbody></table></div>
  <div class="foot"><button class="btn" data-go="select">← Select materials</button><button class="btn pri" data-go="export">Export ${ic('arrow',16)}</button></div>`;
  revBody()}
 const SIMPLE_BASE=[0,1,2,4,24,26];
-const dom=c=>c<26?c+1:c===26?31:c+5;
+const dom=c=>c<26?c+1:c===26?32:c+6;
 function applyCols(){const tb=$('#rtab');if(!tb)return;let st=$('#colcss');if(!st){st=document.createElement('style');st.id='colcss';document.head.appendChild(st)}
  const note=$('#colnote');
  if(S.opts.full){st.textContent='';if(note)note.textContent='All 35 CoreBridge template columns, left to right. The green-tinted columns are pricing tools and are not exported. Starred columns are required.';return}
@@ -807,7 +828,7 @@ function applyCols(){const tb=$('#rtab');if(!tb)return;let st=$('#colcss');if(!s
 function revBody(){const f=S.rfilter;
  const ru=S.runit||'all';
  const rows=selItems().filter(it=>{if(ru==='each'&&!isEach(it))return false;if(ru==='area'&&isEach(it))return false;const e=eff(it);return f==='all'||(f==='req'&&e.req.length)||(f==='warn'&&!e.req.length&&e.warn.length)||(f==='ready'&&!e.req.length&&!e.warn.length)});
- $('#rb').innerHTML=rows.length?rows.map(rowHTML).join(''):`<tr><td colspan="41" class="muted" style="padding:28px;text-align:center">Nothing in this view.</td></tr>`;applyCols()}
+ $('#rb').innerHTML=rows.length?rows.map(rowHTML).join(''):`<tr><td colspan="42" class="muted" style="padding:28px;text-align:center">Nothing in this view.</td></tr>`;applyCols()}
 function paintRow(tr,full){const it=ITEM[tr.dataset.id],e=eff(it),act=document.activeElement;
  const set=(f,val)=>{const el=$(`[data-f="${f}"]`,tr);if(el&&el!==act&&full)el.value=val};
  set('doc',e.doc);set('mname',e.name);set('code',e.code||'');set('w',e.w||'');set('h',e.h||'');set('cost',e.cost!=null?e.cost:'');set('mk',e.cost!=null?(e.fixed?e.emk:e.mk).toFixed(2):'');set('rrp',OVR(it.id).rrp!=null?OVR(it.id).rrp:'');
@@ -815,6 +836,7 @@ function paintRow(tr,full){const it=ITEM[tr.dataset.id],e=eff(it),act=document.a
  tg('doc','rb',e.req.includes('doc'));tg('cost','rb',e.req.includes('cost'));
  tg('w','wb',e.warn.includes('size')&&!e.w);tg('h','wb',e.warn.includes('size')&&!e.h);
  const cb=$('.catbtn',tr);cb.classList.toggle('wb',e.warn.includes('cat'));cb.innerHTML=catBtnHTML(e);
+ {const b=$('.cbbtn',tr);if(b){b.classList.toggle('cust',e.cbo);b.classList.toggle('wb',!e.cbcats.length);b.title=e.cbo?'Set by you':'Suggested from the rules in Settings';b.innerHTML=cbBtnHTML(e)}}
  $('[data-f="mk"]',tr).disabled=e.cost==null||e.fixed;$('[data-f="rrp"]',tr).disabled=e.cost==null&&!e.fixed;{const ri=$('[data-f="rrp"]',tr);ri.placeholder=e.fixed?'Price £':'Set RRP';ri.classList.toggle('rb',e.req.includes('rrp'));const fb=$('[data-fix]',tr);if(fb)fb.setAttribute('aria-pressed',e.fixed)}
  $('.calc',tr).textContent=e.calc!=null?'£'+fmt(e.calc):'–';$('.calc',tr).classList.toggle('muted',e.over);
  $('.fin',tr).innerHTML=finHTML(e,it);
@@ -927,22 +949,33 @@ document.addEventListener('click',e=>{if(e.shiftKey&&e.target.closest&&e.target.
 function menuPick(mi,e){
  if(mi.dataset.sup!==undefined){S.filt.sup=mi.dataset.sup;closeMenu();selBody();return}
  if(mi.dataset.addsup){closeMenu();S.tab='lists';render();return}
+ if(mi.dataset.cb!==undefined){const id=MENU.anchor.dataset.cbmenu,tr=MENU.anchor.closest('tr');toggleCB(id,mi.dataset.cb);save();refreshMenu();paintRow(tr,true);return}
  if(mi.dataset.cat){const id=MENU.anchor.dataset.catmenu,tr=MENU.anchor.closest('tr');toggleCat(id,mi.dataset.cat);save();refreshMenu();paintRow(tr,true)}}
 document.addEventListener('click',e=>{
  {const t0=e.target.closest&&e.target.closest('#signOut,#signOut2,#seedAll,#lgSwap');if(t0){if(t0.id==='lgSwap')showLogin('',t0.dataset.mode);else if(t0.id==='seedAll'){t0.disabled=true;seedMetamark().then(seedSpandex).then(seedDartford).then(()=>render())}else signOut();return}}
  if(MENU){const m=e.target.closest('.menu');
-  if(m){const pr=e.target.closest('[data-prim]');
+  if(m){const rs=e.target.closest('[data-cbreset]');if(rs){const id=MENU.anchor.dataset.cbmenu,tr=MENU.anchor.closest('tr');delete OVR_SET(id).cbcats;save();refreshMenu();paintRow(tr,true);return}
+   const pr=e.target.closest('[data-prim]');
    if(pr){const id=MENU.anchor.dataset.catmenu,tr=MENU.anchor.closest('tr');primeCat(id,pr.dataset.prim);save();refreshMenu();paintRow(tr,true);return}
    const mi=e.target.closest('.mi');if(mi)menuPick(mi,e);return}
   if(!MENU.anchor.contains(e.target))closeMenu()}
  const t=e.target.closest('button,[data-go]');if(!t||t.disabled)return;
  if(t.id==='supBtn'){if(MENU&&MENU.anchor===t){closeMenu();return}openMenu(t,supMenuHTML,null,260);return}
+ if(t.dataset.cbmenu){if(MENU&&MENU.anchor===t){closeMenu();return}openMenu(t,()=>cbMenuHTML(t.dataset.cbmenu),null,290);return}
  if(t.dataset.catmenu){if(MENU&&MENU.anchor===t){closeMenu();return}openMenu(t,()=>catMenuHTML(t.dataset.catmenu),null,240);return}
  if(t.dataset.tab){S.tab=t.dataset.tab;render();window.scrollTo(0,0);return}
  if(t.dataset.go){S.tab=t.dataset.go;render();window.scrollTo(0,0);return}
  if(t.id==='useSample'){startMap(parseCSV(SAMPLE_CSV),'Amari-sample.csv',true);return}
  if(t.id==='doImport'){doImport();return}
  if(t.id==='cancelMap'){P=null;render();return}
+ if(t.dataset.cbup!==undefined||t.dataset.cbdn!==undefined){const i=+(t.dataset.cbup!==undefined?t.dataset.cbup:t.dataset.cbdn),j=t.dataset.cbup!==undefined?i-1:i+1;if(j<0||j>=S.cbrules.length)return;[S.cbrules[i],S.cbrules[j]]=[S.cbrules[j],S.cbrules[i]];cbReset();vSettings();return}
+ if(t.dataset.cbdel!==undefined){S.cbrules.splice(+t.dataset.cbdel,1);cbReset();vSettings();return}
+ if(t.id==='cbAddRule'){S.cbrules.splice(Math.max(0,S.cbrules.length-1),0,{sup:'',cat:'',kw:'',cb:S.cbcats.includes('Misc Material')?'Misc Material':S.cbcats[0]||''});cbReset();vSettings();toast('Rule added above the final catch-all');return}
+ if(t.id==='cbResetRules'){if(!t.dataset.arm){t.dataset.arm='1';t.textContent='Click again to reset';setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='Reset to the suggested rules'}},3500);return}S.cbrules=JSON.parse(JSON.stringify(CB_RULES0));cbReset();vSettings();return}
+ if(t.dataset.cbcren!==undefined){cbRename(+t.dataset.cbcren,$('#cbn-'+t.dataset.cbcren).value);return}
+ if(t.dataset.cbcdel!==undefined){const i=+t.dataset.cbcdel,c=S.cbcats[i],n=S.cbrules.filter(r=>r.cb===c).length;if(n){toast(`${c} is used by ${n} rule${n===1?'':'s'}. Change those rules first.`);return}S.cbcats.splice(i,1);cbReset();vSettings();return}
+ if(t.id==='cbAddCat'){const n=$('#cbNewCat').value.trim();if(!n)return;if(S.cbcats.some(c=>c.toLowerCase()===n.toLowerCase())){toast('That category already exists');return}S.cbcats.push(n);cbReset();vSettings();return}
+ if(t.id==='cbResetCats'){if(!t.dataset.arm){t.dataset.arm='1';t.textContent='Click again to reset';setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='Reset to the CoreBridge list'}},3500);return}S.cbcats=CBCATS.slice();cbReset();vSettings();return}
  if(t.dataset.settab){S.setTab=t.dataset.settab;vSettings();return}
  if(t.dataset.plcopy){const sel=$('#cp-'+t.dataset.plcopy);if(!sel||!sel.value){toast('Choose a centre to copy to');return}copyListTo(t.dataset.plcopy,sel.value);return}
  if(t.dataset.pldel){if(!t.dataset.arm){t.dataset.arm='1';t.textContent='Click again to remove';t.classList.add('pri');setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='Remove';t.classList.remove('pri')}},3500);return}removeListId(t.dataset.pldel);return}
@@ -986,6 +1019,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='/'&&S.tab==='select'&&!/input|textarea|select/i.test(e.target.tagName)){const q=$('#q');if(q){e.preventDefault();q.focus()}}});
 function OVR_SET(id){const s=S.sel[S.centre]=S.sel[S.centre]||{};return s[id]=s[id]||{}}
 document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset&&t.dataset.cbrf){const r=S.cbrules[+t.dataset.i];if(r){r[t.dataset.cbrf]=t.value.trim();cbReset();vSettings()}return}
  if(t.dataset&&t.dataset.uf){setUser(t);return}
  if(t.dataset&&t.dataset.plnote){const l=S.lists.find(x=>x.id===t.dataset.plnote);if(l){l.note=t.value.trim();save()}return}
  if(t.dataset&&t.dataset.c!==undefined){const tr=t.closest('tr'),id=tr&&tr.dataset.id;if(!id||!(S.sel[S.centre]||{})[id])return;const c=+t.dataset.c,ov=OVR_SET(id);ov.cols=ov.cols||{};const e0=eff(ITEM[id]),def=tplBase(ITEM[id],e0)[c];
@@ -1083,10 +1117,10 @@ async function loadRemote(user){
   S.sel={};sl.forEach(r=>{(S.sel[r.centre]=S.sel[r.centre]||{})[r.item_id]=r.ov||{}});
   S.rules=JSON.parse(JSON.stringify(DEF_RULES));S.crules={};
   ru.forEach(r=>{if(r.scope==='network')S.rules[r.category]=r.data;else(S.crules[r.scope]=S.crules[r.scope]||{})[r.category]=r.data});
-  se.filter(r=>r.scope==='network').forEach(r=>{if(r.key==='tol')S.tol=r.value;else if(r.key==='each')S.each=r.value;else if(r.key==='seeded')S.seeded=r.value||{};else if(r.key==='centres'&&Array.isArray(r.value)&&r.value.length){CENTRES.length=0;r.value.forEach(c=>CENTRES.push(c))}});
+  se.filter(r=>r.scope==='network').forEach(r=>{if(r.key==='tol')S.tol=r.value;else if(r.key==='each')S.each=r.value;else if(r.key==='seeded')S.seeded=r.value||{};else if(r.key==='cbcats'&&Array.isArray(r.value)&&r.value.length)S.cbcats=r.value;else if(r.key==='cbrules'&&Array.isArray(r.value)&&r.value.length)S.cbrules=r.value;else if(r.key==='centres'&&Array.isArray(r.value)&&r.value.length){CENTRES.length=0;r.value.forEach(c=>CENTRES.push(c))}});
   S.seeded=S.seeded||{};
   S.centre=ME.role==='admin'?(CENTRES.includes(S.centre)?S.centre:CENTRES[0]):ME.centre;
-  indexItems();S.tab=S.lists.length?'select':'lists';
+  CBMEMO.clear();indexItems();S.tab=S.lists.length?'select':'lists';
   LAST=snap();SYNCSTATE='';render();
   try{if(!localStorage.getItem('pricelist-tour-seen'))setTimeout(tourStart,900)}catch(e){}
  }catch(e){toast('Could not load data: '+(e.message||e))}}
@@ -1104,7 +1138,7 @@ function snap(){const m={lists:{},sel:{},rules:{},settings:{}};
  for(const c in S.sel)for(const id in S.sel[c])m.sel[c+SEP+id]=JSON.stringify(S.sel[c][id]);
  for(const k in S.rules)m.rules['network'+SEP+k]=JSON.stringify(S.rules[k]);
  for(const c in S.crules)for(const k in S.crules[c])if(Object.keys(S.crules[c][k]||{}).length)m.rules[c+SEP+k]=JSON.stringify(S.crules[c][k]);
- m.settings.tol=JSON.stringify(S.tol);m.settings.each=JSON.stringify(S.each);m.settings.seeded=JSON.stringify(S.seeded||{});m.settings.centres=JSON.stringify(CENTRES);
+ m.settings.tol=JSON.stringify(S.tol);m.settings.each=JSON.stringify(S.each);m.settings.seeded=JSON.stringify(S.seeded||{});m.settings.centres=JSON.stringify(CENTRES);m.settings.cbcats=JSON.stringify(S.cbcats);m.settings.cbrules=JSON.stringify(S.cbrules);
  return m}
 function cloudQueue(){if(!ME||!LAST)return;clearTimeout(syncT);setSync('saving');syncT=setTimeout(push,900)}
 const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
@@ -1159,6 +1193,35 @@ async function setUser(sel){const u=USERS.find(x=>x.user_id===sel.dataset.uid);i
 
 document.addEventListener('submit',e=>{if(e.target.id==='loginForm'){e.preventDefault();doLogin($('#lgSwap')&&$('#lgSwap').dataset.mode==='in'?'up':'in')}});
 
+
+/* ---------- CoreBridge material categories (settings) ---------- */
+function cbReset(){CBMEMO.clear();save()}
+function cbSettings(el){
+ const sups=[...new Set(S.lists.map(l=>l.supplier))].sort(),pcs=Object.keys(S.rules),used=S.cbrules.map(()=>0);
+ S.lists.forEach(l=>l.items.forEach(it=>{const i=S.cbrules.findIndex(r=>cbMatch(r,it,it.cat));if(i>=0)used[i]++}));
+ const total=S.lists.reduce((a,l)=>a+l.items.length,0);
+ const opt=(list,cur,any)=>(any?[`<option value=""${cur?'':' selected'}>${any}</option>`]:[]).concat((cur&&!list.includes(cur)?[cur]:[]).concat(list).map(x=>`<option${x===cur?' selected':''}>${esc(x)}</option>`)).join('');
+ const rows=S.cbrules.map((r,i)=>`<tr><td class="r muted">${i+1}</td>
+  <td><select class="cell" data-cbrf="sup" data-i="${i}" aria-label="Rule ${i+1} supplier">${opt(sups,r.sup,'Any supplier')}</select></td>
+  <td><select class="cell" data-cbrf="cat" data-i="${i}" aria-label="Rule ${i+1} markup category">${opt(pcs,r.cat,'Any category')}</select></td>
+  <td><input type="text" class="cell" data-cbrf="kw" data-i="${i}" value="${esc(r.kw)}" placeholder="Any name" aria-label="Rule ${i+1} keywords"></td>
+  <td><select class="cell" data-cbrf="cb" data-i="${i}" aria-label="Rule ${i+1} CoreBridge category">${opt(S.cbcats,r.cb,'')}</select></td>
+  <td class="r mono">${used[i]}</td>
+  <td><div class="row" style="flex-wrap:nowrap;gap:4px"><button class="btn sm" data-cbup="${i}" aria-label="Move rule ${i+1} up"${i?'':' disabled'}>↑</button><button class="btn sm" data-cbdn="${i}" aria-label="Move rule ${i+1} down"${i<S.cbrules.length-1?'':' disabled'}>↓</button><button class="btn sm" data-cbdel="${i}" aria-label="Delete rule ${i+1}">✕</button></div></td></tr>`).join('');
+ const unmatched=total-used.reduce((a,b)=>a+b,0);
+ const cats=S.cbcats.map((c,i)=>{const ru=S.cbrules.filter(r=>r.cb===c).length;return`<div class="row" style="flex-wrap:nowrap;gap:8px"><input type="text" class="cell" id="cbn-${i}" value="${esc(c)}" aria-label="CoreBridge category ${esc(c)}" style="max-width:340px"><button class="btn sm" data-cbcren="${i}">Rename</button><button class="btn sm" data-cbcdel="${i}">Remove</button><span class="muted">${ru?`used by ${ru} rule${ru===1?'':'s'}`:''}</span></div>`}).join('');
+ el.innerHTML=`<div class="stack">
+  <div class="panel stack"><h2 style="margin:0">Which CoreBridge category each material gets</h2>
+   <p class="muted" style="margin:0">CoreBridge has its own material categories, separate from the supplier's. These rules suggest one for every material, and it goes in the <b>Material Categories</b> column of the import file. Rules run from the top and the <b>first match wins</b>. A row matches when its supplier, markup category and keywords all fit (keywords are comma separated, matched anywhere in the series or name). You can still change any single material on the Review page.</p>
+   <div class="tw"><table><thead><tr><th class="r">#</th><th>Supplier</th><th>Markup category</th><th>Name contains</th><th>CoreBridge category</th><th class="r">Items</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+   <div class="row"><button class="btn sm" id="cbAddRule">Add a rule</button><button class="btn sm" id="cbResetRules">Reset to the suggested rules</button><span class="muted">${total} materials in the system${unmatched?`, ${unmatched} match no rule`:', every one matches a rule'}.</span></div></div>
+  <div class="panel stack"><h2 style="margin:0">CoreBridge category list</h2>
+   <p class="muted" style="margin:0">These must be spelled exactly as they are in CoreBridge, or the import will not recognise them. Renaming one updates the rules and any materials you have set by hand.</p>
+   <div class="stack" style="gap:8px">${cats}</div>
+   <div class="row"><input type="text" id="cbNewCat" placeholder="New CoreBridge category" aria-label="New CoreBridge category" style="max-width:340px"><button class="btn sm" id="cbAddCat">Add category</button><button class="btn sm" id="cbResetCats">Reset to the CoreBridge list</button></div></div></div>`}
+function cbRename(i,n){n=n.trim();const o=S.cbcats[i];if(!n||n===o)return;if(S.cbcats.some((c,j)=>j!==i&&c.toLowerCase()===n.toLowerCase())){toast('That category already exists');return}
+ S.cbcats[i]=n;S.cbrules.forEach(r=>{if(r.cb===o)r.cb=n});for(const c in S.sel)for(const id in S.sel[c]){const ov=S.sel[c][id];if(Array.isArray(ov.cbcats))ov.cbcats=ov.cbcats.map(x=>x===o?n:x)}
+ cbReset();vSettings();toast(`Renamed to ${n}`)}
 /* ---------- settings (admin) ---------- */
 function copyListTo(id,centre){const o=S.lists.find(l=>l.id===id);if(!o||!centre)return;const c=JSON.parse(JSON.stringify(o));c.id=Math.random().toString(36).slice(2,9);c.centre=centre;c.items.forEach(i=>{i.id=centre+'~'+baseId(i.id)});c.note=(o.note?o.note+' · ':'')+'copied from '+(o.centre||'network');addList(c);save();render();toast(`Copied ${o.supplier} to ${centre}.`)}
 function removeListId(id){S.lists=S.lists.filter(l=>l.id!==id);indexItems();for(const c in S.sel)for(const k in S.sel[c])if(!ITEM[k])delete S.sel[c][k];save();render()}
@@ -1183,11 +1246,12 @@ async function removeCentre(c){
  CENTRES.splice(CENTRES.indexOf(c),1);delete S.crules[c];if(S.centre===c)S.centre=CENTRES[0];save();render();toast('Removed '+c)}
 function vSettings(){
  if(!isAdmin()){S.tab='lists';render();return}
- const tabs=(REMOTE?[['users','Users']]:[]).concat([['pricelists','Pricelists'],['general','General']]);
+ const tabs=(REMOTE?[['users','Users']]:[]).concat([['pricelists','Pricelists'],['cbcats','CoreBridge categories'],['general','General']]);
  if(!tabs.some(t=>t[0]===S.setTab))S.setTab=REMOTE?'users':'pricelists';
  $('#view').innerHTML=head('Settings','Manage people, every pricelist across the network, and network-wide settings.')+`<div class="stack"><div><div class="seg" role="group" aria-label="Settings section">${tabs.map(([k,l])=>`<button data-settab="${k}" class="${S.setTab===k?'on':''}">${l}</button>`).join('')}</div></div><div id="setBody"></div></div>`;
  const el=$('#setBody');
  if(S.setTab==='users'){usersBody();return}
+ if(S.setTab==='cbcats'){cbSettings(el);return}
  if(S.setTab==='general'){
   el.innerHTML=`<div class="stack"><div class="panel stack"><h2 style="margin:0">Colour tolerances and units</h2><div class="grid2">
    <div class="fld"><label for="tolg">Green when within (± % of target)</label><input type="number" id="tolg" min="0" value="${S.tol.g}"></div>
