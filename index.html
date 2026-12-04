@@ -951,38 +951,39 @@ async function downloadXlsx(i){
 /* ---------- snapshots and price-update approval ---------- */
 const SNAPMAX=30;let SNAPOK=true,UPD=null;
 const sid=()=>Math.random().toString(36).slice(2,10);
-const mySnaps=()=>(S.snaps||[]).filter(s=>s.centre===S.centre).sort((a,b)=>b.at-a.at);
-function takeSnap(name,auto){const c=S.centre,sel=S.sel[c]||{},ids=Object.keys(sel).filter(id=>ITEM[id]);
+let SNAPC=null;const mySnaps=c=>(S.snaps||[]).filter(s=>s.centre===(c||S.centre)).sort((a,b)=>b.at-a.at);
+function takeSnap(name,auto,c0){const keepC=S.centre,c=c0||S.centre;S.centre=c;try{return takeSnap0(name,auto,c)}finally{S.centre=keepC}}
+function takeSnap0(name,auto,c){const sel=S.sel[c]||{},ids=Object.keys(sel).filter(id=>ITEM[id]);
  if(!ids.length&&auto)return null;
  const copy=JSON.parse(JSON.stringify(Object.fromEntries(ids.map(id=>[id,sel[id]]))));
- const last=mySnaps()[0];if(auto&&last&&JSON.stringify(last.sel)===JSON.stringify(copy))return null;
+ const last=mySnaps(c)[0];if(auto&&last&&JSON.stringify(last.sel)===JSON.stringify(copy))return null;
  const prices={};ids.forEach(id=>{try{const e=eff(ITEM[id]);prices[id]=[e.cost,e.retail]}catch(x){}});
  const s={id:sid(),centre:c,name,at:Date.now(),auto:!!auto,n:ids.length,sel:copy,prices};
  S.snaps=S.snaps||[];S.snaps.push(s);
- const mine=mySnaps();while(mine.length>SNAPMAX){const v=mine.filter(x=>x.auto).pop()||mine[mine.length-1];S.snaps=S.snaps.filter(x=>x!==v);mine.splice(mine.indexOf(v),1)}
+ const mine=mySnaps(c);while(mine.length>SNAPMAX){const v=mine.filter(x=>x.auto).pop()||mine[mine.length-1];S.snaps=S.snaps.filter(x=>x!==v);mine.splice(mine.indexOf(v),1)}
  return s}
 function restoreSnap(id){const s=(S.snaps||[]).find(x=>x.id===id);if(!s)return;
- takeSnap('Before restoring “'+s.name+'”',true);
+ takeSnap('Before restoring “'+s.name+'”',true,s.centre);
  const keep=Object.keys(s.sel).filter(k=>ITEM[k]),miss=Object.keys(s.sel).length-keep.length;
- S.sel[S.centre]=JSON.parse(JSON.stringify(Object.fromEntries(keep.map(k=>[k,s.sel[k]]))));
- save();closeOv();render();toast(`Restored “${s.name}”: ${keep.length} material${keep.length===1?'':'s'}${miss?` (${miss} no longer in the pricelists)`:''}`)}
+ S.sel[s.centre]=JSON.parse(JSON.stringify(Object.fromEntries(keep.map(k=>[k,s.sel[k]]))));
+ save();closeOv();render();toast(`Restored ${s.centre} “${s.name}”: ${keep.length} material${keep.length===1?'':'s'}${miss?` (${miss} no longer in the pricelists)`:''}`)}
 function closeOv(){const o=$('#ov');if(o)o.remove()}
 function openOv(html,wide){closeOv();const o=document.createElement('div');o.id='ov';o.className='ov';o.innerHTML=`<div class="ovp${wide?' wide':''}" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(o)}
 const when=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
-function snapDlg(){const L=mySnaps();
+function snapDlg(){if(!isAdmin()||!CENTRES.includes(SNAPC))SNAPC=S.centre;const L=mySnaps(SNAPC);
  const rows=L.map(s=>`<tr><td><strong>${esc(s.name)}</strong>${s.auto?' <span class="tag">automatic</span>':''}</td><td class="muted">${when(s.at)}</td><td class="r">${s.n}</td><td><div class="row" style="flex-wrap:nowrap;gap:6px;justify-content:flex-end"><button class="btn sm" data-snaprest="${s.id}">Restore</button><button class="btn sm" data-snapdel="${s.id}">Delete</button></div></td></tr>`).join('');
- openOv(`<div class="ovh"><div><h2 style="margin:0">Snapshots for ${esc(S.centre)}</h2><p class="muted" style="margin:2px 0 0">A snapshot remembers which materials are selected and every edit you made to them. Restoring brings the selection back and uses today's supplier costs.</p></div><button class="btn sm" id="ovClose">Close</button></div>
+ openOv(`<div class="ovh"><div><h2 style="margin:0">Snapshots for ${isAdmin()?`<select id="snapCentre" class="cell" aria-label="Centre" style="width:auto;font-size:inherit">${CENTRES.map(c=>`<option${c===SNAPC?' selected':''}>${esc(c)}</option>`).join('')}</select>`:esc(S.centre)}</h2><p class="muted" style="margin:2px 0 0">A snapshot remembers which materials are selected and every edit you made to them. Restoring brings the selection back and uses today's supplier costs.</p></div><button class="btn sm" id="ovClose">Close</button></div>
  <div class="ovb stack"><div class="row" style="flex-wrap:nowrap"><input type="text" id="snapName" class="cell" style="flex:1" placeholder="Name this snapshot, e.g. Autumn 2026 prices" aria-label="Snapshot name"><button class="btn pri" id="snapSave">Save snapshot</button></div>
  ${SNAPOK?'':'<p class="muted" style="margin:0">Snapshots are kept in this browser only until the snapshots table is added in Supabase (see README).</p>'}
  ${L.length?`<div class="tw"><table><thead><tr><th>Name</th><th>Saved</th><th class="r">Materials</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<div class="muted">No snapshots yet. One is saved automatically when you export or apply a price update.</div>'}</div>`)}
 /* price updates */
 const costOf=i=>i&&i.cost!=null?i.cost:null;
-function diffLists(old,nl){const om={},nm={},rows=[],sel=S.sel[S.centre]||{};old.items.forEach(i=>om[i.id]=i);nl.items.forEach(i=>nm[i.id]=i);
+function diffLists(old,nl){const om={},nm={},rows=[],cs=id=>(nl.centre?[nl.centre]:CENTRES).filter(c=>(S.sel[c]||{})[id]);old.items.forEach(i=>om[i.id]=i);nl.items.forEach(i=>nm[i.id]=i);
  const rrp=i=>{try{return eff(i).retail}catch(e){return null}};
  nl.items.forEach(n=>{const o=om[n.id];
   if(!o)rows.push({id:n.id,k:'new',n,ok:true,rn:rrp(n)});
-  else{const a=costOf(o),b=costOf(n);if((a==null)!==(b==null)||(a!=null&&Math.abs(a-b)>0.005))rows.push({id:n.id,k:'chg',o,n,ok:true,ro:rrp(o),rn:rrp(n),d:(a!=null&&b!=null&&a>0)?(b-a)/a*100:null,inb:!!sel[n.id]})}});
- old.items.forEach(o=>{if(!nm[o.id])rows.push({id:o.id,k:'rem',o,ok:false,ro:rrp(o),inb:!!sel[o.id]})});
+  else{const a=costOf(o),b=costOf(n);if((a==null)!==(b==null)||(a!=null&&Math.abs(a-b)>0.005))rows.push({id:n.id,k:'chg',o,n,ok:true,ro:rrp(o),rn:rrp(n),d:(a!=null&&b!=null&&a>0)?(b-a)/a*100:null,cs:cs(n.id),inb:cs(n.id).length>0})}});
+ old.items.forEach(o=>{if(!nm[o.id])rows.push({id:o.id,k:'rem',o,ok:false,ro:rrp(o),cs:cs(o.id),inb:cs(o.id).length>0})});
  return rows}
 function landList(nl){const old=S.lists.find(l=>l.supplier.toLowerCase()===nl.supplier.toLowerCase()&&(l.centre||'')===(nl.centre||''));
  if(!old||!old.items.length){addList(nl);return false}
@@ -994,10 +995,10 @@ function updCounts(){const R=UPD.rows;return{all:R.length,inb:R.filter(r=>r.inb)
 function updDlg(){const c=updCounts(),sh=updShown(),cap=500;
  const fb=(k,l)=>`<button data-updf="${k}" class="${UPD.f===k?'on':''}">${l} <i>${c[k]}</i></button>`;
  const pc=d=>d==null?'–':`<span class="${d>0?'up':'dn'}">${d>0?'+':''}${d.toFixed(1)}%</span>`;
- const row=r=>{const it=r.n||r.o;return`<tr><td><input type="checkbox" data-updck="${esc(r.id)}"${r.ok?' checked':''} aria-label="Approve ${esc(it.name)}"></td><td class="mono">${esc(it.code||'')}</td><td>${esc(it.name)}${r.inb?' <span class="tag u">in basket</span>':''}${r.k==='new'?' <span class="tag src">new</span>':''}${r.k==='rem'?' <span class="tag">not in new file</span>':''}</td><td class="r mono">${r.o?fmt(costOf(r.o),2):'–'}</td><td class="r mono">${r.n?fmt(costOf(r.n),2):'–'}</td><td class="r">${r.k==='chg'?pc(r.d):''}</td><td class="r mono">${r.ro!=null?fmt(r.ro):'–'}</td><td class="r mono">${r.rn!=null?fmt(r.rn):'–'}</td></tr>`};
+ const row=r=>{const it=r.n||r.o;return`<tr><td><input type="checkbox" data-updck="${esc(r.id)}"${r.ok?' checked':''} aria-label="Approve ${esc(it.name)}"></td><td class="mono">${esc(it.code||'')}</td><td>${esc(it.name)}${r.inb?` <span class="tag u">in basket: ${esc(r.cs.join(', '))}</span>`:''}${r.k==='new'?' <span class="tag src">new</span>':''}${r.k==='rem'?' <span class="tag">not in new file</span>':''}</td><td class="r mono">${r.o?fmt(costOf(r.o),2):'–'}</td><td class="r mono">${r.n?fmt(costOf(r.n),2):'–'}</td><td class="r">${r.k==='chg'?pc(r.d):''}</td><td class="r mono">${r.ro!=null?fmt(r.ro):'–'}</td><td class="r mono">${r.rn!=null?fmt(r.rn):'–'}</td></tr>`};
  const body=sh.slice(0,cap).map(row).join('');
  const nOk=UPD.rows.filter(r=>r.ok).length;
- openOv(`<div class="ovh"><div><h2 style="margin:0">Review ${esc(UPD.nl.supplier)} price update</h2><p class="muted" style="margin:2px 0 0">${esc(UPD.nl.file)} against the list you have now. Tick what you accept. Anything left unticked keeps its current price. A snapshot of your selection is saved first.</p></div><button class="btn sm" id="updCancel">Cancel</button></div>
+ openOv(`<div class="ovh"><div><h2 style="margin:0">Review ${esc(UPD.nl.supplier)} price update</h2><p class="muted" style="margin:2px 0 0">${esc(UPD.nl.file)} against the list you have now. Tick what you accept. Anything left unticked keeps its current price. A snapshot of each affected centre's selection is saved first.</p></div><button class="btn sm" id="updCancel">Cancel</button></div>
  <div class="ovb stack"><div class="row" style="align-items:center"><div class="seg" role="group" aria-label="Show">${fb('inb','In my basket')}${fb('all','All changes')}${fb('up','Increases')}${fb('down','Decreases')}${fb('new','New')}${fb('rem','Not in file')}</div>
  <span style="margin-left:auto" class="row"><button class="btn sm" data-updall="1">Tick shown</button><button class="btn sm" data-updall="0">Untick shown</button></span></div>
  <div class="tw updt"><table><thead><tr><th></th><th>Code</th><th>Material</th><th class="r">Old cost</th><th class="r">New cost</th><th class="r">Change</th><th class="r">Old RRP</th><th class="r">New RRP</th></tr></thead><tbody>${body||'<tr><td colspan="8" class="muted">Nothing in this view.</td></tr>'}</tbody></table></div>
@@ -1006,7 +1007,7 @@ function updDlg(){const c=updCounts(),sh=updShown(),cap=500;
 function applyUpdate(all){if(!UPD)return;const U=UPD;
  if(all)U.rows.forEach(r=>{if(r.k!=='rem')r.ok=true});
  const st={};U.rows.forEach(r=>st[r.id]=r);
- const snapN=takeSnap('Before '+U.nl.supplier+' price update',true);
+ (U.nl.centre?[U.nl.centre]:CENTRES).forEach(c=>takeSnap('Before '+U.nl.supplier+' price update',true,c));
  const items=[];let chg=0,add=0,rem=0;
  U.nl.items.forEach(n=>{const r=st[n.id];if(!r){items.push(n);return}
   if(r.k==='chg'){if(r.ok){items.push(n);chg++}else items.push(r.o)}
@@ -1040,7 +1041,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.catmenu){if(MENU&&MENU.anchor===t){closeMenu();return}openMenu(t,()=>catMenuHTML(t.dataset.catmenu),null,240);return}
  if(t.id==='snapBtn'||t.id==='snapBtn2'){snapDlg();return}
  if(t.id==='ovClose'){closeOv();return}
- if(t.id==='snapSave'){const n=($('#snapName').value||'').trim()||('Snapshot '+when(Date.now()));if(!Object.keys(S.sel[S.centre]||{}).length){toast('Select some materials first');return}takeSnap(n,false);save();snapDlg();toast('Snapshot saved');return}
+ if(t.id==='snapSave'){const n=($('#snapName').value||'').trim()||('Snapshot '+when(Date.now()));if(!Object.keys(S.sel[SNAPC]||{}).length){toast('Nothing is selected for '+SNAPC+' yet');return}takeSnap(n,false,SNAPC);save();snapDlg();toast('Snapshot saved');return}
  if(t.dataset.snaprest){restoreSnap(t.dataset.snaprest);return}
  if(t.dataset.snapdel){if(!t.dataset.arm){t.dataset.arm='1';t.textContent='Sure?';t.classList.add('pri');setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='Delete';t.classList.remove('pri')}},3500);return}S.snaps=S.snaps.filter(x=>x.id!==t.dataset.snapdel);save();snapDlg();return}
  if(t.id==='updCancel'){UPD=null;P=null;closeOv();render();toast('Price update cancelled, nothing changed');return}
@@ -1104,6 +1105,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='/'&&S.tab==='select'&&!/input|textarea|select/i.test(e.target.tagName)){const q=$('#q');if(q){e.preventDefault();q.focus()}}});
 function OVR_SET(id){const s=S.sel[S.centre]=S.sel[S.centre]||{};return s[id]=s[id]||{}}
 document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='snapCentre'){SNAPC=t.value;snapDlg();return}
  if(t.dataset&&t.dataset.updck!==undefined){const r=UPD&&UPD.rows.find(x=>x.id===t.dataset.updck);if(r){r.ok=t.checked;const n=$('#updN');if(n)n.textContent=UPD.rows.filter(x=>x.ok).length+' approved'}return}
  if(t.dataset&&t.dataset.cbrf){const r=S.cbrules[+t.dataset.i];if(r){r[t.dataset.cbrf]=t.value.trim();cbReset();vSettings()}return}
  if(t.dataset&&t.dataset.uf){setUser(t);return}
