@@ -146,6 +146,22 @@ td.r,th.r{text-align:right}
 .chip2.on i{color:inherit;opacity:.8}
 .railcol{display:contents}.mainlist{min-width:0}
 .it-end{display:flex;align-items:center;gap:10px}
+.rvs{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--surface);margin:0 0 14px}
+.rvs>div{flex:1;min-width:220px;display:flex;flex-direction:column;gap:2px}.rvs small{color:var(--muted)}.rvs b{font-size:15px}
+.rvs .ico{display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+.rvs.ok{border-color:var(--accent);background:var(--accent-soft)}.rvs.ok .ico{background:var(--accent);color:var(--accent-ink)}
+.rvs.warn{border-color:#C9A227;background:rgba(201,162,39,.1)}.rvs.warn .ico{background:rgba(201,162,39,.25);color:#E7C14A}
+.rvs.bad{border-color:#D9625C;background:rgba(217,98,92,.1)}.rvs.bad .ico{background:rgba(217,98,92,.25);color:#F08A84}
+.rg{margin-bottom:14px}.gtools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fld2{position:relative;display:inline-flex;align-items:center}.fld2 .cell{width:92px;padding-right:22px;text-align:right}.fld2.cg .cell{width:150px;text-align:left;padding-right:10px}
+.fld2>i{position:absolute;right:9px;font-style:normal;color:var(--muted);pointer-events:none;font-size:12.5px}.fld2.pr>i{right:auto;left:9px}.fld2.pr .cell{padding-left:22px;padding-right:9px;width:112px}
+.rh,.rr{display:grid;grid-template-columns:minmax(0,1fr) 110px 112px 150px 34px;gap:14px;align-items:center;padding:10px 14px}
+.rh{padding-top:8px;padding-bottom:6px;color:var(--muted);font-family:var(--f-mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--line)}.rh .r{text-align:right}
+.rr{border-bottom:1px solid var(--line)}.rr:last-child{border-bottom:0}.rr.has-req{background:rgba(217,98,92,.07)}.rr.has-warn{background:rgba(201,162,39,.06)}
+.rn{min-width:0;display:flex;flex-direction:column;gap:2px}.rn b{font-weight:600;overflow-wrap:anywhere}.rn small{color:var(--muted);font-size:12px}.rn .st{margin-top:3px}
+.rc{display:flex;flex-direction:column;gap:3px;align-items:flex-start}.rc.cst{align-items:flex-end;text-align:right;gap:0}.rc small{color:var(--muted);font-size:11px}
+.rr .cell.ov{border-color:var(--accent);box-shadow:0 0 0 2px var(--ring)}
+@media (max-width:760px){.rh{display:none}.rr{grid-template-columns:1fr 1fr 1fr 34px}.rn{grid-column:1/-1}.rc.cst{align-items:flex-start;text-align:left}.rr .x{grid-column:4;grid-row:2}}
 .rstar{background:none;border:0;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:3px 4px;opacity:.45;font-family:inherit}.rstar:hover{opacity:1;color:var(--accent)}.rstar.on{color:var(--accent);opacity:1}.rstar.ro{cursor:default}
 .fam{border-bottom:1px solid var(--line)}.fam:last-child{border-bottom:0}
 .fh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:0 14px;transition:background .12s}.fh:hover{background:var(--soft)}.fam.some .fh{background:var(--accent-soft)}
@@ -863,16 +879,17 @@ function finHTML(e,it){if(e.retail==null)return'<span class="muted">–</span>';
 function stCell(e){return chip(e)+(e.req.length||e.warn.length?`<div class="iss">${e.req.map(k=>`<span class="q">${LAB[k]}</span>`).join('')}${e.warn.filter(k=>k!=='markup').map(k=>`<span class="w">${LAB[k]}</span>`).join('')}</div>`:'')}
 function counts(){const a=selItems().map(eff);return{all:a.length,req:a.filter(e=>e.req.length).length,warn:a.filter(e=>!e.req.length&&e.warn.length).length,ready:a.filter(e=>!e.req.length&&!e.warn.length).length}}
 function tilesHTML(){const c=counts(),f=S.rfilter;const t=(k,n,l,cls)=>`<button class="tile ${cls}${f===k?' on':''}" data-tile="${k}"><b>${n}</b><span>${l}</span></button>`;
- return t('all',c.all,'In basket','')+t('req',c.req,'Missing required fields',c.req?'bad':'')+t('warn',c.warn,'To check',c.warn?'warn':'')+t('ready',c.ready,'Ready to export','ok')}
+ return t('all',c.all,'In basket','')+t('req',c.req,'Need a fix',c.req?'bad':'')+t('warn',c.warn,'Worth a look',c.warn?'warn':'')+t('ready',c.ready,'Ready to export','ok')}
 function unitSegHTML(){const a=selItems(),ne=a.filter(isEach).length,u=S.runit||'all';
  const b=(k,l,n)=>`<button data-runit="${k}" class="${u===k?'on':''}" aria-pressed="${u===k}">${l} <i>${n}</i></button>`;
  return`<span class="lbl">Priced</span><div class="seg" role="group" aria-label="Filter by how the material is priced">${b('all','All',a.length)}${b('area','Per m²',a.length-ne)}${b('each','Each',ne)}</div>`}
-function refreshTiles(){const t=$('#tiles');if(t)t.innerHTML=tilesHTML();const us=$('#unitSeg');if(us)us.innerHTML=unitSegHTML();renderNav();applyCols()}
+function refreshTiles(){const t=$('#tiles');if(t)t.innerHTML=tilesHTML();{const rs=$('#rvStat');if(rs)rs.innerHTML=svStatHTML()}const us=$('#unitSeg');if(us)us.innerHTML=unitSegHTML();renderNav();applyCols()}
 function vReview(){
  const v=$('#view'),items=selItems();
  if(!items.length){v.innerHTML=head('Review prices',`Nothing selected for ${esc(S.centre)} yet.`)+`<div class="empty"><strong>Your basket is empty</strong>Pick materials first. <button class="lnk" data-go="select">Go to Select materials</button></div>`;return}
+ if(S.opts.view!=='full'){vSimple();return}
  v.innerHTML=head('Review prices',`This is the CoreBridge import template, row by row. Edit any cell, change the markup to see the new RRP, type an RRP override, or switch a row to <b>Fixed</b> for a set price. Blank required fields are outlined in red, things worth a look in amber.`,
-  `<button class="btn" id="snapBtn">Snapshots</button><button class="btn" id="nextIssue">${ic('alert',16)} Next blank</button><button class="btn pri" data-go="export">Export ${ic('arrow',16)}</button>`)+
+  `<button class="btn" id="snapBtn">Snapshots</button><button class="btn" data-rview="simple">Simple view</button><button class="btn" id="nextIssue">${ic('alert',16)} Next blank</button><button class="btn pri" data-go="export">Export ${ic('arrow',16)}</button>`)+
  `<div class="tiles" id="tiles">${tilesHTML()}</div>
  <div class="row" id="unitSeg" style="margin:0 0 10px;align-items:center;gap:10px">${unitSegHTML()}</div>
  <div class="panel tools"><span class="lbl">Names on documents</span><input type="text" id="frFind" placeholder="Find" aria-label="Find in names"><input type="text" id="frRep" placeholder="Replace with" aria-label="Replace with"><button class="btn sm" id="applyFR">Apply to all</button><button class="btn sm" id="resetNames">Reset to supplier names</button><span class="gap"></span><label class="sw"><input type="checkbox" id="oFull"${S.opts.full?' checked':''}>Show all 35 template columns</label>${S.opts.full?`<label class="sw"><input type="checkbox" id="oCompact"${S.opts.compact?' checked':''}>Hide columns we never fill</label>`:''}<button class="btn sm" id="clearRrp">Clear RRP overrides</button><button class="btn sm" id="resetMk">Reset markups to target</button></div>
@@ -892,7 +909,50 @@ function applyCols(){const tb=$('#rtab');if(!tb)return;let st=$('#colcss');if(!s
  const hide=[];for(let c=0;c<HEAD.length;c++)if(!show.has(c))hide.push(dom(c));
  st.textContent=hide.map(n=>`#rtab.simple th:nth-child(${n}),#rtab.simple td:nth-child(${n})`).join(',')+'{display:none}';
  if(note)note.innerHTML=`Showing the columns you need to check. The other ${HEAD.length-show.size} template columns are filled in for you and are still exported.${why.length?` <b>Also showing${why.length>1?'':' '}: ${esc(why.join(', '))}</b>, because some rows are blank there.`:''} Tick <b>Show all 35 template columns</b> to see everything.`}
-function revBody(){const f=S.rfilter;
+
+/* ---------- simple review: plain-language prices, grouped by category ---------- */
+function svStatHTML(){const c=counts();
+ if(c.req)return`<div class="rvs bad"><span class="ico">${ic('alert',20)}</span><div><b>${c.req} material${c.req===1?'':'s'} need${c.req===1?'s':''} a fix before you export</b><small>Something CoreBridge requires is blank, usually a cost or a COGS account. They are marked in red below.</small></div><button class="btn sm" data-tile="req">Show them</button></div>`;
+ if(c.warn)return`<div class="rvs warn"><span class="ico">${ic('alert',20)}</span><div><b>${c.warn} material${c.warn===1?' is':'s are'} worth a quick look</b><small>The markup is a long way from the target for its category. Fine if intended, or adjust it below.</small></div><button class="btn sm" data-tile="warn">Show them</button><button class="btn pri sm" data-go="export">Export anyway ${ic('arrow',14)}</button></div>`;
+ return`<div class="rvs ok"><span class="ico">${ic('check',20)}</span><div><b>All set: ${c.all} material${c.all===1?'':'s'} ready to export</b><small>Prices are on target. Change any markup or selling price below if you like.</small></div><button class="btn pri" data-go="export">Export ${ic('arrow',16)}</button></div>`}
+function vSimple(){const v=$('#view');
+ v.innerHTML=head('Review prices','Check the selling price for each material. Everything is filled in for you, so only change a markup or a price if you want to.',
+  `<button class="btn" id="snapBtn">Snapshots</button><button class="btn" data-rview="full" title="The full CoreBridge template, column by column">Template view</button><button class="btn pri" data-go="export">Export ${ic('arrow',16)}</button>`)+
+ `<div id="rvStat">${svStatHTML()}</div>
+ <div class="tiles" id="tiles">${tilesHTML()}</div>
+ <div class="row" id="unitSeg" style="margin:0 0 12px;align-items:center;gap:10px">${unitSegHTML()}<span style="margin-left:auto" class="row"><button class="btn sm" id="resetMk">Reset all markups</button><button class="btn sm" id="clearRrp">Clear price overrides</button></span></div>
+ <div id="sv"></div>
+ <div class="foot"><button class="btn" data-go="select">← Select materials</button><button class="btn pri" data-go="export">Export ${ic('arrow',16)}</button></div>`;
+ svBody()}
+function svRowHTML(it){const e=eff(it),each=isEach(it),rq=k=>e.req.includes(k);
+ return`<div class="rr${e.req.length?' has-req':e.warn.length?' has-warn':''}" data-id="${esc(it.id)}"><div class="rn"><b>${esc(e.name)}</b><small>${esc(it.supplier)}${e.code?` · ${esc(e.code)}`:''} · <span class="utag ${each?'each':'area'}">${each?'Each':'Per m²'}</span></small><div class="st">${stCell(e)}</div></div>
+ <div class="rc cst">${e.cost!=null&&!rq('cost')?`<span class="mono">£${fmt(e.cost)}</span><small>${each?'each':'per m²'}</small>`:`<input type="number" step="0.0001" min="0" class="cell num rb" data-sf="cost" value="${e.cost!=null?e.cost:''}" placeholder="Add cost" aria-label="Cost for ${esc(e.name)}">`}</div>
+ <div class="rc"><span class="fld2"><input type="number" step="0.1" class="cell num${e.over?' ov':''}" data-sf="mk" value="${e.cost!=null?((e.fixed||e.over)?e.emk:e.mk).toFixed(1):''}" ${e.cost==null||e.fixed?'disabled':''} aria-label="Markup percent for ${esc(e.name)}"><i>%</i></span></div>
+ <div class="rc"><span class="fld2 pr"><i>£</i><input type="number" step="0.01" min="0" class="cell num${e.over||e.fixed?' ov':''}${rq('rrp')?' rb':''}" data-sf="rrp" value="${e.retail!=null?e.retail.toFixed(2):''}" ${e.cost==null&&!e.fixed?'disabled':''} placeholder="Price" aria-label="Selling price for ${esc(e.name)}"></span>${e.over?`<button class="lnk sm" data-sclr="${esc(it.id)}">Back to markup</button>`:(it.retail?`<small>Supplier RRP £${fmt(it.retail)}</small>`:'')}</div>
+ <button class="x" data-drop="${esc(it.id)}" aria-label="Remove ${esc(e.name)}">${ic('x',15)}</button></div>`}
+function svRows(){const f=S.rfilter,ru=S.runit||'all';
+ return selItems().filter(it=>{if(ru==='each'&&!isEach(it))return false;if(ru==='area'&&isEach(it))return false;const e=eff(it);return f==='all'||(f==='req'&&e.req.length)||(f==='warn'&&!e.req.length&&e.warn.length)||(f==='ready'&&!e.req.length&&!e.warn.length)})}
+function svBody(){const el=$('#sv');if(!el)return;const rows=svRows(),g={};
+ rows.forEach(it=>{const e=eff(it);(g[e.cat]=g[e.cat]||[]).push([it,e])});
+ const keys=Object.keys(g).sort();
+ el.innerHTML=keys.length?keys.map(c=>{const L=g[c],needCogs=L.some(x=>x[1].req.includes('cogs')),rl=rule(c);
+  return`<section class="grp rg" data-cat="${esc(c)}"><header class="gh"><div><b>${esc(c)}</b><span class="gc">${L.length} material${L.length===1?'':'s'} · target markup ${rl.target!=null?Math.round(rl.target)+'%':'–'}</span></div>
+  <div class="gtools">${needCogs?`<span class="fld2 cg"><input type="text" class="cell" data-cogs="${esc(c)}" placeholder="COGS account" aria-label="COGS account for ${esc(c)}"></span><button class="btn sm" data-cogsset="${esc(c)}">Set COGS</button>`:''}<span class="fld2"><input type="number" step="0.1" class="cell num" data-gmk="${esc(c)}" placeholder="Set" aria-label="Markup percent for all ${esc(c)}"><i>%</i></span><button class="btn sm" data-gmkset="${esc(c)}">Apply to all</button></div></header>
+  <div class="rh"><span>Material</span><span class="r">Cost</span><span>Markup</span><span>Selling price</span><span></span></div>`+L.map(x=>svRowHTML(x[0])).join('')+`</section>`}).join(''):`<div class="empty"><strong>Nothing in this view</strong>Try a different filter above.</div>`}
+function paintSimple(rr,active){const it=ITEM[rr.dataset.id];if(!it)return;const e=eff(it),each=isEach(it);
+ const set=(f,val)=>{const el=$(`[data-sf="${f}"]`,rr);if(el&&el!==active)el.value=val};
+ set('mk',e.cost!=null?((e.fixed||e.over)?e.emk:e.mk).toFixed(1):'');set('rrp',e.retail!=null?e.retail.toFixed(2):'');
+ const mk=$('[data-sf="mk"]',rr),pr=$('[data-sf="rrp"]',rr);if(mk){mk.classList.toggle('ov',e.over);mk.disabled=e.cost==null||e.fixed}if(pr){pr.classList.toggle('ov',e.over||e.fixed);pr.classList.toggle('rb',e.req.includes('rrp'));pr.disabled=e.cost==null&&!e.fixed}
+ $('.st',rr).innerHTML=stCell(e);rr.classList.toggle('has-req',!!e.req.length);rr.classList.toggle('has-warn',!e.req.length&&!!e.warn.length);
+ const pc=pr&&pr.closest('.rc');if(pc){const old=$('.lnk,small',pc);if(old)old.remove();pc.insertAdjacentHTML('beforeend',e.over?`<button class="lnk sm" data-sclr="${esc(it.id)}">Back to markup</button>`:(it.retail?`<small>Supplier RRP £${fmt(it.retail)}</small>`:''))}
+ const cs=$('.cst',rr);if(cs&&cs.querySelector('.mono')&&e.cost==null)svBody();
+ refreshTiles()}
+function svEdit(t,final){const rr=t.closest('.rr'),id=rr&&rr.dataset.id;if(!id||!(S.sel[S.centre]||{})[id])return;const ov=OVR_SET(id),v=num(t.value),f=t.dataset.sf;
+ if(f==='mk'){if(v==null)delete ov.mk;else ov.mk=v;if(!eff(ITEM[id]).fixed)delete ov.rrp}
+ else if(f==='rrp'){if(v==null)delete ov.rrp;else ov.rrp=v}
+ else if(f==='cost')ov.cost=v;
+ if(final)save();paintSimple(rr,final?null:t)}
+function revBody(){if(S.opts.view!=='full'){svBody();return}const f=S.rfilter;
  const ru=S.runit||'all';
  const rows=selItems().filter(it=>{if(ru==='each'&&!isEach(it))return false;if(ru==='area'&&isEach(it))return false;const e=eff(it);return f==='all'||(f==='req'&&e.req.length)||(f==='warn'&&!e.req.length&&e.warn.length)||(f==='ready'&&!e.req.length&&!e.warn.length)});
  $('#rb').innerHTML=rows.length?rows.map(rowHTML).join(''):`<tr><td colspan="42" class="muted" style="padding:28px;text-align:center">Nothing in this view.</td></tr>`;applyCols()}
@@ -1100,6 +1160,10 @@ document.addEventListener('click',e=>{
  if(t.id==='supBtn'){if(MENU&&MENU.anchor===t){closeMenu();return}openMenu(t,supMenuHTML,null,260);return}
  if(t.dataset.cbmenu){if(MENU&&MENU.anchor===t){closeMenu();return}openMenu(t,()=>cbMenuHTML(t.dataset.cbmenu),null,290);return}
  if(t.dataset.catmenu){if(MENU&&MENU.anchor===t){closeMenu();return}openMenu(t,()=>catMenuHTML(t.dataset.catmenu),null,240);return}
+ if(t.dataset.rview){S.opts.view=t.dataset.rview==='full'?'full':'simple';save();vReview();window.scrollTo(0,0);return}
+ if(t.dataset.sclr){delete OVR_SET(t.dataset.sclr).rrp;save();const rr=$(`.rr[data-id="${CSS.escape(t.dataset.sclr)}"]`);if(rr)paintSimple(rr,null);return}
+ if(t.dataset.gmkset){const inp=$(`[data-gmk="${CSS.escape(t.dataset.gmkset)}"]`),v=num(inp&&inp.value);if(v==null){toast('Type a markup % first');return}let n=0;selItems().forEach(it=>{if(eff(it).cat!==t.dataset.gmkset)return;const ov=OVR_SET(it.id);ov.mk=v;if(!eff(it).fixed)delete ov.rrp;n++});save();const y=scrollY;svBody();refreshTiles();scrollTo(0,y);toast(`Markup set to ${v}% on ${n} material${n===1?'':'s'}`);return}
+ if(t.dataset.cogsset){const inp=$(`[data-cogs="${CSS.escape(t.dataset.cogsset)}"]`),v=((inp&&inp.value)||'').trim();if(!v){toast('Type the COGS account first');return}const all=S.crules[S.centre]=S.crules[S.centre]||{},o=all[t.dataset.cogsset]=all[t.dataset.cogsset]||{};o.cogs=v;save();svBody();refreshTiles();toast('COGS account set for '+t.dataset.cogsset);return}
  if(t.dataset.famtog!==undefined){const f=FAMS[+t.dataset.famtog];if(!f)return;const sec=t.closest('.fam'),op=!sec.classList.contains('open');S.open[f.key]=op;sec.classList.toggle('open',op);t.setAttribute('aria-expanded',op);$('.fsub',sec).hidden=!op;return}
  if(t.dataset.rec!==undefined||t.dataset.recfam!==undefined){e.preventDefault();const ids=t.dataset.recfam!==undefined?FAMS[+t.dataset.recfam].ids:[t.dataset.rec],on=!t.classList.contains('on');S.core=S.core||{};ids.forEach(id=>{const b=baseId(id);if(on)S.core[b]=1;else delete S.core[b]});save();const ml=$('.mainlist'),st=ml?ml.scrollTop:0;selBody(true);if(ml)ml.scrollTop=st;return}
  if(t.id==='recAdd'){const a=allItems().filter(i=>isRec(i)&&i.cost!=null);a.forEach(i=>setSel(i.id,true));save();selBody(true);toast(`Added the recommended range. Untick anything ${S.centre} does not stock.`);return}
@@ -1172,6 +1236,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='/'&&S.tab==='select'&&!/input|textarea|select/i.test(e.target.tagName)){const q=$('#q');if(q){e.preventDefault();q.focus()}}});
 function OVR_SET(id){const s=S.sel[S.centre]=S.sel[S.centre]||{};return s[id]=s[id]||{}}
 document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset&&t.dataset.sf){svEdit(t,true);return}
  if(t.id==='snapCentre'){SNAPC=t.value;snapDlg();return}
  if(t.dataset&&t.dataset.updck!==undefined){const r=UPD&&UPD.rows.find(x=>x.id===t.dataset.updck);if(r){r.ok=t.checked;const n=$('#updN');if(n)n.textContent=UPD.rows.filter(x=>x.ok).length+' approved'}return}
  if(t.dataset&&t.dataset.cbrf){const r=S.cbrules[+t.dataset.i];if(r){r[t.dataset.cbrf]=t.value.trim();cbReset();vSettings()}return}
@@ -1216,6 +1281,7 @@ document.addEventListener('change',e=>{const t=e.target;
   save();paintRow(tr,true)}
 });
 document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset&&t.dataset.sf){svEdit(t,false);return}
  if(t.id==='q'){S.filt.q=t.value;selBody();return}
  if(['mk','rrp','cost'].includes(t.dataset.f)){const tr=t.closest('tr');if(!(S.sel[S.centre]||{})[tr.dataset.id])return;const ov=OVR_SET(tr.dataset.id),v=num(t.value);
   if(t.dataset.f==='cost')ov.cost=v;else if(v==null)delete ov[t.dataset.f];else ov[t.dataset.f]=v;paintRow(tr,false);return}
@@ -1461,8 +1527,8 @@ const TOUR=[
  {ph:'2 · Select',tab:'select',sel:'#selList',t:'Tick the materials you want',b:'Tap anywhere on a row to tick it, hold <b>Shift</b> to tick a range, or use <b>Select all</b> on a category heading. Selected items go into your basket.'},
  {ph:'2 · Select',tab:'select',sel:'#basket,#abar',t:'Your basket',b:'This is everything you are importing. Remove anything by mistake with the cross, then press <b>Review prices</b> when you are ready.'},
  {ph:'3 · Review',tab:'review',need:1,sel:'#tiles',t:'See what needs attention',b:'These counts show how many rows are ready, worth a look, or missing something required. Tap one to filter the table.'},
- {ph:'3 · Review',tab:'review',need:1,sel:'.tw',t:'Check every column of the import',b:'The table follows the CoreBridge template column for column, and every cell can be edited. Scroll sideways for the rest. Edit the <b>name on documents</b> that customers will see, set the <b>markup</b> and watch the new RRP update, type an <b>RRP override</b>, or press <b>Fixed</b> to sell a row (such as fixings) at a set price whatever the cost. Red boxes are required and still blank. The markup colour compares each row with the target for its category: <b>green</b> is on target, <b>amber</b> is near, <b>red</b> is off.'},
- {ph:'3 · Review',tab:'review',need:1,sel:'#nextIssue',t:'Jump to the next blank',b:'This takes you straight to the next row that still needs filling in. Rows with required blanks are left out of the export until they are fixed.'},
+ {ph:'3 · Review',tab:'review',need:1,sel:'#sv,.tw',t:'Check every column of the import',b:'The table follows the CoreBridge template column for column, and every cell can be edited. Scroll sideways for the rest. Edit the <b>name on documents</b> that customers will see, set the <b>markup</b> and watch the new RRP update, type an <b>RRP override</b>, or press <b>Fixed</b> to sell a row (such as fixings) at a set price whatever the cost. Red boxes are required and still blank. The markup colour compares each row with the target for its category: <b>green</b> is on target, <b>amber</b> is near, <b>red</b> is off.'},
+ {ph:'3 · Review',tab:'review',need:1,sel:'#nextIssue,#rvStat',t:'Jump to the next blank',b:'This takes you straight to the next row that still needs filling in. Rows with required blanks are left out of the export until they are fixed.'},
  {ph:'3 · Review',tab:'rules',sel:'#view',t:'Optional: set your centre\'s markups',b:'Every category starts from the <b>network guide</b> markup. Change any box to set your own centre\'s markup, account or material type, and the colours on the review page follow. Mark a category as <b>Fixed price</b> for things like fixings that are sold at a set price.'},
  {ph:'4 · Export',tab:'export',need:1,sel:'#dl0,[data-dl],#copy',t:'Download the CoreBridge import file',b:'Press <b>Download Excel file</b>. It is the CoreBridge material import template with your selected materials already filled into the <b>Data</b> tab, in the exact column layout. Upload that file in CoreBridge. Imports take up to 300 materials at a time, so bigger baskets are split into several files.'},
  {ph:'Done',tab:'export',t:'You are all set',b:'You can run this guide again any time with <b>Guide me</b>. To add another supplier, go back to Pricelists and repeat the steps.'}];
