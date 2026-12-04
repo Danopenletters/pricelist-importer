@@ -145,6 +145,20 @@ td.r,th.r{text-align:right}
 .chip2.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 4px 12px var(--ring)}
 .chip2.on i{color:inherit;opacity:.8}
 .railcol{display:contents}.mainlist{min-width:0}
+.it-end{display:flex;align-items:center;gap:10px}
+.rstar{background:none;border:0;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:3px 4px;opacity:.45;font-family:inherit}.rstar:hover{opacity:1;color:var(--accent)}.rstar.on{color:var(--accent);opacity:1}.rstar.ro{cursor:default}
+.fam{border-bottom:1px solid var(--line)}.fam:last-child{border-bottom:0}
+.fh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:0 14px;transition:background .12s}.fh:hover{background:var(--soft)}.fam.some .fh{background:var(--accent-soft)}
+.famck{position:relative;display:grid;place-items:center;cursor:pointer;padding:11px 0}.famck input{position:absolute;opacity:0;width:1px;height:1px}
+.famck input:checked+.box{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.famck input:indeterminate+.box{background:var(--accent-soft);border-color:var(--accent)}
+.box .dash{display:none;width:10px;height:2px;border-radius:2px;background:var(--accent)}.famck input:indeterminate+.box .dash{display:block}.famck input:indeterminate+.box svg{display:none}
+.famck input:focus-visible+.box{outline:2px solid var(--accent);outline-offset:2px}
+.fbtn{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:11px 0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;width:100%}
+.fbtn .fsum{color:var(--muted);font-family:var(--f-body);font-size:12px}
+.chev{display:grid;place-items:center;color:var(--muted)}.chev svg{transition:transform .15s;transform:rotate(-90deg)}.fam.open .chev svg{transform:none}
+.fsub{background:rgba(0,0,0,.14);border-top:1px solid var(--line)}.it.sub{padding-left:50px}.it.sub .it-main b{font-weight:500;font-family:var(--f-mono);font-size:13px}
+.recb{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 14px;margin:0 0 12px;border:1px solid var(--accent);background:var(--accent-soft);border-radius:14px}.recb .star{color:var(--accent);font-size:24px;line-height:1}.recb>div{flex:1;min-width:220px;display:flex;flex-direction:column;gap:2px}.recb small{color:var(--muted)}
+.rc{font-style:normal;font-family:var(--f-mono);font-size:11px;color:var(--muted);margin-left:2px}
 .toolbar{border-top:2px solid var(--accent)}
 .rl{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:600;display:flex;justify-content:space-between;align-items:baseline}.rl small{letter-spacing:0;text-transform:none;color:var(--muted);font-family:inherit;font-size:11px;font-weight:400}
 /* Select materials workspace (desktop): the page itself does not scroll. Rail, list and basket each scroll on their own. */
@@ -483,11 +497,11 @@ const SAMPLE_CSV='Code,Description,Cost per m2,Retail per m2\n'+SAMPLE.map(r=>r.
 const CBCATS=["ACM Sheet", "Acrylic Sheet", "Aluminum", "Aluminum Sheet", "Banner", "Bindings", "Coil Binding", "Comb Bindings", "Comodity pricing items", "Corner Connectors", "Coroplast", "Correx - Fluted Board Sheet", "Cut Vinyl Material", "Digital Vinyl Media", "Dye Sub Fabrics", "Dye Sub Roll Paper", "Finishing Stud", "Fixings", "Foamex Sheet", "Frames", "Grommets", "Ink", "Magnetics Material", "Misc Material", "Other Stock Substrates", "Other Vinyl Media", "Outsourced", "Paint", "Paint - ClearCoat", "Paint - Latex", "Paint - Primer", "Paint - Spray", "Paint - Stain", "Post Caps", "Post Hardware", "Posts", "PVC", "Rigid Materials", "Roll Adhesives", "Roll Laminates", "Roll Stock Substrates", "Service Parts", "Small Format Paper", "Spray Coatings", "Stakes", "Stands", "Stretcher Bars - Custom Materials", "Stretcher Bars - Stock", "Structural Aluminum", "Studs", "System Parts", "Tape", "Vehicle: 4x4 Pickup", "Vehicle: Extra Large Van", "Vehicle: Large Van", "Vehicle: Medium Van", "Vehicle: Small Van", "Vehicle: Tipper", "Vinyl - Cut", "Vinyl - Window", "Vinyl - Wrap", "Vinyl: Printed", "Wood Post", "Wrapping Vinyl"];
 const CB_RULES0=[{"sup": "", "cat": "", "kw": "foamalux,foam pvc,foamex", "cb": "Foamex Sheet"}, {"sup": "", "cat": "", "kw": "coroplast", "cb": "Coroplast"}, {"sup": "", "cat": "", "kw": "magnetic,magnetix,teslaflex,ferrous", "cb": "Magnetics Material"}, {"sup": "", "cat": "", "kw": "packaging,edge protector", "cb": "Misc Material"}, {"sup": "", "cat": "", "kw": "snap rail,portable display", "cb": "Stands"}, {"sup": "", "cat": "Digital Media", "kw": "mount film,mediatac", "cb": "Roll Adhesives"}, {"sup": "", "cat": "Application Tape", "kw": "", "cb": "Tape"}, {"sup": "", "cat": "Accessories", "kw": "primer", "cb": "Misc Material"}, {"sup": "", "cat": "Accessories", "kw": "tape", "cb": "Tape"}, {"sup": "", "cat": "Digital Media", "kw": "laminat,prem lam ban", "cb": "Roll Laminates"}, {"sup": "", "cat": "Overlaminates", "kw": "", "cb": "Roll Laminates"}, {"sup": "", "cat": "Digital Media", "kw": "roller banner media,roll-up,roll up,pop up,poster,billboard,paper,fabric,soft signage,polypropylene film", "cb": "Roll Stock Substrates"}, {"sup": "", "cat": "Digital Media", "kw": "banner", "cb": "Banner"}, {"sup": "", "cat": "Digital Media", "kw": "wrap", "cb": "Wrapping Vinyl"}, {"sup": "", "cat": "Wrapping Vinyl", "kw": "", "cb": "Wrapping Vinyl"}, {"sup": "", "cat": "Sign Vinyl", "kw": "", "cb": "Vinyl - Cut"}, {"sup": "", "cat": "Window Film", "kw": "", "cb": "Vinyl - Window"}, {"sup": "", "cat": "Architectural", "kw": "", "cb": "Other Vinyl Media"}, {"sup": "", "cat": "Chevrons", "kw": "", "cb": "Other Vinyl Media"}, {"sup": "", "cat": "Display Stands", "kw": "", "cb": "Stands"}, {"sup": "", "cat": "Accessories", "kw": "", "cb": "Misc Material"}, {"sup": "", "cat": "ACM Sheet", "kw": "", "cb": "ACM Sheet"}, {"sup": "", "cat": "Acrylic Sheet", "kw": "", "cb": "Acrylic Sheet"}, {"sup": "", "cat": "Correx - Fluted Board", "kw": "", "cb": "Correx - Fluted Board Sheet"}, {"sup": "", "cat": "Other Stock Substrates", "kw": "", "cb": "Other Stock Substrates"}, {"sup": "", "cat": "Digital Media", "kw": "", "cb": "Digital Vinyl Media"}, {"sup": "", "cat": "Uncategorised", "kw": "", "cb": "Misc Material"}, {"sup": "", "cat": "", "kw": "", "cb": "Misc Material"}];
 const CBMEMO=new Map();
-let S={cbcats:CBCATS.slice(),cbrules:JSON.parse(JSON.stringify(CB_RULES0)),lists:[],snaps:[],sel:{},rules:JSON.parse(JSON.stringify(DEF_RULES)),tol:{g:10,a:25},centre:'Dartford',tab:'select',opts:{hidden:true,header:false,incomplete:false},each:{type:'Discrete',unit:'Each'},seeded:{},crules:{},rscope:'centre',filt:{q:'',sup:'',cats:[],only:false,priced:false},rfilter:'all'};
+let S={cbcats:CBCATS.slice(),cbrules:JSON.parse(JSON.stringify(CB_RULES0)),lists:[],snaps:[],core:{},open:{},sel:{},rules:JSON.parse(JSON.stringify(DEF_RULES)),tol:{g:10,a:25},centre:'Dartford',tab:'select',opts:{hidden:true,header:false,incomplete:false},each:{type:'Discrete',unit:'Each'},seeded:{},crules:{},rscope:'centre',filt:{q:'',sup:'',cats:[],only:false,priced:false},rfilter:'all'};
 let P=null,ITEM={};
 const KEY='pricelist-importer-v1';
-function save(){if(REMOTE){cloudQueue();return}try{localStorage.setItem(KEY,JSON.stringify({lists:S.lists,sel:S.sel,rules:S.rules,crules:S.crules,tol:S.tol,centre:S.centre,opts:S.opts,each:S.each,seeded:S.seeded,demoPending:S.demoPending,centres:CENTRES,cbcats:S.cbcats,cbrules:S.cbrules,snaps:S.snaps}))}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.lists&&d.lists.length){Object.assign(S,d);if(Array.isArray(d.centres)&&d.centres.length){CENTRES.length=0;d.centres.forEach(c=>CENTRES.push(c));delete S.centres}S.opts=Object.assign({hidden:true,header:false,incomplete:false},d.opts||{});if(!Array.isArray(S.cbcats)||!S.cbcats.length)S.cbcats=CBCATS.slice();if(!Array.isArray(S.cbrules)||!S.cbrules.length)S.cbrules=JSON.parse(JSON.stringify(CB_RULES0));CBMEMO.clear();S.each=Object.assign({type:'Discrete',unit:'Each'},d.each||{});if(S.each.type==='Quantity')S.each.type='Discrete';S.seeded=d.seeded||{};S.snaps=Array.isArray(d.snaps)?d.snaps:[];S.crules=d.crules||{};S.rscope='centre';for(const k in DEF_RULES)if(!S.rules[k])S.rules[k]=JSON.parse(JSON.stringify(DEF_RULES[k]));S.lists.forEach(l=>{if(l.centre===undefined)l.centre=l.sample?'Dartford':''});S.tab='select';return true}}catch(e){}return false}
+function save(){if(REMOTE){cloudQueue();return}try{localStorage.setItem(KEY,JSON.stringify({lists:S.lists,sel:S.sel,rules:S.rules,crules:S.crules,tol:S.tol,centre:S.centre,opts:S.opts,each:S.each,seeded:S.seeded,demoPending:S.demoPending,centres:CENTRES,cbcats:S.cbcats,cbrules:S.cbrules,snaps:S.snaps,core:S.core}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.lists&&d.lists.length){Object.assign(S,d);if(Array.isArray(d.centres)&&d.centres.length){CENTRES.length=0;d.centres.forEach(c=>CENTRES.push(c));delete S.centres}S.opts=Object.assign({hidden:true,header:false,incomplete:false},d.opts||{});if(!Array.isArray(S.cbcats)||!S.cbcats.length)S.cbcats=CBCATS.slice();if(!Array.isArray(S.cbrules)||!S.cbrules.length)S.cbrules=JSON.parse(JSON.stringify(CB_RULES0));CBMEMO.clear();S.each=Object.assign({type:'Discrete',unit:'Each'},d.each||{});if(S.each.type==='Quantity')S.each.type='Discrete';S.seeded=d.seeded||{};S.snaps=Array.isArray(d.snaps)?d.snaps:[];S.core=(d.core&&typeof d.core==='object')?d.core:{};S.crules=d.crules||{};S.rscope='centre';for(const k in DEF_RULES)if(!S.rules[k])S.rules[k]=JSON.parse(JSON.stringify(DEF_RULES[k]));S.lists.forEach(l=>{if(l.centre===undefined)l.centre=l.sample?'Dartford':''});S.tab='select';return true}}catch(e){}return false}
 const vis=()=>{const own=new Set(S.lists.filter(l=>l.centre===S.centre).map(l=>l.supplier.toLowerCase()));return S.lists.filter(l=>l.centre===S.centre||(!l.centre&&!own.has(l.supplier.toLowerCase())))};
 const baseId=id=>id.replace(/^[^~|]*~/,'');
 function scopeList(l){l.centre=S.upScope==='network'?'':S.centre;if(l.centre)l.items.forEach(i=>{i.id=l.centre+'~'+baseId(i.id)});return l}
@@ -724,7 +738,7 @@ function mapPanel(){
 /* ---------- select ---------- */
 const allItems=()=>vis().flatMap(l=>l.items);
 function selBase(o){const f=S.filt,q=f.q.trim().toLowerCase(),sel=S.sel[S.centre]||{};
- return allItems().filter(i=>(!q||(i.name+' '+i.code+' '+i.cat+' '+(i.series||'')+' '+(i.desc||'')).toLowerCase().includes(q))&&(!f.sup||(o&&o.noSup)||i.supplier===f.sup)&&(!f.only||sel[i.id])&&(!f.priced||i.cost!=null))}
+ return allItems().filter(i=>(!q||(i.name+' '+i.code+' '+i.cat+' '+(i.series||'')+' '+(i.desc||'')).toLowerCase().includes(q))&&(!f.sup||(o&&o.noSup)||i.supplier===f.sup)&&(!f.only||sel[i.id])&&(!f.priced||i.cost!=null)&&(!f.rec||isRec(i)))}
 function supBtnHTML(){const n=selBase().length,cur=S.filt.sup;
  return`<span class="av">${cur?esc(cur[0]):ic('layers',14)}</span><span class="lb"><b>${cur?esc(cur):'All suppliers'}</b><small>${n} material${n===1?'':'s'}</small></span>${ic('chev',16)}`}
 function supMenuHTML(){const sc={};selBase({noSup:true}).forEach(i=>sc[i.supplier]=(sc[i.supplier]||0)+1);const tot=Object.values(sc).reduce((a,b)=>a+b,0);
@@ -739,9 +753,10 @@ function vSelect(){
    <div class="srow"><button class="supbtn" id="supBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Supplier"></button>
     <div class="search">${ic('search',17)}<input type="search" id="q" placeholder="Search materials" value="${esc(S.filt.q)}" aria-label="Search materials"><kbd>/</kbd></div>
     <label class="sw"><input type="checkbox" id="fOnly"${S.filt.only?' checked':''}>Selected only</label>
-    <label class="sw"><input type="checkbox" id="fPriced"${S.filt.priced?' checked':''}>Hide unpriced</label></div>
+    <label class="sw"><input type="checkbox" id="fPriced"${S.filt.priced?' checked':''}>Hide unpriced</label>
+    <label class="sw" id="recSw" hidden></label></div>
    <div class="rl">Material types <small>pick several</small></div><div class="chips" id="chips" aria-label="Material types (pick several)"></div></div></div>
-  <div class="mainlist"><div class="rbar" id="rbar"></div>
+  <div class="mainlist"><div id="recBanner"></div><div class="rbar" id="rbar"></div>
   <div id="selList"></div></div>
   <aside class="panel basket" id="basket" aria-label="Selected materials"></aside></div>
   <div class="actionbar" id="abar"></div>`;
@@ -750,7 +765,18 @@ function fitSelect(){const w=document.querySelector('.wsv .split');if(!w||S.tab!
  if(innerWidth<1000){w.style.height='';return}
  const top=w.getBoundingClientRect().top+scrollY;const ab=$('#abar'),ex=ab&&ab.offsetParent?ab.offsetHeight+14:0;w.style.height=Math.max(360,innerHeight-top-66-ex)+'px'}
 addEventListener('resize',fitSelect);
-function selBody(){
+let FAMS=[];const FAMC=new Map();
+const isRec=i=>!!(S.core&&S.core[baseId(i.id)]);
+const SZRE=/\b\d+(?:\.\d+)?\s*(?:mm|cm|m)?\s*[x×]\s*\d+(?:\.\d+)?\s*(?:mm|cm|m)?(?:\s*[x×]\s*\d+(?:\.\d+)?\s*(?:mm|cm|m)?)*(?=[\s,)\-]|$)/gi;
+function famInfo(i){let f=FAMC.get(i.id);if(f&&f.n===i.name)return f;const sz=[];
+ let n=String(i.name||'').replace(SZRE,m=>{sz.push(m.trim());return' '}).replace(/\b\d{3,4}\s*mm\b/gi,m=>{sz.push(m.trim());return' '});
+ n=n.replace(/\s+/g,' ').replace(/\s+([,)])/g,'$1').replace(/[\s,\-–(]+$/,'').trim();
+ f={n:i.name,name:n||i.name,v:n?sz.join(' · '):''};FAMC.set(i.id,f);return f}
+function recBanner(){const el=$('#recBanner');if(!el)return;const core=S.core||{},nc=Object.keys(core).length,have=S.sel[S.centre]||{};
+ const todo=nc?allItems().filter(i=>core[baseId(i.id)]&&i.cost!=null&&!have[i.id]):[];
+ if(!todo.length||(S.recNo||{})[S.centre]){el.innerHTML='';return}
+ el.innerHTML=`<div class="recb"><span class="star">★</span><div><b>${Object.keys(have).length?`${todo.length} recommended materials are not in your basket`:'Start with the recommended range'}</b><small>Picked by the network. Add them in one click, then untick anything ${esc(S.centre)} does not stock.</small></div><span class="row"><button class="btn pri sm" id="recAdd">Add ${todo.length} recommended</button><button class="btn sm" id="recNo">Not now</button></span></div>`}
+function selBody(keep){
  if(S.filt.sup&&!vis().some(l=>l.supplier===S.filt.sup))S.filt.sup='';
  const base=selBase(),sel=S.sel[S.centre]||{};
  $('#supBtn').innerHTML=supBtnHTML();
@@ -760,21 +786,29 @@ function selBody(){
  $('#chips').innerHTML=`<button class="chip2${!S.filt.cats.length?' on':''}" data-chip="">All <i>${base.length}</i></button>`+cats.map(c=>`<button class="chip2${S.filt.cats.includes(c)?' on':''}" data-chip="${esc(c)}" aria-pressed="${S.filt.cats.includes(c)}">${esc(c)} <i>${counts[c]}</i></button>`).join('');
  const rows=S.filt.cats.length?base.filter(i=>S.filt.cats.includes(i.cat)):base;
  const groups={};rows.forEach(i=>(groups[i.cat]=groups[i.cat]||[]).push(i));
- const cap=700;let n=0,html='';
+ const cap=700;let n=0,html='';FAMS=[];const adm=isAdmin(),srch=!!S.filt.q.trim();
+ const star=(on,attr,any)=>adm?`<button type="button" class="rstar${on?' on':''}" ${attr} title="${on?'In the recommended range. Click to remove':'Add to the recommended range'}" aria-pressed="${on}">★</button>`:(any?'<span class="rstar on ro" title="Recommended by the network">★</span>':'');
+ const row=(i,v)=>{const on=!!sel[i.id],r=isRec(i);return`<label class="it${on?' on':''}${v?' sub':''}"><input type="checkbox" data-pick="${esc(i.id)}"${on?' checked':''}><span class="box">${ic('check',14)}</span><span class="it-main"><b>${esc(v||i.name)}</b><small>${esc(i.code||'no code')}${v?'':` · ${sizeLabel(i)}${i.supplier?` · ${esc(i.supplier)}`:''}`}${i.src?` · ${esc(i.src)}`:''}</small>${!v&&i.desc?`<span class="ds" title="${esc(i.desc)}">${esc(i.desc)}</span>`:''}</span><span class="it-end">${star(r,`data-rec="${esc(i.id)}"`,r)}<span class="it-price">${i.cost!=null?`£${fmt(i.cost)}<small>${isEach(i)?'each':'per m²'}</small>`:'<span class="tag warn">No price</span>'}</span></span></label>`};
+ const famHTML=(g,idx)=>{const its=g.items,pr=its.map(x=>x.i.cost).filter(c=>c!=null),lo=Math.min(...pr),hi=Math.max(...pr),each=isEach(its[0].i),rc=its.filter(x=>isRec(x.i)).length,op=S.open[g.key]!==undefined?S.open[g.key]:srch;
+  return`<section class="fam${op?' open':''}"><div class="fh"><label class="famck" title="Tick every size"><input type="checkbox" data-famck="${idx}" aria-label="Select every size of ${esc(g.name)}"><span class="box">${ic('check',14)}<i class="dash"></i></span></label><button type="button" class="fbtn" data-famtog="${idx}" aria-expanded="${op}"><span class="it-main"><b>${esc(g.name)}</b><small class="fsum"></small></span><span class="it-price">${pr.length?(lo===hi?`£${fmt(lo)}`:`£${fmt(lo)} – £${fmt(hi)}`)+`<small>${each?'each':'per m²'}</small>`:'<span class="tag warn">No price</span>'}</span><span class="chev">${ic('chev',16)}</span></button>${star(rc===its.length,`data-recfam="${idx}"`,rc>0)}</div><div class="fsub"${op?'':' hidden'}>${its.map(x=>row(x.i,x.v)).join('')}</div></section>`};
  for(const c of Object.keys(groups).sort()){
   if(n>=cap)break;const list=groups[c].slice(0,cap-n);n+=list.length;
+  const ent=[],fm=new Map();
+  list.forEach(i=>{const f=famInfo(i);if(!f.v){ent.push({i});return}const k=c+'|'+i.supplier+'|'+f.name.toLowerCase();let g=fm.get(k);if(!g){g={key:k,name:f.name,items:[]};fm.set(k,g);ent.push({g})}g.items.push({i,v:f.v})});
   html+=`<section class="grp"><header class="gh"><div><b>${esc(c)}</b><span class="gc"></span></div><button class="btn sm" data-gsel="${esc(c)}">Select all</button></header>`+
-  list.map(i=>{const on=!!sel[i.id],ut=unitTag(i);return`<label class="it${on?' on':''}"><input type="checkbox" data-pick="${esc(i.id)}"${on?' checked':''}><span class="box">${ic('check',14)}</span><span class="it-main"><b>${esc(i.name)}</b><small>${esc(i.code||'no code')} · ${sizeLabel(i)}${i.supplier?` · ${esc(i.supplier)}`:''}${i.src?` · ${esc(i.src)}`:''}</small>${i.desc?`<span class="ds" title="${esc(i.desc)}">${esc(i.desc)}</span>`:''}</span><span class="it-price">${i.cost!=null?`£${fmt(i.cost)}<small>${isEach(i)?'each':'per m²'}</small>`:'<span class="tag warn">No price</span>'}</span></label>`}).join('')+`</section>`}
+  ent.map(e=>e.i?row(e.i):(e.g.items.length>1?(FAMS.push({key:e.g.key,ids:e.g.items.map(x=>x.i.id)}),famHTML(e.g,FAMS.length-1)):row(e.g.items[0].i))).join('')+`</section>`}
  if(!rows.length)html=`<div class="empty"><strong>Nothing matches</strong>Try a different search or clear the filters.</div>`;
  else if(rows.length>n)html+=`<p class="muted">Showing the first ${cap} of ${rows.length}. Narrow the search to see the rest.</p>`;
- lastPick=null;$('#selList').innerHTML=html;{const ml=$('.mainlist');if(ml)ml.scrollTop=0}
+ lastPick=null;$('#selList').innerHTML=html;if(!keep){const ml=$('.mainlist');if(ml)ml.scrollTop=0}
+ {const nrec=Object.keys(S.core||{}).length,rs=$('#recSw');if(rs){rs.hidden=!nrec;if(nrec)rs.innerHTML=`<input type="checkbox" id="fRec"${S.filt.rec?' checked':''}>★ Recommended only <i class="rc">${allItems().filter(isRec).length}</i>`}}
  $('#rbar').innerHTML=`<span><b>${rows.length}</b> material${rows.length===1?'':'s'} shown</span><span class="row"><button class="btn sm" data-allshown="1">Select all shown</button><button class="btn sm" data-noneshown="1">Clear shown</button></span>`;
  refreshSelMeta()}
 function refreshSelMeta(){
  $$('.grp').forEach(g=>{const cbs=$$('[data-pick]',g),k=cbs.filter(c=>c.checked).length;
   $('.gc',g).textContent=`${k} of ${cbs.length} selected`;
   $('[data-gsel]',g).textContent=(k===cbs.length&&cbs.length)?'Clear all':'Select all'});
- renderBasket();renderNav()}
+ $$('.fam').forEach(f=>{const cbs=$$('[data-pick]',f),k=cbs.filter(c=>c.checked).length,ck=$('[data-famck]',f);ck.checked=k>0&&k===cbs.length;ck.indeterminate=k>0&&k<cbs.length;$('.fsum',f).textContent=`${cbs.length} sizes${k?` · ${k} selected`:''}`;f.classList.toggle('some',k>0)});
+ recBanner();renderBasket();renderNav()}
 function syncChecks(){const s=S.sel[S.centre]||{};$$('[data-pick]').forEach(cb=>{const on=!!s[cb.dataset.pick];cb.checked=on;cb.closest('label').classList.toggle('on',on)})}
 function setSel(id,on){const s=S.sel[S.centre]=S.sel[S.centre]||{};if(on){if(!s[id])s[id]={}}else delete s[id]}
 function renderBasket(){
@@ -1066,6 +1100,12 @@ document.addEventListener('click',e=>{
  if(t.id==='supBtn'){if(MENU&&MENU.anchor===t){closeMenu();return}openMenu(t,supMenuHTML,null,260);return}
  if(t.dataset.cbmenu){if(MENU&&MENU.anchor===t){closeMenu();return}openMenu(t,()=>cbMenuHTML(t.dataset.cbmenu),null,290);return}
  if(t.dataset.catmenu){if(MENU&&MENU.anchor===t){closeMenu();return}openMenu(t,()=>catMenuHTML(t.dataset.catmenu),null,240);return}
+ if(t.dataset.famtog!==undefined){const f=FAMS[+t.dataset.famtog];if(!f)return;const sec=t.closest('.fam'),op=!sec.classList.contains('open');S.open[f.key]=op;sec.classList.toggle('open',op);t.setAttribute('aria-expanded',op);$('.fsub',sec).hidden=!op;return}
+ if(t.dataset.rec!==undefined||t.dataset.recfam!==undefined){e.preventDefault();const ids=t.dataset.recfam!==undefined?FAMS[+t.dataset.recfam].ids:[t.dataset.rec],on=!t.classList.contains('on');S.core=S.core||{};ids.forEach(id=>{const b=baseId(id);if(on)S.core[b]=1;else delete S.core[b]});save();const ml=$('.mainlist'),st=ml?ml.scrollTop:0;selBody(true);if(ml)ml.scrollTop=st;return}
+ if(t.id==='recAdd'){const a=allItems().filter(i=>isRec(i)&&i.cost!=null);a.forEach(i=>setSel(i.id,true));save();selBody(true);toast(`Added the recommended range. Untick anything ${S.centre} does not stock.`);return}
+ if(t.id==='recNo'){S.recNo=S.recNo||{};S.recNo[S.centre]=1;recBanner();return}
+ if(t.id==='coreSet'){S.core={};selItems().forEach(i=>S.core[baseId(i.id)]=1);save();vSettings();toast(`Recommended range set: ${Object.keys(S.core).length} materials`);return}
+ if(t.id==='coreClr'){if(!t.dataset.arm){t.dataset.arm='1';t.textContent='Click again to clear';t.classList.add('pri');setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='Clear';t.classList.remove('pri')}},3500);return}S.core={};save();vSettings();return}
  if(t.id==='snapBtn'||t.id==='snapBtn2'){snapDlg();return}
  if(t.id==='ovClose'){closeOv();return}
  if(t.id==='snapSave'){const n=($('#snapName').value||'').trim()||('Snapshot '+when(Date.now()));if(!Object.keys(S.sel[SNAPC]||{}).length){toast('Nothing is selected for '+SNAPC+' yet');return}takeSnap(n,false,SNAPC);save();snapDlg();toast('Snapshot saved');return}
@@ -1149,7 +1189,9 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='basis'){P.basis=t.value;return}
  if(t.id==='supplier'){P.supplier=t.value;return}
  if(t.dataset.map){P.map[t.dataset.map]=t.value===''?undefined:+t.value;return}
- if(t.dataset.pick){const boxes=$$('[data-pick]'),idx=boxes.indexOf(t);
+ if(t.dataset.famck!==undefined){const f=FAMS[+t.dataset.famck];if(f){f.ids.forEach(id=>setSel(id,t.checked));save();syncChecks();refreshSelMeta()}return}
+ if(t.id==='fRec'){S.filt.rec=t.checked;selBody();return}
+ if(t.dataset.pick){const boxes=$$('[data-pick]').filter(b=>b.offsetParent!==null),idx=boxes.indexOf(t);
   if(shiftHeld&&lastPick!=null&&lastPick!==idx&&lastPick<boxes.length){const a=Math.min(idx,lastPick),b=Math.max(idx,lastPick);for(let k=a;k<=b;k++)setSel(boxes[k].dataset.pick,t.checked);syncChecks()}
   else{setSel(t.dataset.pick,t.checked);t.closest('label').classList.toggle('on',t.checked)}
   lastPick=idx;shiftHeld=false;save();refreshSelMeta();return}
@@ -1230,9 +1272,9 @@ async function loadRemote(user){
   const [pl,sl,ru,se]=await Promise.all([get('pricelists'),get('selections'),get('rules'),get('settings')]);
   S.lists=pl.map(rowList);
   S.sel={};sl.forEach(r=>{(S.sel[r.centre]=S.sel[r.centre]||{})[r.item_id]=r.ov||{}});
-  S.rules=JSON.parse(JSON.stringify(DEF_RULES));S.crules={};
+  S.rules=JSON.parse(JSON.stringify(DEF_RULES));S.crules={};S.core={};
   ru.forEach(r=>{if(r.scope==='network')S.rules[r.category]=r.data;else(S.crules[r.scope]=S.crules[r.scope]||{})[r.category]=r.data});
-  se.filter(r=>r.scope==='network').forEach(r=>{if(r.key==='tol')S.tol=r.value;else if(r.key==='each')S.each=r.value;else if(r.key==='seeded')S.seeded=r.value||{};else if(r.key==='cbcats'&&Array.isArray(r.value)&&r.value.length)S.cbcats=r.value;else if(r.key==='cbrules'&&Array.isArray(r.value)&&r.value.length)S.cbrules=r.value;else if(r.key==='centres'&&Array.isArray(r.value)&&r.value.length){CENTRES.length=0;r.value.forEach(c=>CENTRES.push(c))}});
+  se.filter(r=>r.scope==='network').forEach(r=>{if(r.key==='tol')S.tol=r.value;else if(r.key==='each')S.each=r.value;else if(r.key==='seeded')S.seeded=r.value||{};else if(r.key==='core'&&r.value&&typeof r.value==='object')S.core=r.value;else if(r.key==='cbcats'&&Array.isArray(r.value)&&r.value.length)S.cbcats=r.value;else if(r.key==='cbrules'&&Array.isArray(r.value)&&r.value.length)S.cbrules=r.value;else if(r.key==='centres'&&Array.isArray(r.value)&&r.value.length){CENTRES.length=0;r.value.forEach(c=>CENTRES.push(c))}});
   S.seeded=S.seeded||{};
   try{S.snaps=(await get('snapshots')).map(r=>({id:r.id,centre:r.centre,name:r.name,at:Number(r.at)||0,auto:!!r.auto,n:(r.data&&r.data.n)||0,sel:(r.data&&r.data.sel)||{},prices:(r.data&&r.data.prices)||{}}));SNAPOK=true}catch(e){S.snaps=[];SNAPOK=false}
   S.centre=ME.role==='admin'?(CENTRES.includes(S.centre)?S.centre:CENTRES[0]):ME.centre;
@@ -1255,7 +1297,7 @@ function snap(){const m={lists:{},sel:{},rules:{},settings:{},snaps:{}};
  for(const c in S.sel)for(const id in S.sel[c])m.sel[c+SEP+id]=JSON.stringify(S.sel[c][id]);
  for(const k in S.rules)m.rules['network'+SEP+k]=JSON.stringify(S.rules[k]);
  for(const c in S.crules)for(const k in S.crules[c])if(Object.keys(S.crules[c][k]||{}).length)m.rules[c+SEP+k]=JSON.stringify(S.crules[c][k]);
- m.settings.tol=JSON.stringify(S.tol);m.settings.each=JSON.stringify(S.each);m.settings.seeded=JSON.stringify(S.seeded||{});m.settings.centres=JSON.stringify(CENTRES);m.settings.cbcats=JSON.stringify(S.cbcats);m.settings.cbrules=JSON.stringify(S.cbrules);
+ m.settings.tol=JSON.stringify(S.tol);m.settings.each=JSON.stringify(S.each);m.settings.seeded=JSON.stringify(S.seeded||{});m.settings.centres=JSON.stringify(CENTRES);m.settings.cbcats=JSON.stringify(S.cbcats);m.settings.cbrules=JSON.stringify(S.cbrules);m.settings.core=JSON.stringify(S.core||{});
  return m}
 function cloudQueue(){if(!ME||!LAST)return;clearTimeout(syncT);setSync('saving');syncT=setTimeout(push,900)}
 const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
@@ -1375,7 +1417,7 @@ function vSettings(){
  if(S.setTab==='users'){usersBody();return}
  if(S.setTab==='cbcats'){cbSettings(el);return}
  if(S.setTab==='general'){
-  el.innerHTML=`<div class="stack"><div class="panel stack"><h2 style="margin:0">Colour tolerances and units</h2><div class="grid2">
+  el.innerHTML=`<div class="stack"><div class="panel stack"><h2 style="margin:0">Recommended range</h2><p class="muted" style="margin:0">Materials the network recommends. Franchisees are offered them in one click when they choose materials, and can untick anything they do not stock. Build the ideal basket under a centre and save it here, or use the ★ on Select materials.</p><div class="row" style="align-items:center"><span><b>${Object.keys(S.core||{}).length}</b> recommended</span><button class="btn" id="coreSet">Use ${esc(S.centre)}'s basket as the recommended range</button><button class="btn" id="coreClr">Clear</button></div></div><div class="panel stack"><h2 style="margin:0">Colour tolerances and units</h2><div class="grid2">
    <div class="fld"><label for="tolg">Green when within (± % of target)</label><input type="number" id="tolg" min="0" value="${S.tol.g}"></div>
    <div class="fld"><label for="tola">Amber when within (± % of target)</label><input type="number" id="tola" min="0" value="${S.tol.a}"></div>
    <div class="fld"><label for="eachType">Per-item rows: consumption unit type</label><input type="text" id="eachType" value="${esc(S.each.type)}"></div>
