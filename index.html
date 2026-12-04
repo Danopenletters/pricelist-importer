@@ -378,6 +378,11 @@ td.nm small{display:block}
 .lgmsg{min-height:18px;color:var(--bad);font-size:13px}
 .lglink{background:none;border:0;color:var(--accent);cursor:pointer;font:inherit;font-size:13px;padding:2px;text-align:center}
 .lcardx .logo{padding:0;margin-bottom:6px}
+.ov{position:fixed;inset:0;z-index:150;background:rgba(10,20,15,.5);display:grid;place-items:center;padding:16px}
+.ovp{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:100%;max-width:720px;max-height:90vh;display:flex;flex-direction:column;box-shadow:var(--pop);min-height:0}.ovp.wide{max-width:1040px}
+.ovh{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;padding:18px 20px 12px;border-bottom:1px solid var(--line)}
+.ovb{padding:14px 20px;overflow:auto;min-height:0;flex:1}.ovf{display:flex;align-items:center;gap:10px;padding:12px 20px;border-top:1px solid var(--line);flex-wrap:wrap}
+.updt{max-height:48vh;overflow:auto}.updt .up{color:var(--bad);font-weight:600}.updt .dn{color:var(--ok,#2a7a4b);font-weight:600}
 </style>
 
 <div class="app">
@@ -455,11 +460,11 @@ const SAMPLE_CSV='Code,Description,Cost per m2,Retail per m2\n'+SAMPLE.map(r=>r.
 const CBCATS=["ACM Sheet", "Acrylic Sheet", "Aluminum", "Aluminum Sheet", "Banner", "Bindings", "Coil Binding", "Comb Bindings", "Comodity pricing items", "Corner Connectors", "Coroplast", "Correx - Fluted Board Sheet", "Cut Vinyl Material", "Digital Vinyl Media", "Dye Sub Fabrics", "Dye Sub Roll Paper", "Finishing Stud", "Fixings", "Foamex Sheet", "Frames", "Grommets", "Ink", "Magnetics Material", "Misc Material", "Other Stock Substrates", "Other Vinyl Media", "Outsourced", "Paint", "Paint - ClearCoat", "Paint - Latex", "Paint - Primer", "Paint - Spray", "Paint - Stain", "Post Caps", "Post Hardware", "Posts", "PVC", "Rigid Materials", "Roll Adhesives", "Roll Laminates", "Roll Stock Substrates", "Service Parts", "Small Format Paper", "Spray Coatings", "Stakes", "Stands", "Stretcher Bars - Custom Materials", "Stretcher Bars - Stock", "Structural Aluminum", "Studs", "System Parts", "Tape", "Vehicle: 4x4 Pickup", "Vehicle: Extra Large Van", "Vehicle: Large Van", "Vehicle: Medium Van", "Vehicle: Small Van", "Vehicle: Tipper", "Vinyl - Cut", "Vinyl - Window", "Vinyl - Wrap", "Vinyl: Printed", "Wood Post", "Wrapping Vinyl"];
 const CB_RULES0=[{"sup": "", "cat": "", "kw": "foamalux,foam pvc,foamex", "cb": "Foamex Sheet"}, {"sup": "", "cat": "", "kw": "coroplast", "cb": "Coroplast"}, {"sup": "", "cat": "", "kw": "magnetic,magnetix,teslaflex,ferrous", "cb": "Magnetics Material"}, {"sup": "", "cat": "", "kw": "packaging,edge protector", "cb": "Misc Material"}, {"sup": "", "cat": "", "kw": "snap rail,portable display", "cb": "Stands"}, {"sup": "", "cat": "Digital Media", "kw": "mount film,mediatac", "cb": "Roll Adhesives"}, {"sup": "", "cat": "Application Tape", "kw": "", "cb": "Tape"}, {"sup": "", "cat": "Accessories", "kw": "primer", "cb": "Misc Material"}, {"sup": "", "cat": "Accessories", "kw": "tape", "cb": "Tape"}, {"sup": "", "cat": "Digital Media", "kw": "laminat,prem lam ban", "cb": "Roll Laminates"}, {"sup": "", "cat": "Overlaminates", "kw": "", "cb": "Roll Laminates"}, {"sup": "", "cat": "Digital Media", "kw": "roller banner media,roll-up,roll up,pop up,poster,billboard,paper,fabric,soft signage,polypropylene film", "cb": "Roll Stock Substrates"}, {"sup": "", "cat": "Digital Media", "kw": "banner", "cb": "Banner"}, {"sup": "", "cat": "Digital Media", "kw": "wrap", "cb": "Wrapping Vinyl"}, {"sup": "", "cat": "Wrapping Vinyl", "kw": "", "cb": "Wrapping Vinyl"}, {"sup": "", "cat": "Sign Vinyl", "kw": "", "cb": "Vinyl - Cut"}, {"sup": "", "cat": "Window Film", "kw": "", "cb": "Vinyl - Window"}, {"sup": "", "cat": "Architectural", "kw": "", "cb": "Other Vinyl Media"}, {"sup": "", "cat": "Chevrons", "kw": "", "cb": "Other Vinyl Media"}, {"sup": "", "cat": "Display Stands", "kw": "", "cb": "Stands"}, {"sup": "", "cat": "Accessories", "kw": "", "cb": "Misc Material"}, {"sup": "", "cat": "ACM Sheet", "kw": "", "cb": "ACM Sheet"}, {"sup": "", "cat": "Acrylic Sheet", "kw": "", "cb": "Acrylic Sheet"}, {"sup": "", "cat": "Correx - Fluted Board", "kw": "", "cb": "Correx - Fluted Board Sheet"}, {"sup": "", "cat": "Other Stock Substrates", "kw": "", "cb": "Other Stock Substrates"}, {"sup": "", "cat": "Digital Media", "kw": "", "cb": "Digital Vinyl Media"}, {"sup": "", "cat": "Uncategorised", "kw": "", "cb": "Misc Material"}, {"sup": "", "cat": "", "kw": "", "cb": "Misc Material"}];
 const CBMEMO=new Map();
-let S={cbcats:CBCATS.slice(),cbrules:JSON.parse(JSON.stringify(CB_RULES0)),lists:[],sel:{},rules:JSON.parse(JSON.stringify(DEF_RULES)),tol:{g:10,a:25},centre:'Dartford',tab:'select',opts:{hidden:true,header:false,incomplete:false},each:{type:'Discrete',unit:'Each'},seeded:{},crules:{},rscope:'centre',filt:{q:'',sup:'',cats:[],only:false,priced:false},rfilter:'all'};
+let S={cbcats:CBCATS.slice(),cbrules:JSON.parse(JSON.stringify(CB_RULES0)),lists:[],snaps:[],sel:{},rules:JSON.parse(JSON.stringify(DEF_RULES)),tol:{g:10,a:25},centre:'Dartford',tab:'select',opts:{hidden:true,header:false,incomplete:false},each:{type:'Discrete',unit:'Each'},seeded:{},crules:{},rscope:'centre',filt:{q:'',sup:'',cats:[],only:false,priced:false},rfilter:'all'};
 let P=null,ITEM={};
 const KEY='pricelist-importer-v1';
-function save(){if(REMOTE){cloudQueue();return}try{localStorage.setItem(KEY,JSON.stringify({lists:S.lists,sel:S.sel,rules:S.rules,crules:S.crules,tol:S.tol,centre:S.centre,opts:S.opts,each:S.each,seeded:S.seeded,demoPending:S.demoPending,centres:CENTRES,cbcats:S.cbcats,cbrules:S.cbrules}))}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.lists&&d.lists.length){Object.assign(S,d);if(Array.isArray(d.centres)&&d.centres.length){CENTRES.length=0;d.centres.forEach(c=>CENTRES.push(c));delete S.centres}S.opts=Object.assign({hidden:true,header:false,incomplete:false},d.opts||{});if(!Array.isArray(S.cbcats)||!S.cbcats.length)S.cbcats=CBCATS.slice();if(!Array.isArray(S.cbrules)||!S.cbrules.length)S.cbrules=JSON.parse(JSON.stringify(CB_RULES0));CBMEMO.clear();S.each=Object.assign({type:'Discrete',unit:'Each'},d.each||{});if(S.each.type==='Quantity')S.each.type='Discrete';S.seeded=d.seeded||{};S.crules=d.crules||{};S.rscope='centre';for(const k in DEF_RULES)if(!S.rules[k])S.rules[k]=JSON.parse(JSON.stringify(DEF_RULES[k]));S.lists.forEach(l=>{if(l.centre===undefined)l.centre=l.sample?'Dartford':''});S.tab='select';return true}}catch(e){}return false}
+function save(){if(REMOTE){cloudQueue();return}try{localStorage.setItem(KEY,JSON.stringify({lists:S.lists,sel:S.sel,rules:S.rules,crules:S.crules,tol:S.tol,centre:S.centre,opts:S.opts,each:S.each,seeded:S.seeded,demoPending:S.demoPending,centres:CENTRES,cbcats:S.cbcats,cbrules:S.cbrules,snaps:S.snaps}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.lists&&d.lists.length){Object.assign(S,d);if(Array.isArray(d.centres)&&d.centres.length){CENTRES.length=0;d.centres.forEach(c=>CENTRES.push(c));delete S.centres}S.opts=Object.assign({hidden:true,header:false,incomplete:false},d.opts||{});if(!Array.isArray(S.cbcats)||!S.cbcats.length)S.cbcats=CBCATS.slice();if(!Array.isArray(S.cbrules)||!S.cbrules.length)S.cbrules=JSON.parse(JSON.stringify(CB_RULES0));CBMEMO.clear();S.each=Object.assign({type:'Discrete',unit:'Each'},d.each||{});if(S.each.type==='Quantity')S.each.type='Discrete';S.seeded=d.seeded||{};S.snaps=Array.isArray(d.snaps)?d.snaps:[];S.crules=d.crules||{};S.rscope='centre';for(const k in DEF_RULES)if(!S.rules[k])S.rules[k]=JSON.parse(JSON.stringify(DEF_RULES[k]));S.lists.forEach(l=>{if(l.centre===undefined)l.centre=l.sample?'Dartford':''});S.tab='select';return true}}catch(e){}return false}
 const vis=()=>{const own=new Set(S.lists.filter(l=>l.centre===S.centre).map(l=>l.supplier.toLowerCase()));return S.lists.filter(l=>l.centre===S.centre||(!l.centre&&!own.has(l.supplier.toLowerCase())))};
 const baseId=id=>id.replace(/^[^~|]*~/,'');
 function scopeList(l){l.centre=S.upScope==='network'?'':S.centre;if(l.centre)l.items.forEach(i=>{i.id=l.centre+'~'+baseId(i.id)});return l}
@@ -561,7 +566,7 @@ function guessMap(){const hd=P.rows[P.hi].map(h=>String(h).trim());const used=ne
  for(const k of ['code','retail','price','size','w','h','cat','name']){const f=FIELDS.find(x=>x.k===k);
   const i=hd.findIndex((h,i)=>!used.has(i)&&h&&f.re.test(h));if(i>=0){P.map[k]=i;used.add(i)}}}
 function startMap(rows,fileName,sample){
- if(isMetamark(rows)){const l=buildMetamark(rows,fileName);if(l){scopeList(l);addList(l);save();S.tab='lists';render();toast(`Imported ${l.items.length} Metamark materials (prices converted to per m² or per item)`);return}}
+ if(isMetamark(rows)){const l=buildMetamark(rows,fileName);if(l){scopeList(l);if(landList(l))return;save();S.tab='lists';render();toast(`Imported ${l.items.length} Metamark materials (prices converted to per m² or per item)`);return}}
  let hi=rows.findIndex(r=>r.filter(v=>String(v).trim()).length>=2);if(hi<0)hi=0;
  const base=fileName.replace(/\.[a-z0-9]+$/i,'').split(/[\s_\-]+/)[0]||'';
  P={rows,fileName,hi,basis:'m2',sample:!!sample,supplier:base?base[0].toUpperCase()+base.slice(1):''};
@@ -591,7 +596,8 @@ function doImport(){
   items.push({id,supplier:sup,code,name,cat:cat||guessCat(name),unit:'area',w:w||null,h:h||null,cost:cost!=null?r4(cost):null,retail:retail!=null?r2(retail):null})}
  if(!items.length){toast('No rows found under that header row');return}
  const ctr=S.upScope==='network'?'':S.centre;const existed=S.lists.some(l=>l.supplier.toLowerCase()===sup.toLowerCase()&&(l.centre||'')===ctr);
- addList({id:Math.random().toString(36).slice(2,9),supplier:sup,centre:ctr,file:P.fileName,at:Date.now(),sample:P.sample,items});
+ const nl={id:Math.random().toString(36).slice(2,9),supplier:sup,centre:ctr,file:P.fileName,at:Date.now(),sample:P.sample,items};
+ if(existed){if(landList(nl))return}else addList(nl);
  const msg=`Imported ${items.length} rows from ${sup}${existed?' (replaced the earlier list)':''}${unpriced?`, ${unpriced} without a price`:''}`;
  P=null;save();render();toast(msg)}
 
@@ -805,7 +811,7 @@ function vReview(){
  const v=$('#view'),items=selItems();
  if(!items.length){v.innerHTML=head('Review prices',`Nothing selected for ${esc(S.centre)} yet.`)+`<div class="empty"><strong>Your basket is empty</strong>Pick materials first. <button class="lnk" data-go="select">Go to Select materials</button></div>`;return}
  v.innerHTML=head('Review prices',`This is the CoreBridge import template, row by row. Edit any cell, change the markup to see the new RRP, type an RRP override, or switch a row to <b>Fixed</b> for a set price. Blank required fields are outlined in red, things worth a look in amber.`,
-  `<button class="btn" id="nextIssue">${ic('alert',16)} Next blank</button><button class="btn pri" data-go="export">Export ${ic('arrow',16)}</button>`)+
+  `<button class="btn" id="snapBtn">Snapshots</button><button class="btn" id="nextIssue">${ic('alert',16)} Next blank</button><button class="btn pri" data-go="export">Export ${ic('arrow',16)}</button>`)+
  `<div class="tiles" id="tiles">${tilesHTML()}</div>
  <div class="row" id="unitSeg" style="margin:0 0 10px;align-items:center;gap:10px">${unitSegHTML()}</div>
  <div class="panel tools"><span class="lbl">Names on documents</span><input type="text" id="frFind" placeholder="Find" aria-label="Find in names"><input type="text" id="frRep" placeholder="Replace with" aria-label="Replace with"><button class="btn sm" id="applyFR">Apply to all</button><button class="btn sm" id="resetNames">Reset to supplier names</button><span class="gap"></span><label class="sw"><input type="checkbox" id="oFull"${S.opts.full?' checked':''}>Show all 35 template columns</label>${S.opts.full?`<label class="sw"><input type="checkbox" id="oCompact"${S.opts.compact?' checked':''}>Hide columns we never fill</label>`:''}<button class="btn sm" id="clearRrp">Clear RRP overrides</button><button class="btn sm" id="resetMk">Reset markups to target</button></div>
@@ -879,7 +885,7 @@ function vExport(){
  if(!b.blocked.length&&!red&&!ns&&!uc&&!ne)checks+=li('ok','No blanks or markup problems found');
  const idxs=HEAD.map((_,i)=>i);preloadTpl();const nb=Math.ceil(b.out.length/300);
  const prev=b.out.slice(0,8);
- v.innerHTML=head('Export',`Your selected materials are written into the Data tab of the CoreBridge material import template, in its exact column layout. Download the file and upload it in CoreBridge.`)+
+ v.innerHTML=head('Export',`Your selected materials are written into the Data tab of the CoreBridge material import template, in its exact column layout. Download the file and upload it in CoreBridge.`,`<button class="btn" id="snapBtn2">Snapshots</button>`)+
  `<div class="stack"><div class="panel stack"><ul class="chk">${checks}</ul>
  <div class="row"><label class="sw"><input type="checkbox" id="oIncomplete"${S.opts.incomplete?' checked':''}>Include rows with blank required fields</label>
  <label class="sw"><input type="checkbox" id="oHeader"${S.opts.header?' checked':''}>Include the header row</label></div>
@@ -939,8 +945,77 @@ async function downloadXlsx(i){
   const fn=`corebridge_materials_${S.centre.toLowerCase()}_${d}${nb>1?`_part${i+1}`:''}.xlsx`;
   if(dl)await dl.save({filename:fn,data});
   else{const u=URL.createObjectURL(new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
-  toast('Saved. Upload it in CoreBridge as a material import.')
+  takeSnap('Exported '+new Date().toLocaleDateString('en-GB'),true);save();toast('Saved. Upload it in CoreBridge as a material import.')
  }catch(e){if(e&&(e.code==='declined'))return;toast(e&&e.message==='template'?'Could not load the template. Use Copy rows instead.':'Could not build the Excel file. Use Copy rows instead.')}}
+
+/* ---------- snapshots and price-update approval ---------- */
+const SNAPMAX=30;let SNAPOK=true,UPD=null;
+const sid=()=>Math.random().toString(36).slice(2,10);
+const mySnaps=()=>(S.snaps||[]).filter(s=>s.centre===S.centre).sort((a,b)=>b.at-a.at);
+function takeSnap(name,auto){const c=S.centre,sel=S.sel[c]||{},ids=Object.keys(sel).filter(id=>ITEM[id]);
+ if(!ids.length&&auto)return null;
+ const copy=JSON.parse(JSON.stringify(Object.fromEntries(ids.map(id=>[id,sel[id]]))));
+ const last=mySnaps()[0];if(auto&&last&&JSON.stringify(last.sel)===JSON.stringify(copy))return null;
+ const prices={};ids.forEach(id=>{try{const e=eff(ITEM[id]);prices[id]=[e.cost,e.retail]}catch(x){}});
+ const s={id:sid(),centre:c,name,at:Date.now(),auto:!!auto,n:ids.length,sel:copy,prices};
+ S.snaps=S.snaps||[];S.snaps.push(s);
+ const mine=mySnaps();while(mine.length>SNAPMAX){const v=mine.filter(x=>x.auto).pop()||mine[mine.length-1];S.snaps=S.snaps.filter(x=>x!==v);mine.splice(mine.indexOf(v),1)}
+ return s}
+function restoreSnap(id){const s=(S.snaps||[]).find(x=>x.id===id);if(!s)return;
+ takeSnap('Before restoring “'+s.name+'”',true);
+ const keep=Object.keys(s.sel).filter(k=>ITEM[k]),miss=Object.keys(s.sel).length-keep.length;
+ S.sel[S.centre]=JSON.parse(JSON.stringify(Object.fromEntries(keep.map(k=>[k,s.sel[k]]))));
+ save();closeOv();render();toast(`Restored “${s.name}”: ${keep.length} material${keep.length===1?'':'s'}${miss?` (${miss} no longer in the pricelists)`:''}`)}
+function closeOv(){const o=$('#ov');if(o)o.remove()}
+function openOv(html,wide){closeOv();const o=document.createElement('div');o.id='ov';o.className='ov';o.innerHTML=`<div class="ovp${wide?' wide':''}" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(o)}
+const when=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+function snapDlg(){const L=mySnaps();
+ const rows=L.map(s=>`<tr><td><strong>${esc(s.name)}</strong>${s.auto?' <span class="tag">automatic</span>':''}</td><td class="muted">${when(s.at)}</td><td class="r">${s.n}</td><td><div class="row" style="flex-wrap:nowrap;gap:6px;justify-content:flex-end"><button class="btn sm" data-snaprest="${s.id}">Restore</button><button class="btn sm" data-snapdel="${s.id}">Delete</button></div></td></tr>`).join('');
+ openOv(`<div class="ovh"><div><h2 style="margin:0">Snapshots for ${esc(S.centre)}</h2><p class="muted" style="margin:2px 0 0">A snapshot remembers which materials are selected and every edit you made to them. Restoring brings the selection back and uses today's supplier costs.</p></div><button class="btn sm" id="ovClose">Close</button></div>
+ <div class="ovb stack"><div class="row" style="flex-wrap:nowrap"><input type="text" id="snapName" class="cell" style="flex:1" placeholder="Name this snapshot, e.g. Autumn 2026 prices" aria-label="Snapshot name"><button class="btn pri" id="snapSave">Save snapshot</button></div>
+ ${SNAPOK?'':'<p class="muted" style="margin:0">Snapshots are kept in this browser only until the snapshots table is added in Supabase (see README).</p>'}
+ ${L.length?`<div class="tw"><table><thead><tr><th>Name</th><th>Saved</th><th class="r">Materials</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<div class="muted">No snapshots yet. One is saved automatically when you export or apply a price update.</div>'}</div>`)}
+/* price updates */
+const costOf=i=>i&&i.cost!=null?i.cost:null;
+function diffLists(old,nl){const om={},nm={},rows=[],sel=S.sel[S.centre]||{};old.items.forEach(i=>om[i.id]=i);nl.items.forEach(i=>nm[i.id]=i);
+ const rrp=i=>{try{return eff(i).retail}catch(e){return null}};
+ nl.items.forEach(n=>{const o=om[n.id];
+  if(!o)rows.push({id:n.id,k:'new',n,ok:true,rn:rrp(n)});
+  else{const a=costOf(o),b=costOf(n);if((a==null)!==(b==null)||(a!=null&&Math.abs(a-b)>0.005))rows.push({id:n.id,k:'chg',o,n,ok:true,ro:rrp(o),rn:rrp(n),d:(a!=null&&b!=null&&a>0)?(b-a)/a*100:null,inb:!!sel[n.id]})}});
+ old.items.forEach(o=>{if(!nm[o.id])rows.push({id:o.id,k:'rem',o,ok:false,ro:rrp(o),inb:!!sel[o.id]})});
+ return rows}
+function landList(nl){const old=S.lists.find(l=>l.supplier.toLowerCase()===nl.supplier.toLowerCase()&&(l.centre||'')===(nl.centre||''));
+ if(!old||!old.items.length){addList(nl);return false}
+ const rows=diffLists(old,nl);
+ if(!rows.length){toast(`${nl.supplier}: no price changes found in that file`);P=null;render();return true}
+ UPD={old,nl,rows,f:rows.some(r=>r.inb)?'inb':'all'};updDlg();return true}
+const updShown=()=>UPD.rows.filter(r=>{const f=UPD.f;return f==='all'||(f==='inb'&&r.inb)||(f==='up'&&r.k==='chg'&&r.d>0)||(f==='down'&&r.k==='chg'&&r.d<0)||(f==='new'&&r.k==='new')||(f==='rem'&&r.k==='rem')});
+function updCounts(){const R=UPD.rows;return{all:R.length,inb:R.filter(r=>r.inb).length,up:R.filter(r=>r.k==='chg'&&r.d>0).length,down:R.filter(r=>r.k==='chg'&&r.d<0).length,new:R.filter(r=>r.k==='new').length,rem:R.filter(r=>r.k==='rem').length}}
+function updDlg(){const c=updCounts(),sh=updShown(),cap=500;
+ const fb=(k,l)=>`<button data-updf="${k}" class="${UPD.f===k?'on':''}">${l} <i>${c[k]}</i></button>`;
+ const pc=d=>d==null?'–':`<span class="${d>0?'up':'dn'}">${d>0?'+':''}${d.toFixed(1)}%</span>`;
+ const row=r=>{const it=r.n||r.o;return`<tr><td><input type="checkbox" data-updck="${esc(r.id)}"${r.ok?' checked':''} aria-label="Approve ${esc(it.name)}"></td><td class="mono">${esc(it.code||'')}</td><td>${esc(it.name)}${r.inb?' <span class="tag u">in basket</span>':''}${r.k==='new'?' <span class="tag src">new</span>':''}${r.k==='rem'?' <span class="tag">not in new file</span>':''}</td><td class="r mono">${r.o?fmt(costOf(r.o),2):'–'}</td><td class="r mono">${r.n?fmt(costOf(r.n),2):'–'}</td><td class="r">${r.k==='chg'?pc(r.d):''}</td><td class="r mono">${r.ro!=null?fmt(r.ro):'–'}</td><td class="r mono">${r.rn!=null?fmt(r.rn):'–'}</td></tr>`};
+ const body=sh.slice(0,cap).map(row).join('');
+ const nOk=UPD.rows.filter(r=>r.ok).length;
+ openOv(`<div class="ovh"><div><h2 style="margin:0">Review ${esc(UPD.nl.supplier)} price update</h2><p class="muted" style="margin:2px 0 0">${esc(UPD.nl.file)} against the list you have now. Tick what you accept. Anything left unticked keeps its current price. A snapshot of your selection is saved first.</p></div><button class="btn sm" id="updCancel">Cancel</button></div>
+ <div class="ovb stack"><div class="row" style="align-items:center"><div class="seg" role="group" aria-label="Show">${fb('inb','In my basket')}${fb('all','All changes')}${fb('up','Increases')}${fb('down','Decreases')}${fb('new','New')}${fb('rem','Not in file')}</div>
+ <span style="margin-left:auto" class="row"><button class="btn sm" data-updall="1">Tick shown</button><button class="btn sm" data-updall="0">Untick shown</button></span></div>
+ <div class="tw updt"><table><thead><tr><th></th><th>Code</th><th>Material</th><th class="r">Old cost</th><th class="r">New cost</th><th class="r">Change</th><th class="r">Old RRP</th><th class="r">New RRP</th></tr></thead><tbody>${body||'<tr><td colspan="8" class="muted">Nothing in this view.</td></tr>'}</tbody></table></div>
+ ${sh.length>cap?`<p class="muted" style="margin:0">Showing the first ${cap} of ${sh.length}. Use the filters to narrow down.</p>`:''}</div>
+ <div class="ovf"><span class="muted" id="updN">${nOk} approved</span><span style="margin-left:auto" class="row"><button class="btn" id="updApply">Apply approved</button><button class="btn pri" id="updAll">Apply all price changes</button></span></div>`,true)}
+function applyUpdate(all){if(!UPD)return;const U=UPD;
+ if(all)U.rows.forEach(r=>{if(r.k!=='rem')r.ok=true});
+ const st={};U.rows.forEach(r=>st[r.id]=r);
+ const snapN=takeSnap('Before '+U.nl.supplier+' price update',true);
+ const items=[];let chg=0,add=0,rem=0;
+ U.nl.items.forEach(n=>{const r=st[n.id];if(!r){items.push(n);return}
+  if(r.k==='chg'){if(r.ok){items.push(n);chg++}else items.push(r.o)}
+  else if(r.k==='new'&&r.ok){items.push(n);add++}});
+ U.old.items.forEach(o=>{const r=st[o.id];if(r&&r.k==='rem'){if(r.ok){rem++;for(const c in S.sel)delete S.sel[c][o.id]}else items.push(o)}});
+ const idx=S.lists.indexOf(U.old);
+ if(idx>=0)S.lists[idx]=Object.assign({},U.nl,{id:U.old.id,note:U.old.note||U.nl.note||'',items});
+ indexItems();CBMEMO.clear();UPD=null;P=null;closeOv();save();render();
+ toast(`Updated ${U.nl.supplier}: ${chg} price${chg===1?'':'s'} changed${add?`, ${add} added`:''}${rem?`, ${rem} removed`:''}. Revert any time from Snapshots.`)}
 
 /* ---------- events ---------- */
 let shiftHeld=false,lastPick=null;
@@ -963,6 +1038,16 @@ document.addEventListener('click',e=>{
  if(t.id==='supBtn'){if(MENU&&MENU.anchor===t){closeMenu();return}openMenu(t,supMenuHTML,null,260);return}
  if(t.dataset.cbmenu){if(MENU&&MENU.anchor===t){closeMenu();return}openMenu(t,()=>cbMenuHTML(t.dataset.cbmenu),null,290);return}
  if(t.dataset.catmenu){if(MENU&&MENU.anchor===t){closeMenu();return}openMenu(t,()=>catMenuHTML(t.dataset.catmenu),null,240);return}
+ if(t.id==='snapBtn'||t.id==='snapBtn2'){snapDlg();return}
+ if(t.id==='ovClose'){closeOv();return}
+ if(t.id==='snapSave'){const n=($('#snapName').value||'').trim()||('Snapshot '+when(Date.now()));if(!Object.keys(S.sel[S.centre]||{}).length){toast('Select some materials first');return}takeSnap(n,false);save();snapDlg();toast('Snapshot saved');return}
+ if(t.dataset.snaprest){restoreSnap(t.dataset.snaprest);return}
+ if(t.dataset.snapdel){if(!t.dataset.arm){t.dataset.arm='1';t.textContent='Sure?';t.classList.add('pri');setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='Delete';t.classList.remove('pri')}},3500);return}S.snaps=S.snaps.filter(x=>x.id!==t.dataset.snapdel);save();snapDlg();return}
+ if(t.id==='updCancel'){UPD=null;P=null;closeOv();render();toast('Price update cancelled, nothing changed');return}
+ if(t.id==='updApply'){applyUpdate(false);return}
+ if(t.id==='updAll'){applyUpdate(true);return}
+ if(t.dataset.updf){UPD.f=t.dataset.updf;updDlg();return}
+ if(t.dataset.updall!==undefined){const on=t.dataset.updall==='1';updShown().forEach(r=>r.ok=on);updDlg();return}
  if(t.dataset.tab){S.tab=t.dataset.tab;render();window.scrollTo(0,0);return}
  if(t.dataset.go){S.tab=t.dataset.go;render();window.scrollTo(0,0);return}
  if(t.id==='useSample'){startMap(parseCSV(SAMPLE_CSV),'Amari-sample.csv',true);return}
@@ -1019,6 +1104,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='/'&&S.tab==='select'&&!/input|textarea|select/i.test(e.target.tagName)){const q=$('#q');if(q){e.preventDefault();q.focus()}}});
 function OVR_SET(id){const s=S.sel[S.centre]=S.sel[S.centre]||{};return s[id]=s[id]||{}}
 document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset&&t.dataset.updck!==undefined){const r=UPD&&UPD.rows.find(x=>x.id===t.dataset.updck);if(r){r.ok=t.checked;const n=$('#updN');if(n)n.textContent=UPD.rows.filter(x=>x.ok).length+' approved'}return}
  if(t.dataset&&t.dataset.cbrf){const r=S.cbrules[+t.dataset.i];if(r){r[t.dataset.cbrf]=t.value.trim();cbReset();vSettings()}return}
  if(t.dataset&&t.dataset.uf){setUser(t);return}
  if(t.dataset&&t.dataset.plnote){const l=S.lists.find(x=>x.id===t.dataset.plnote);if(l){l.note=t.value.trim();save()}return}
@@ -1119,6 +1205,7 @@ async function loadRemote(user){
   ru.forEach(r=>{if(r.scope==='network')S.rules[r.category]=r.data;else(S.crules[r.scope]=S.crules[r.scope]||{})[r.category]=r.data});
   se.filter(r=>r.scope==='network').forEach(r=>{if(r.key==='tol')S.tol=r.value;else if(r.key==='each')S.each=r.value;else if(r.key==='seeded')S.seeded=r.value||{};else if(r.key==='cbcats'&&Array.isArray(r.value)&&r.value.length)S.cbcats=r.value;else if(r.key==='cbrules'&&Array.isArray(r.value)&&r.value.length)S.cbrules=r.value;else if(r.key==='centres'&&Array.isArray(r.value)&&r.value.length){CENTRES.length=0;r.value.forEach(c=>CENTRES.push(c))}});
   S.seeded=S.seeded||{};
+  try{S.snaps=(await get('snapshots')).map(r=>({id:r.id,centre:r.centre,name:r.name,at:Number(r.at)||0,auto:!!r.auto,n:(r.data&&r.data.n)||0,sel:(r.data&&r.data.sel)||{},prices:(r.data&&r.data.prices)||{}}));SNAPOK=true}catch(e){S.snaps=[];SNAPOK=false}
   S.centre=ME.role==='admin'?(CENTRES.includes(S.centre)?S.centre:CENTRES[0]):ME.centre;
   CBMEMO.clear();indexItems();S.tab=S.lists.length?'select':'lists';
   LAST=snap();SYNCSTATE='';render();
@@ -1133,7 +1220,8 @@ async function initCloud(){
 async function signOut(){try{await SB.auth.signOut()}catch(e){}ME=null;LAST=null;S.lists=[];S.sel={};S.crules={};indexItems();$('#view').innerHTML='';$('#nav').innerHTML='';$('#bnav').innerHTML='';renderAcct();showLogin()}
 
 /* saving: debounced diff against what the database last confirmed */
-function snap(){const m={lists:{},sel:{},rules:{},settings:{}};
+function snap(){const m={lists:{},sel:{},rules:{},settings:{},snaps:{}};
+ if(SNAPOK)(S.snaps||[]).forEach(x=>m.snaps[x.id]=x.id+'|'+x.name);
  S.lists.forEach(l=>m.lists[l.id]=JSON.stringify([l.supplier,l.centre||'',l.file,l.note||'',!!l.sample,l.at,l.items]));
  for(const c in S.sel)for(const id in S.sel[c])m.sel[c+SEP+id]=JSON.stringify(S.sel[c][id]);
  for(const k in S.rules)m.rules['network'+SEP+k]=JSON.stringify(S.rules[k]);
@@ -1162,6 +1250,11 @@ async function push(){
   for(const part of chunk(up,400)){await must(SB.from('selections').upsert(part.map(([c,id])=>({centre:c,item_id:id,ov:S.sel[c][id],updated_at:new Date().toISOString()})),{onConflict:'centre,item_id'}));part.forEach(([c,id])=>ok('sel',c+SEP+id))}
   const del={};gone('sel').forEach(k=>{const [c,id]=k.split(SEP);(del[c]=del[c]||[]).push(id)});
   for(const c in del)for(const part of chunk(del[c],150)){await must(SB.from('selections').delete().eq('centre',c).in('item_id',part));part.forEach(id=>ok('sel',c+SEP+id))}});
+ // snapshots
+ if(SNAPOK)await step(async()=>{
+  const up=changed('snaps').map(id=>S.snaps.find(x=>x.id===id)).filter(x=>x&&(adm||x.centre===ME.centre));
+  for(const x of up){await must(SB.from('snapshots').upsert({id:x.id,centre:x.centre,name:x.name,at:x.at,auto:!!x.auto,data:{n:x.n,sel:x.sel,prices:x.prices}},{onConflict:'id'}));ok('snaps',x.id)}
+  for(const id of gone('snaps')){await must(SB.from('snapshots').delete().eq('id',id));ok('snaps',id)}});
  // rules
  await step(async()=>{
   const okScope=s=>s==='network'?adm:(adm||s===ME.centre);

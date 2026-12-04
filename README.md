@@ -28,6 +28,10 @@ in the CoreBridge material import template layout, and download the filled templ
 5. Deploy, open the site and **create an account first yourself: the first account becomes the network admin.**
 6. As admin: Pricelists > Load starter pricelists (Metamark, Spandex, Dartford's lists), then use the **Users** tab to assign each person to a centre.
 
+Snapshots (reverting a selection) need one extra table. If your database was set up before this feature, run `supabase/snapshots.sql` once in the SQL Editor. Until then snapshots live in the browser only.
+
+Price updates: upload a newer file for a supplier that already has a list and the app shows each cost change for approval, saving a snapshot first.
+
 Roles: **Network admin** edits the network guide markups and network pricelists and sees every centre. **Centre user** sees the network pricelists plus
 only their own centre's lists, selections and markup overrides. These limits are enforced by Postgres row level security in `schema.sql`, not just by the UI.
 Copying a list from another centre is an admin action; to give every centre a list, share it with the network.
