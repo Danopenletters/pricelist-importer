@@ -163,6 +163,7 @@ td.r,th.r{text-align:right}
  .wsv #selList{flex:1;min-height:0;overflow-y:auto;padding-right:4px;scrollbar-width:thin;display:flex;flex-direction:column;gap:14px}
  .wsv #selList>.grp{flex:none}
  .wsv .gh{top:0}
+ .wsv .actionbar{position:static;margin-top:14px}
  .wsv .basket{position:static;height:100%;max-height:none;box-sizing:border-box;min-height:0}
 }
 @media (min-width:1181px){.wsv .split{grid-template-columns:232px minmax(0,1fr) 290px}}
@@ -749,7 +750,7 @@ function vSelect(){
  selBody();fitSelect()}
 function fitSelect(){const w=document.querySelector('.wsv .split');if(!w||S.tab!=='select')return;
  if(innerWidth<1000){w.style.height='';return}
- const top=w.getBoundingClientRect().top+scrollY;w.style.height=Math.max(360,innerHeight-top-66)+'px'}
+ const top=w.getBoundingClientRect().top+scrollY;const ab=$('#abar'),ex=ab&&ab.offsetParent?ab.offsetHeight+14:0;w.style.height=Math.max(360,innerHeight-top-66-ex)+'px'}
 addEventListener('resize',fitSelect);
 function selBody(){
  if(S.filt.sup&&!vis().some(l=>l.supplier===S.filt.sup))S.filt.sup='';
