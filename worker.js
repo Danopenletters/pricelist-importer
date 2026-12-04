@@ -89,6 +89,14 @@ export default {
       if (r.error) return r.error;
       return reply({ item: slim(r.json || {}) });
     }
+    if (url.pathname === '/cb/raw') {
+      /* the whole record for one material, so an admin can see which field holds which price */
+      const id = url.searchParams.get('id') || '';
+      if (!/^\d{1,12}$/.test(id)) return reply({ error: 'Bad id.' }, 400);
+      const r = await upstream(env, '/' + id, '');
+      if (r.error) return r.error;
+      return reply({ item: r.json });
+    }
     return reply({ error: 'Unknown CoreBridge route.' }, 404);
   },
 };
