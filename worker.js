@@ -43,7 +43,8 @@ const num = v => (typeof v === 'number' && isFinite(v) ? v : (v == null ? null :
 /* Keep only what the app needs; the full record has 59 fields. `cost`/`price` are undefined (not null) when the
    source record does not carry the field at all, so the app can tell "not in the list" from "not set". */
 function slim(m) {
-  const o = { id: m.id, sku: m.sku == null ? '' : String(m.sku), name: m.name == null ? '' : String(m.name), active: m.isActive !== false };
+  const sku = m.sku != null ? m.sku : (m.SKU != null ? m.SKU : m.internalSku), name = m.name != null ? m.name : (m.displayName != null ? m.displayName : m.label);
+  const o = { id: m.id, sku: sku == null ? '' : String(sku), name: name == null ? '' : String(name), active: m.isActive !== false };
   if ('estimatingCost' in m) o.cost = num(m.estimatingCost);
   if ('estimatingPrice' in m) o.price = num(m.estimatingPrice);
   return o;
@@ -79,8 +80,21 @@ export default {
     if (url.pathname === '/cb/materials') {
       const r = await upstream(env, '', '?isactive=true');
       if (r.error) return r.error;
-      const items = asList(r.json).map(slim);
-      return reply({ items, total: items.length, hasPrices: items.some(x => x.cost != null || x.price != null) });
+      const raw = asList(r.json);
+      let items = raw.map(slim), source = 'list';
+      const named = x => x.sku || x.name;
+      if (items.filter(named).length < items.length / 2) {
+        /* the full list can come back as bare records; the "simple" list carries names and SKUs */
+        const r2 = await upstream(env, '/simplelist', '?isactive=true');
+        if (!r2.error) {
+          const l2 = asList(r2.json).map(slim), byId = new Map(l2.map(x => [x.id, x])), have = new Set(items.map(x => x.id));
+          items = items.map(x => { const y = byId.get(x.id); return y ? { ...x, sku: x.sku || y.sku, name: x.name || y.name } : x; });
+          l2.forEach(y => { if (!have.has(y.id)) items.push(y); });
+          source = 'simplelist';
+        }
+      }
+      const debug = { source, withSku: items.filter(x => x.sku).length, withName: items.filter(x => x.name).length, keys: Object.keys(raw[0] || {}).slice(0, 30) };
+      return reply({ items, total: items.length, hasPrices: items.some(x => x.cost != null || x.price != null), debug });
     }
     if (url.pathname === '/cb/material') {
       const id = url.searchParams.get('id') || '';

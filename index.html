@@ -969,11 +969,11 @@ function cbBarHTML(){if(!isAdmin())return'';
  if(CB.st==='loading')return`<div class="cbbar"><span class="grow">Reading CoreBridge… <span class="muted">${esc(CB.prog)}</span></span></div>`;
  if(CB.st==='err')return`<div class="cbbar err"><span class="grow"><b>Could not compare with CoreBridge</b><br><span class="muted">${esc(CB.msg)}${CB.code==='not_configured'?' Settings → CoreBridge explains how to connect it.':''}</span></span><button class="btn sm" data-cbgo="1">Try again</button></div>`;
  const st=cbStats(),f=S.rcb||'all',b=(k,l,n)=>`<button data-rcb="${k}" class="${f===k?'on':''}" aria-pressed="${f===k}">${l} <i>${n}</i></button>`,t=new Date(CB.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
- return`<div class="cbbar"><span class="grow"><b>Compared with CoreBridge</b> <span class="muted">· ${CB.total} materials read at ${t} · ${st.found} of ${selItems().length} found${CB.prog?' · '+esc(CB.prog):''}</span></span><div class="seg" role="group" aria-label="Filter by CoreBridge comparison">${b('all','All',selItems().length)}${b('chg','Price changes',st.chg)}${b('same','No change',st.same)}${b('new','New to CoreBridge',st.nw)}</div><button class="btn sm" data-cbgo="1">Refresh</button></div>`}
+ return`<div class="cbbar"><span class="grow"><b>Compared with CoreBridge</b> <span class="muted">· ${CB.total} materials read at ${t} · ${st.found} of ${selItems().length} found${CB.prog?' · '+esc(CB.prog):''}</span>${(st.found===0&&CB.debug)?`<br><span class="muted">None of your codes or names matched. CoreBridge sent ${CB.total} materials, ${CB.debug.withSku} with a SKU and ${CB.debug.withName} with a name (read from the ${esc(CB.debug.source)}).</span>`:''}</span><div class="seg" role="group" aria-label="Filter by CoreBridge comparison">${b('all','All',selItems().length)}${b('chg','Price changes',st.chg)}${b('same','No change',st.same)}${b('new','New to CoreBridge',st.nw)}</div><button class="btn sm" data-cbgo="1">Refresh</button></div>`}
 function paintCbBar(){const el=$('#cbBar');if(el)el.innerHTML=cbBarHTML()}
 async function cbLoad(){if(CB.st==='loading'||!isAdmin())return;CB.st='loading';CB.msg='';CB.code='';CB.prog='';paintCbBar();
  try{
-  const j=await cbApi('/cb/materials');cbIndex(j.items||[]);
+  const j=await cbApi('/cb/materials');cbIndex(j.items||[]);CB.debug=j.debug||null;
   if(!j.hasPrices){/* the list call leaves prices out: read each material we actually need, a few at a time */
    const need=[],seen=new Set();selItems().forEach(it=>{const m=cbFor(eff(it));if(m&&!seen.has(m.id)){seen.add(m.id);need.push(m)}});
    let done=0,i=0;const one=async m=>{for(let tries=0;tries<4;tries++){try{const r=await cbApi('/cb/material?id='+m.id);m.cost=r.item.cost;m.price=r.item.price;return}catch(e){if(e.status===429&&tries<3){await new Promise(z=>setTimeout(z,Math.min(20,e.retry||5)*1000));continue}throw e}}};
@@ -1563,7 +1563,7 @@ async function cbConn(el){
 async function cbInspect(){const out=$('#cbOut'),q=(($('#cbQ')||{}).value||'').trim().toLowerCase();if(!out)return;if(!q){out.textContent='Type a SKU or part of a name first.';return}
  out.textContent='Looking…';
  try{const j=await cbApi('/cb/materials');const hit=(j.items||[]).filter(m=>String(m.sku||'').toLowerCase()===q).concat((j.items||[]).filter(m=>String(m.name||'').toLowerCase().includes(q)))[0];
-  if(!hit){out.textContent=`Nothing in CoreBridge matches "${q}" (${j.total} materials checked).`;return}
+  if(!hit){out.textContent=`Nothing in CoreBridge matches "${q}" (${j.total} materials checked${j.debug?`: ${j.debug.withSku} with a SKU, ${j.debug.withName} with a name, from the ${j.debug.source}; fields on each: ${(j.debug.keys||[]).join(', ')}`:''}).`;return}
   const r=await cbApi('/cb/raw?id='+hit.id),flat=[];
   const walk=(o,pre)=>{Object.keys(o||{}).forEach(k=>{const v=o[k],key=pre?pre+'.'+k:k;if(v&&typeof v==='object'&&!Array.isArray(v))walk(v,key);else if(Array.isArray(v)){if(v.length)flat.push([key,JSON.stringify(v).slice(0,160)])}else if(v!==null&&v!==''&&v!==false)flat.push([key,String(v)])})};
   walk(r.item,'');
