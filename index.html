@@ -147,9 +147,22 @@ td.r,th.r{text-align:right}
 .railcol{display:contents}.mainlist{min-width:0}
 .it-end{display:flex;align-items:center;gap:10px}
 .svb{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.svb:empty{display:none}.svb select.cell{width:auto;min-width:220px}.rcb select.cell{width:auto;min-width:190px;max-width:260px}
+.rg .rh,.rg .rr{display:grid;grid-template-columns:34px minmax(190px,1fr) 196px 176px 86px 92px 118px 30px;gap:10px;align-items:center;padding:7px 14px}
+.rg .rh{padding-top:7px;padding-bottom:5px}
+.rg .rr{border-bottom:1px solid var(--line);min-height:50px}.rg .rr:hover{background:var(--soft)}.rg .rr.picked{background:var(--accent-soft)}
+.rg .rr.has-req{box-shadow:inset 3px 0 0 #D9625C}.rg .rr.has-warn{box-shadow:inset 3px 0 0 #C9A227}
+.rg .rr .nm{min-width:0;display:flex;flex-direction:column;gap:1px;user-select:none}.rg .rr .nm b{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rg .rr .nm small{color:var(--muted);font-size:11.5px}.rg .rr .nm .st{margin:0}.rg .rr .nm .st:empty{display:none}.rg .rr .nm .st{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.rg .rr .nm .iss{display:contents}.rg .rr .nm .st .chip{font-size:11px}
+.rg .rr .cbbtn{min-width:0;width:100%;padding:5px 8px;font-size:12.5px}.rg .rr select.cell{width:100%;padding:5px 8px;font-size:12.5px;min-width:0}
+.rg .rr .coc{text-align:right;font-family:var(--f-mono);font-size:13px}.rg .rr .coc .cell{width:100%}
+.rg .rr .fld2 .cell{width:100%;padding-top:5px;padding-bottom:5px}.rg .rr .fld2{width:100%}.rg .rr .prc{display:flex;align-items:center;gap:6px}.rg .rr .mkc{display:flex}
+.rg .gh{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:8px 14px}.rg .gh .famck{padding:0}
+.bulk{position:sticky;top:78px;z-index:6;display:flex;flex-direction:column;gap:10px;padding:12px 14px;margin:0 0 12px;border:1px solid var(--accent);border-radius:14px;background:color-mix(in srgb,var(--accent) 14%,var(--surface));box-shadow:0 8px 22px rgba(0,0,0,.32)}
+.bk1,.bk2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bk1 b{font-size:14.5px}.bk2 label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted)}.bk2 .cell{min-width:190px;width:auto}.bk2 .cell.num{min-width:130px;width:130px}.bk2.off{opacity:.55}.bk2 .btn{align-self:flex-end}
+@media (max-width:1180px){.rg .rh{display:none}.rg .rr{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 30px;grid-template-areas:"ck nm nm nm x" ". cb cb cg cg" ". co mk pr ."}.rg .rr .famck{grid-area:ck}.rg .rr .nm{grid-area:nm}.rg .rr .cbc{grid-area:cb}.rg .rr .cgc{grid-area:cg}.rg .rr .coc{grid-area:co;text-align:left}.rg .rr .mkc{grid-area:mk}.rg .rr .prc{grid-area:pr}.rg .rr .x{grid-area:x}}
+@media (max-width:899px){.bulk{top:8px}}
 .svf{display:flex;flex-direction:column;gap:10px;padding:12px;margin:0 0 12px}.svf .search{flex:none;width:100%;max-width:420px}.svc{flex-wrap:wrap;overflow:visible}
 .gtog{display:flex;align-items:center;gap:10px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-align:left;padding:0;min-width:0}.gtog b{font-family:var(--f-head);font-size:15px}.gtog .gc{color:var(--muted);font-size:12.5px}
-.gtog .chev svg{transition:transform .15s}.rg.shut .gtog .chev svg{transform:rotate(-90deg)}
+.rg .chev svg{transition:transform .15s;transform:none}.rg.shut .chev svg{transform:rotate(-90deg)}
 .rcb{display:flex;align-items:center;gap:8px;margin-top:5px;flex-wrap:wrap}.rcb>span{color:var(--muted);font-size:11.5px}.rcb .cbbtn{width:auto;min-width:190px;max-width:340px}
 .rmore{padding:10px 14px}.gtools select.cell{width:auto;max-width:210px}
 .rvs{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--surface);margin:0 0 14px}
@@ -931,17 +944,24 @@ function vSimple(){const v=$('#view');
  `<div id="rvStat">${svStatHTML()}</div>
  <div class="tiles" id="tiles">${tilesHTML()}</div>
  <div class="row" id="unitSeg" style="margin:0 0 12px;align-items:center;gap:10px">${unitSegHTML()}<span style="margin-left:auto" class="row"><button class="btn sm" id="resetMk">Reset all markups</button><button class="btn sm" id="clearRrp">Clear price overrides</button></span></div>
- <div class="panel svf"><div class="search">${ic('search',17)}<input type="search" id="rq" placeholder="Search by name or code" value="${esc(S.rq||'')}" aria-label="Search the basket"></div><div class="rl">Material type <small>pick several</small></div><div class="chips svc" id="svChips" aria-label="Material types"></div><div class="svb" id="svBulk"></div></div>
+ <div class="panel svf"><div class="search">${ic('search',17)}<input type="search" id="rq" placeholder="Search by name or code" value="${esc(S.rq||'')}" aria-label="Search the basket"></div><div class="rl">Material type <small>pick several</small></div><div class="chips svc" id="svChips" aria-label="Material types"></div></div>
+ <div class="bulk" id="svBulk"></div>
  <div id="sv"></div>
  <div class="foot"><button class="btn" data-go="select">← Select materials</button><button class="btn pri" data-go="export">Export ${ic('arrow',16)}</button></div>`;
  svBody()}
 const cgOf=e=>(e.oc&&e.oc[25]!=null&&e.oc[25]!=='')?e.oc[25]:(e.r.cogs||'');
 function setCogs(it,v){const ov=OVR_SET(it.id);ov.cols=ov.cols||{};if(v)ov.cols[25]=v;else delete ov.cols[25];if(!Object.keys(ov.cols).length)delete ov.cols}
-function svRowHTML(it){const e=eff(it),each=isEach(it),rq=k=>e.req.includes(k);
- return`<div class="rr${e.req.length?' has-req':e.warn.length?' has-warn':''}" data-id="${esc(it.id)}"><div class="rn"><b>${esc(e.name)}</b><small>${esc(it.supplier)}${e.code?` · ${esc(e.code)}`:''} · <span class="utag ${each?'each':'area'}">${each?'Each':'Per m²'}</span></small><div class="st">${stCell(e)}</div><div class="rcb"><span>CoreBridge category</span><button class="cbbtn${e.cbo?' cust':''}${e.cbcats.length?'':' wb'}" data-cbmenu="${esc(it.id)}" aria-haspopup="listbox" aria-expanded="false" aria-label="CoreBridge category for ${esc(e.name)}" title="${e.cbo?'Set by you':'Suggested from the rules in Settings'}">${cbBtnHTML(e)}</button></div><div class="rcb"><span>COGS account</span><select class="cell cgsel${e.req.includes('cogs')?' rb':''}" data-sfc="${esc(it.id)}" aria-label="COGS account for ${esc(e.name)}">${cogsOpts(cgOf(e),'Choose…')}</select></div></div>
- <div class="rc cst">${e.cost!=null&&!rq('cost')?`<span class="mono">£${fmt(e.cost)}</span><small>${each?'each':'per m²'}</small>`:`<input type="number" step="0.0001" min="0" class="cell num rb" data-sf="cost" value="${e.cost!=null?e.cost:''}" placeholder="Add cost" aria-label="Cost for ${esc(e.name)}">`}</div>
- <div class="rc"><span class="fld2"><input type="number" step="0.1" class="cell num${e.over?' ov':''}" data-sf="mk" value="${e.cost!=null?((e.fixed||e.over)?e.emk:e.mk).toFixed(1):''}" ${e.cost==null||e.fixed?'disabled':''} aria-label="Markup percent for ${esc(e.name)}"><i>%</i></span></div>
- <div class="rc"><span class="fld2 pr"><i>£</i><input type="number" step="0.01" min="0" class="cell num${e.over||e.fixed?' ov':''}${rq('rrp')?' rb':''}" data-sf="rrp" value="${e.retail!=null?e.retail.toFixed(2):''}" ${e.cost==null&&!e.fixed?'disabled':''} placeholder="Price" aria-label="Selling price for ${esc(e.name)}"></span>${e.over?`<button class="lnk sm" data-sclr="${esc(it.id)}">Back to markup</button>`:(it.retail?`<small>Supplier RRP £${fmt(it.retail)}</small>`:'')}</div>
+const rsel=()=>S.rsel||(S.rsel={});
+const svIss=e=>{const hide=new Set(['cbcat','cogs','cost','rrp']);const q=e.req.filter(k=>!hide.has(k)).map(k=>`<span class="q">${LAB[k]}</span>`).join(''),w=e.warn.filter(k=>k!=='markup').map(k=>`<span class="w">${LAB[k]}</span>`).join('');const c=(e.st==='amber'||e.st==='red')?chip(e):'';return c||q||w?`${c}<span class="iss">${q}${w}</span>`:''};
+function svRowHTML(it){const e=eff(it),each=isEach(it),rq=k=>e.req.includes(k),on=!!rsel()[it.id],flag=e.req.length||e.warn.length;
+ return`<div class="rr${on?' picked':''}${e.req.length?' has-req':e.warn.length?' has-warn':''}" data-id="${esc(it.id)}">
+ <label class="famck"><input type="checkbox" data-rsel="${esc(it.id)}"${on?' checked':''} aria-label="Select ${esc(e.name)}"><span class="box">${ic('check',14)}</span></label>
+ <div class="nm"><b title="${esc(e.name)}">${esc(e.name)}</b><small>${esc(it.supplier)}${e.code?` · ${esc(e.code)}`:''} · ${each?'each':'per m²'}</small><div class="st">${svIss(e)}</div></div>
+ <div class="cbc"><button class="cbbtn${e.cbo?' cust':''}${e.cbcats.length?'':' wb'}" data-cbmenu="${esc(it.id)}" aria-haspopup="listbox" aria-expanded="false" aria-label="CoreBridge category for ${esc(e.name)}" title="${e.cbo?'Set by you':'Suggested from the rules in Settings'}">${cbBtnHTML(e)}</button></div>
+ <div class="cgc"><select class="cell cgsel${rq('cogs')?' rb':''}" data-sfc="${esc(it.id)}" aria-label="COGS account for ${esc(e.name)}">${cogsOpts(cgOf(e),'Choose…')}</select></div>
+ <div class="coc">${e.cost!=null&&!rq('cost')?`<span class="mono">£${fmt(e.cost)}</span>`:`<input type="number" step="0.0001" min="0" class="cell num rb" data-sf="cost" value="${e.cost!=null?e.cost:''}" placeholder="Cost" aria-label="Cost for ${esc(e.name)}">`}</div>
+ <div class="mkc"><span class="fld2"><input type="number" step="0.1" class="cell num${e.over?' ov':''}" data-sf="mk" value="${e.cost!=null?((e.fixed||e.over)?e.emk:e.mk).toFixed(1):''}" ${e.cost==null||e.fixed?'disabled':''} aria-label="Markup percent for ${esc(e.name)}"><i>%</i></span></div>
+ <div class="prc"><span class="fld2 pr"><i>£</i><input type="number" step="0.01" min="0" class="cell num${e.over||e.fixed?' ov':''}${rq('rrp')?' rb':''}" data-sf="rrp" value="${e.retail!=null?e.retail.toFixed(2):''}" ${e.cost==null&&!e.fixed?'disabled':''} placeholder="Price" aria-label="Selling price for ${esc(e.name)}"></span>${e.over?`<button class="lnk sm" data-sclr="${esc(it.id)}" title="Go back to the markup price">reset</button>`:''}</div>
  <button class="x" data-drop="${esc(it.id)}" aria-label="Remove ${esc(e.name)}">${ic('x',15)}</button></div>`}
 function svRows(skipCat){const f=S.rfilter,ru=S.runit||'all',q=(S.rq||'').trim().toLowerCase(),cs=S.rcats||[];
  return selItems().filter(it=>{if(ru==='each'&&!isEach(it))return false;if(ru==='area'&&isEach(it))return false;const e=eff(it);
@@ -951,27 +971,33 @@ function svRows(skipCat){const f=S.rfilter,ru=S.runit||'all',q=(S.rq||'').trim()
 function svChips(){const el=$('#svChips');if(!el)return;const cnt={};svRows(true).forEach(it=>{const c=eff(it).cat;cnt[c]=(cnt[c]||0)+1});
  const ks=Object.keys(cnt).sort();S.rcats=(S.rcats||[]).filter(c=>cnt[c]);const tot=ks.reduce((a,k)=>a+cnt[k],0);
  el.innerHTML=`<button class="chip2${!S.rcats.length?' on':''}" data-rchip="">All <i>${tot}</i></button>`+ks.map(c=>`<button class="chip2${S.rcats.includes(c)?' on':''}" data-rchip="${esc(c)}" aria-pressed="${S.rcats.includes(c)}">${esc(c)} <i>${cnt[c]}</i></button>`).join('')}
-function svBulk(){const el=$('#svBulk');if(!el)return;const n=svRows().filter(it=>eff(it).req.includes('cogs')).length;
- el.innerHTML=n?`<span class="muted"><b>${n}</b> material${n===1?'':'s'} shown ${n===1?'has':'have'} no COGS account.</span><select class="cell" id="bulkCogs" aria-label="COGS account for the materials shown">${cogsOpts(S.bulkCogs||'','Choose COGS account…')}</select><button class="btn sm pri" id="bulkGo">Set for those ${n}</button><span class="muted">Tip: search or pick a material type first, then set them together.</span>`:''}
+function svBulk(){const el=$('#svBulk');if(!el)return;const vis=svRows(),ids=new Set(vis.map(i=>i.id)),sel=rsel();
+ Object.keys(sel).forEach(k=>{if(!ids.has(k))delete sel[k]});
+ const n=Object.keys(sel).length,fix=vis.filter(it=>eff(it).req.length).length,b=S.bulk||(S.bulk={cb:'',cg:'',mk:''});
+ el.innerHTML=`<div class="bk1"><b>${n?`${n} selected`:'Change several at once'}</b><span class="muted">${n?'Now choose what to set, then apply.':'Tick materials below, or'}</span>${n?'':`<button class="btn sm" data-rall="all">Select all ${vis.length} shown</button>${fix?`<button class="btn sm" data-rall="fix">Select the ${fix} that need a fix</button>`:''}`}${n?`<button class="btn sm" data-rall="all">All ${vis.length} shown</button><button class="btn sm" data-rall="none">Clear</button>`:''}</div>
+ <div class="bk2${n?'':' off'}"><label><span>CoreBridge category</span><select class="cell" data-bulk="cb"><option value="">Leave as is</option>${S.cbcats.map(c=>`<option${c===b.cb?' selected':''}>${esc(c)}</option>`).join('')}</select></label><label><span>COGS account</span><select class="cell" data-bulk="cg">${cogsOpts(b.cg,'Leave as is')}</select></label><label><span>Markup %</span><input type="number" step="0.1" class="cell num" data-bulk="mk" value="${esc(b.mk)}" placeholder="Leave as is"></label><button class="btn pri" id="bulkApply"${n?'':' disabled'}>Apply to ${n||0} selected</button></div>`}
+function svSelPaint(){const sel=rsel();
+ $$('.rr').forEach(rr=>{const on=!!sel[rr.dataset.id],cb=$('[data-rsel]',rr);cb.checked=on;rr.classList.toggle('picked',on)});
+ $$('.rg').forEach(g=>{const rs=$$('.rr',g),k=rs.filter(r=>sel[r.dataset.id]).length,cb=$('[data-rselg]',g);if(cb){const tot=svRows().filter(it=>eff(it).cat===g.dataset.cat).length;cb.checked=k>0&&k===tot;cb.indeterminate=k>0&&k<tot}});
+ svBulk()}
 function svBody(){const el=$('#sv');if(!el)return;svChips();svBulk();const rows=svRows(),g={},cap=S.rcap||150;let shown=0;
  rows.forEach(it=>{const e=eff(it);(g[e.cat]=g[e.cat]||[]).push([it,e])});
  const keys=Object.keys(g).sort(),closed=S.rclosed||(S.rclosed={});let html='';
- for(const c of keys){const L=g[c],needCogs=L.some(x=>x[1].req.includes('cogs')),missCb=L.filter(x=>!x[1].cbcats.length),rl=rule(c),shut=!!closed[c];
-  let body='';if(!shut){const room=Math.max(0,cap-shown),part=L.slice(0,room);shown+=part.length;body=`<div class="rh"><span>Material</span><span class="r">Cost</span><span>Markup</span><span>Selling price</span><span></span></div>`+part.map(x=>svRowHTML(x[0])).join('')+(part.length<L.length?`<div class="rmore muted">${L.length-part.length} more in ${esc(c)}. Use Show more below or filter to narrow down.</div>`:'')}
-  html+=`<section class="grp rg${shut?' shut':''}" data-cat="${esc(c)}"><header class="gh"><button class="gtog" data-rgtog="${esc(c)}" aria-expanded="${!shut}"><span class="chev">${ic('chev',16)}</span><b>${esc(c)}</b><span class="gc">${L.length} material${L.length===1?'':'s'} · target markup ${rl.target!=null?Math.round(rl.target)+'%':'–'}</span></button>
-  <div class="gtools">${missCb.length?`<select class="cell" data-gcb="${esc(c)}" aria-label="CoreBridge category for ${esc(c)}"><option value="">CoreBridge category…</option>${S.cbcats.map(x=>`<option>${esc(x)}</option>`).join('')}</select><button class="btn sm" data-gcbset="${esc(c)}">Set for ${missCb.length} without one</button>`:''}${needCogs?`<select class="cell" data-cogs="${esc(c)}" aria-label="COGS account for ${esc(c)}">${cogsOpts('','COGS account…')}</select><button class="btn sm" data-cogsset="${esc(c)}">Set COGS for ${L.filter(x=>x[1].req.includes('cogs')).length} without one</button>`:''}<span class="fld2"><input type="number" step="0.1" class="cell num" data-gmk="${esc(c)}" placeholder="Set" aria-label="Markup percent for all ${esc(c)}"><i>%</i></span><button class="btn sm" data-gmkset="${esc(c)}">Apply markup</button></div></header>${body}</section>`}
+ for(const c of keys){const L=g[c],shut=!!closed[c],rl=rule(c);
+  let body='';if(!shut){const room=Math.max(0,cap-shown),part=L.slice(0,room);shown+=part.length;body=`<div class="rh"><span></span><span>Material</span><span>CoreBridge category</span><span>COGS account</span><span class="r">Cost</span><span>Markup</span><span>Selling price</span><span></span></div>`+part.map(x=>svRowHTML(x[0])).join('')+(part.length<L.length?`<div class="rmore muted">${L.length-part.length} more in ${esc(c)}. Use Show more below or filter to narrow down.</div>`:'')}
+  html+=`<section class="grp rg${shut?' shut':''}" data-cat="${esc(c)}"><header class="gh"><label class="famck" title="Select every material in ${esc(c)}"><input type="checkbox" data-rselg="${esc(c)}" aria-label="Select all in ${esc(c)}"><span class="box">${ic('check',14)}<i class="dash"></i></span></label><button class="gtog" data-rgtog="${esc(c)}" aria-expanded="${!shut}"><span class="chev">${ic('chev',16)}</span><b>${esc(c)}</b><span class="gc">${L.length} material${L.length===1?'':'s'} · target markup ${rl.target!=null?Math.round(rl.target)+'%':'–'}</span></button></header>${body}</section>`}
  if(!keys.length)html=`<div class="empty"><strong>Nothing in this view</strong>Try a different filter or search.</div>`;
  else if(shown<rows.length&&keys.some(c=>!closed[c]))html+=`<div class="row" style="justify-content:center;margin:6px 0 16px"><button class="btn" data-rmore="1">Show ${Math.min(150,rows.length-shown)} more <i style="font-style:normal;opacity:.7">(showing ${shown} of ${rows.length})</i></button></div>`;
- el.innerHTML=html}
-function paintSimple(rr,active){const it=ITEM[rr.dataset.id];if(!it)return;const e=eff(it),each=isEach(it);
+ el.innerHTML=html;svSelPaint()}
+function paintSimple(rr,active){const it=ITEM[rr.dataset.id];if(!it)return;const e=eff(it);
  const set=(f,val)=>{const el=$(`[data-sf="${f}"]`,rr);if(el&&el!==active)el.value=val};
  set('mk',e.cost!=null?((e.fixed||e.over)?e.emk:e.mk).toFixed(1):'');set('rrp',e.retail!=null?e.retail.toFixed(2):'');
  const mk=$('[data-sf="mk"]',rr),pr=$('[data-sf="rrp"]',rr);if(mk){mk.classList.toggle('ov',e.over);mk.disabled=e.cost==null||e.fixed}if(pr){pr.classList.toggle('ov',e.over||e.fixed);pr.classList.toggle('rb',e.req.includes('rrp'));pr.disabled=e.cost==null&&!e.fixed}
  {const b=$('.cbbtn',rr);if(b){b.classList.toggle('cust',e.cbo);b.classList.toggle('wb',!e.cbcats.length);b.innerHTML=cbBtnHTML(e)}}
  {const cg=$('.cgsel',rr);if(cg){if(cg!==active)cg.innerHTML=cogsOpts(cgOf(e),'Choose…');cg.classList.toggle('rb',e.req.includes('cogs'))}}
- $('.st',rr).innerHTML=stCell(e);rr.classList.toggle('has-req',!!e.req.length);rr.classList.toggle('has-warn',!e.req.length&&!!e.warn.length);
- const pc=pr&&pr.closest('.rc');if(pc){const old=$('.lnk,small',pc);if(old)old.remove();pc.insertAdjacentHTML('beforeend',e.over?`<button class="lnk sm" data-sclr="${esc(it.id)}">Back to markup</button>`:(it.retail?`<small>Supplier RRP £${fmt(it.retail)}</small>`:''))}
- const cs=$('.cst',rr);if(cs&&cs.querySelector('.mono')&&e.cost==null)svBody();
+ $('.st',rr).innerHTML=svIss(e);rr.classList.toggle('has-req',!!e.req.length);rr.classList.toggle('has-warn',!e.req.length&&!!e.warn.length);
+ {const pc=$('.prc',rr),old=$('.lnk',pc);if(old)old.remove();if(e.over)pc.insertAdjacentHTML('beforeend',`<button class="lnk sm" data-sclr="${esc(it.id)}" title="Go back to the markup price">reset</button>`)}
+ const cs=$('.coc',rr);if(cs&&cs.querySelector('.mono')&&e.cost==null)svBody();
  refreshTiles()}
 function svEdit(t,final){const rr=t.closest('.rr'),id=rr&&rr.dataset.id;if(!id||!(S.sel[S.centre]||{})[id])return;const ov=OVR_SET(id),v=num(t.value),f=t.dataset.sf;
  if(f==='mk'){if(v==null)delete ov.mk;else ov.mk=v;if(!eff(ITEM[id]).fixed)delete ov.rrp}
@@ -1169,7 +1195,7 @@ function applyUpdate(all){if(!UPD)return;const U=UPD;
 /* ---------- events ---------- */
 let shiftHeld=false,lastPick=null;
 document.addEventListener('mousedown',e=>{if(e.shiftKey&&e.target.closest&&e.target.closest('.it'))e.preventDefault()},true);
-document.addEventListener('click',e=>{if(e.shiftKey&&e.target.closest&&e.target.closest('.it'))shiftHeld=true},true);
+document.addEventListener('click',e=>{if(e.shiftKey&&e.target.closest&&e.target.closest('.it'))shiftHeld=true;if(e.target.closest&&e.target.closest('[data-rsel]'))S.rshift=!!e.shiftKey},true);
 function menuPick(mi,e){
  if(mi.dataset.sup!==undefined){S.filt.sup=mi.dataset.sup;closeMenu();selBody();return}
  if(mi.dataset.addsup){closeMenu();S.tab='lists';render();return}
@@ -1191,6 +1217,8 @@ document.addEventListener('click',e=>{
  if(t.dataset.rgtog!==undefined){S.rclosed=S.rclosed||{};S.rclosed[t.dataset.rgtog]=!S.rclosed[t.dataset.rgtog];svBody();return}
  if(t.dataset.rmore){S.rcap=(S.rcap||150)+150;svBody();return}
  if(t.dataset.gcbset){const sel=$(`[data-gcb="${CSS.escape(t.dataset.gcbset)}"]`),v=sel&&sel.value;if(!v){toast('Choose a CoreBridge category first');return}let n=0;selItems().forEach(it=>{const e=eff(it);if(e.cat!==t.dataset.gcbset||e.cbcats.length)return;OVR_SET(it.id).cbcats=[v];n++});save();svBody();refreshTiles();toast(`${v} set on ${n} material${n===1?'':'s'}`);return}
+ if(t.dataset.rall){const vis=svRows(),sel=S.rsel={};if(t.dataset.rall==='all')vis.forEach(i=>sel[i.id]=1);else if(t.dataset.rall==='fix')vis.filter(i=>eff(i).req.length).forEach(i=>sel[i.id]=1);svSelPaint();return}
+ if(t.id==='bulkApply'){const b=S.bulk||{},ids=Object.keys(rsel()),mk=num(b.mk);if(!ids.length)return;if(!b.cb&&!b.cg&&mk==null){toast('Choose a CoreBridge category, COGS account or markup to apply');return}let n=0;ids.forEach(id=>{const it=ITEM[id];if(!it||!(S.sel[S.centre]||{})[id])return;const ov=OVR_SET(id);if(b.cb)ov.cbcats=[b.cb];if(b.cg)setCogs(it,b.cg);if(mk!=null){ov.mk=mk;if(!eff(it).fixed)delete ov.rrp}n++});const what=[b.cb&&'CoreBridge category',b.cg&&'COGS account',mk!=null&&'markup'].filter(Boolean).join(', ');S.bulk={cb:'',cg:'',mk:''};save();svBody();refreshTiles();toast(`Set ${what} on ${n} material${n===1?'':'s'}`);return}
  if(t.dataset.rview){S.opts.view=t.dataset.rview==='full'?'full':'simple';save();vReview();window.scrollTo(0,0);return}
  if(t.dataset.sclr){delete OVR_SET(t.dataset.sclr).rrp;save();const rr=$(`.rr[data-id="${CSS.escape(t.dataset.sclr)}"]`);if(rr)paintSimple(rr,null);return}
  if(t.dataset.gmkset){const inp=$(`[data-gmk="${CSS.escape(t.dataset.gmkset)}"]`),v=num(inp&&inp.value);if(v==null){toast('Type a markup % first');return}let n=0;selItems().forEach(it=>{if(eff(it).cat!==t.dataset.gmkset)return;const ov=OVR_SET(it.id);ov.mk=v;if(!eff(it).fixed)delete ov.rrp;n++});save();const y=scrollY;svBody();refreshTiles();scrollTo(0,y);toast(`Markup set to ${v}% on ${n} material${n===1?'':'s'}`);return}
@@ -1270,8 +1298,11 @@ document.addEventListener('keydown',e=>{
  if(e.key==='/'&&S.tab==='select'&&!/input|textarea|select/i.test(e.target.tagName)){const q=$('#q');if(q){e.preventDefault();q.focus()}}});
 function OVR_SET(id){const s=S.sel[S.centre]=S.sel[S.centre]||{};return s[id]=s[id]||{}}
 document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset&&t.dataset.rsel!==undefined){const sel=rsel(),boxes=$$('[data-rsel]'),i=boxes.indexOf(t);if(S.rshift&&S.rlast!=null&&S.rlast!==i&&S.rlast<boxes.length){const a=Math.min(i,S.rlast),z=Math.max(i,S.rlast);for(let k=a;k<=z;k++){if(t.checked)sel[boxes[k].dataset.rsel]=1;else delete sel[boxes[k].dataset.rsel]}}else{if(t.checked)sel[t.dataset.rsel]=1;else delete sel[t.dataset.rsel]}S.rlast=i;S.rshift=false;svSelPaint();return}
+ if(t.dataset&&t.dataset.rselg!==undefined){const ids=svRows().filter(it=>eff(it).cat===t.dataset.rselg).map(i=>i.id),sel=rsel(),all=ids.every(id=>sel[id]);ids.forEach(id=>{if(all)delete sel[id];else sel[id]=1});svSelPaint();return}
+ if(t.dataset&&t.dataset.bulk){(S.bulk=S.bulk||{})[t.dataset.bulk]=t.value;return}
  if(t.dataset&&t.dataset.sfc){const it=ITEM[t.dataset.sfc];if(!it||!(S.sel[S.centre]||{})[it.id])return;setCogs(it,t.value);save();const rr=t.closest('.rr');if(rr)paintSimple(rr,t);return}
- if(t.id==='bulkCogs'){S.bulkCogs=t.value;return}
+ 
  if(t.dataset&&t.dataset.sf){svEdit(t,true);return}
  if(t.id==='snapCentre'){SNAPC=t.value;snapDlg();return}
  if(t.dataset&&t.dataset.updck!==undefined){const r=UPD&&UPD.rows.find(x=>x.id===t.dataset.updck);if(r){r.ok=t.checked;const n=$('#updN');if(n)n.textContent=UPD.rows.filter(x=>x.ok).length+' approved'}return}
@@ -1317,6 +1348,7 @@ document.addEventListener('change',e=>{const t=e.target;
   save();paintRow(tr,true)}
 });
 document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset&&t.dataset.bulk==='mk'){(S.bulk=S.bulk||{}).mk=t.value;return}
  if(t.dataset&&t.dataset.sf){svEdit(t,false);return}
  if(t.id==='rq'){S.rq=t.value;S.rcap=150;svBody();return}
  if(t.id==='q'){S.filt.q=t.value;selBody();return}
