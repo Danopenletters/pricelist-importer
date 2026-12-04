@@ -70,8 +70,11 @@ export default {
     if (who.error) return who.error;
 
     const configured = !!(env.CB_KEY && env.CB_TOKEN);
-    if (url.pathname === '/cb/status') return reply({ configured });
-    if (!configured) return reply({ error: 'CoreBridge is not connected yet.', code: 'not_configured' }, 503);
+    const missing = ['CB_KEY', 'CB_TOKEN'].filter(k => !env[k]);
+    /* names only, never values: lets the admin spot a misspelt or missing secret */
+    const similar = Object.keys(env).filter(k => /^cb/i.test(k.trim()) || /core/i.test(k));
+    if (url.pathname === '/cb/status') return reply({ configured, missing, similar });
+    if (!configured) return reply({ error: 'CoreBridge is not connected yet. The server cannot see: ' + missing.join(' and ') + '.' + (similar.length ? ' It does see: ' + similar.join(', ') + '.' : ' It sees no CoreBridge secrets at all.'), code: 'not_configured' }, 503);
 
     if (url.pathname === '/cb/materials') {
       const r = await upstream(env, '', '?isactive=true');
