@@ -153,7 +153,9 @@ td.r,th.r{text-align:right}
 .rg .rr.has-req{box-shadow:inset 3px 0 0 #D9625C}.rg .rr.has-warn{box-shadow:inset 3px 0 0 #C9A227}
 .rg .rr .nm{min-width:0;display:flex;flex-direction:column;gap:1px;user-select:none}.rg .rr .nm b{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rg .rr .nm small{color:var(--muted);font-size:11.5px}.rg .rr .nm .st{margin:0}.rg .rr .nm .st:empty{display:none}.rg .rr .nm .st{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.rg .rr .nm .iss{display:contents}.rg .rr .nm .st .chip{font-size:11px}
 .rg .rr .cbbtn{min-width:0;width:100%;padding:5px 8px;font-size:12.5px}.rg .rr select.cell{width:100%;padding:5px 8px;font-size:12.5px;min-width:0}
-.cbl{font-size:11.5px;color:var(--muted);line-height:1.35;white-space:normal}.cbl b{font-weight:600;color:var(--ink)}.cbl .up{color:var(--warn);font-weight:600}.cbl .dn{color:var(--ok);font-weight:600}.cbl.new{color:var(--accent2)}
+.cbw{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;min-width:0;padding-left:10px;border-left:1px solid var(--line)}.cb1{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;min-width:0}.cb1 .v{font-family:var(--f-mono);font-size:12.5px;white-space:nowrap}.cb1 .v.nil{color:var(--muted);font-family:inherit;font-size:12px}.cb1 .d{font-size:11px;font-weight:700;letter-spacing:.01em}.cb1 .d.up{color:var(--warn)}.cb1 .d.dn{color:var(--ok)}.cb1 .d.eq{color:var(--muted);font-weight:500}
+.newtag{grid-column:1/-1;justify-self:end;font-size:12px;font-weight:600;color:var(--accent2);border:1px solid var(--accent);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.rh .cbh{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-left:10px;line-height:1.25;text-align:right}.rh .cbh span{display:block}.rh .cbh b{display:block;color:var(--ink);font-weight:600}
 .cbbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 14px;margin:0 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:13px}.cbbar .muted{font-size:12.5px}.cbbar .grow{flex:1;min-width:220px}.cbbar .seg button i{font-style:normal;opacity:.7;margin-left:3px}.cbbar.err{border-color:var(--bad)}
 .rg .rr .coc{text-align:right;font-family:var(--f-mono);font-size:13px}.rg .rr .coc .cell{width:100%}
 .rg .rr .fld2 .cell{width:100%;padding-top:5px;padding-bottom:5px}.rg .rr .fld2{width:100%}.rg .rr .prc{display:flex;align-items:center;gap:6px}.rg .rr .mkc{display:flex}
@@ -164,6 +166,8 @@ td.r,th.r{text-align:right}
 .bulk.on{border-color:var(--accent);box-shadow:0 8px 22px rgba(0,0,0,.32),0 0 0 1px var(--ring)}
 .bk1,.bk2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bk1 b{font-size:14.5px}.bk2 label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted)}.bk2 .cell{min-width:190px;width:auto}.bk2 .cell.num{min-width:130px;width:130px}.bk2 .cell:disabled{opacity:.45;cursor:not-allowed}.bk2 .btn:disabled{cursor:not-allowed;box-shadow:none}.bk2 .btn.pri:disabled{background:var(--soft);border-color:var(--line);color:var(--muted)}.bk1 .cnt{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 8px;border-radius:999px;background:var(--soft);color:var(--muted);font-family:var(--f-mono);font-size:12.5px}.bulk.on .bk1 .cnt{background:var(--accent);color:var(--accent-ink);font-weight:700}.bk2 .btn{align-self:flex-end}
 @media (max-width:1180px){.rg .rh{display:none}.rg .rr{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 30px;grid-template-areas:"ck nm nm nm x" ". cb cb cg cg" ". co mk pr ."}.rg .rr .famck{grid-area:ck}.rg .rr .nm{grid-area:nm}.rg .rr .cbc{grid-area:cb}.rg .rr .cgc{grid-area:cg}.rg .rr .coc{grid-area:co;text-align:left}.rg .rr .mkc{grid-area:mk}.rg .rr .prc{grid-area:pr}.rg .rr .x{grid-area:x}}
+.cbon .rg .rh,.cbon .rg .rr{grid-template-columns:34px minmax(170px,1fr) 186px 166px 80px 88px 112px 206px 30px}
+@media (max-width:1300px){.cbon .rg .rh{display:none}.cbon .rg .rr{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 30px;grid-template-areas:"ck nm nm nm x" ". cb cb cg cg" ". co mk pr ." ". cw cw cw ."}.cbon .rg .rr .famck{grid-area:ck}.cbon .rg .rr .nm{grid-area:nm}.cbon .rg .rr .cbc{grid-area:cb}.cbon .rg .rr .cgc{grid-area:cg}.cbon .rg .rr .coc{grid-area:co;text-align:left}.cbon .rg .rr .mkc{grid-area:mk}.cbon .rg .rr .prc{grid-area:pr}.cbon .rg .rr .x{grid-area:x}.cb1::before{content:'CoreBridge ' attr(data-l);font-size:11px;color:var(--muted)}.cbon .rg .rr .cbw{grid-area:cw;border-left:0;padding-left:0;border-top:1px dashed var(--line);padding-top:8px}.cb1{align-items:flex-start}}
 @media (max-width:899px){.bulk{top:8px}}
 .svf{display:flex;flex-direction:column;gap:10px;padding:12px;margin:0 0 12px}.svf .search{flex:none;width:100%;max-width:420px}.svc{flex-wrap:wrap;overflow:visible}
 .gtog{display:flex;align-items:center;gap:10px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-align:left;padding:0;min-width:0}.gtog b{font-family:var(--f-head);font-size:15px}.gtog .gc{color:var(--muted);font-size:12.5px}
@@ -959,10 +963,12 @@ function cbCmp(e){if(CB.st!=='ok'||!CB.bySku)return null;const m=cbFor(e);if(!m)
  const cost=part(m.cost,e.cost),price=part(m.price,e.retail);
  return{m,cost,price,chg:!!((cost&&!cost.same)||(price&&!price.same))}}
 const mny=n=>n==null?'–':'£'+n.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:4});
-function cbLine(e){const c=cbCmp(e);if(!c)return'';if(!c.m)return'<small class="cbl new">New to CoreBridge</small>';
- const one=(l,d)=>{if(!d||d.same)return'';const pc=d.pct==null?'':` <span class="${d.pct>0?'up':'dn'}">${d.pct>0?'+':'−'}${Math.abs(d.pct).toFixed(Math.abs(d.pct)<10?1:0)}%</span>`;return`${l} ${d.was==null?'<i>not set</i>':mny(d.was)} → <b>${mny(d.now)}</b>${pc}`};
- const a=[one('cost',c.cost),one('price',c.price)].filter(Boolean);
- return a.length?`<small class="cbl">In CoreBridge: ${a.join(' · ')}</small>`:'<small class="cbl">In CoreBridge: prices match</small>'}
+function cbInner(e){const c=cbCmp(e);if(!c)return'';if(!c.m)return'<span class="newtag">New to CoreBridge</span>';
+ const one=(was,now,l)=>{const v=(was==null||was===0)?'<span class="v nil">not set</span>':`<span class="v">${mny(was)}</span>`;let d='';
+  if(now!=null){if(cbSame(was,now))d='<span class="d eq">same</span>';else if(was>0){const p=(now-was)/was*100;d=`<span class="d ${p>0?'up':'dn'}">${p>0?'+':'−'}${Math.abs(p).toFixed(Math.abs(p)<10?1:0)}%</span>`}else d='<span class="d up">new value</span>'}
+  return`<div class="cb1" data-l="${l}">${v}${d}</div>`};
+ return one(c.m.cost,e.cost,'cost')+one(c.m.price,e.retail,'price')}
+const cbCell=e=>CB.st==='ok'?`<div class="cbw" title="What CoreBridge holds now. The badge shows how the new price compares with it.">${cbInner(e)}</div>`:''
 function cbStats(){let found=0,chg=0,nw=0,same=0;selItems().forEach(it=>{const c=cbCmp(eff(it));if(!c)return;if(!c.m)nw++;else{found++;if(c.chg)chg++;else same++}});return{found,chg,nw,same}}
 function cbBarHTML(){if(!isAdmin())return'';
  if(CB.st==='idle')return`<div class="cbbar"><span class="grow"><b>Compare with CoreBridge</b><br><span class="muted">See what each material costs and sells for in CoreBridge right now, next to the new price.</span></span><button class="btn sm" data-cbgo="1">Compare</button></div>`;
@@ -1007,13 +1013,13 @@ const svIss=e=>{const hide=new Set(['cbcat','cogs','cost','rrp']);const q=e.req.
 function svRowHTML(it){const e=eff(it),each=isEach(it),rq=k=>e.req.includes(k),on=!!rsel()[it.id],flag=e.req.length||e.warn.length;
  return`<div class="rr${on?' picked':''}${e.req.length?' has-req':e.warn.length?' has-warn':''}" data-id="${esc(it.id)}">
  <label class="famck"><input type="checkbox" data-rsel="${esc(it.id)}"${on?' checked':''} aria-label="Select ${esc(e.name)}"><span class="box">${ic('check',14)}</span></label>
- <div class="nm"><b title="${esc(e.name)}">${esc(e.name)}</b><small>${esc(it.supplier)}${e.code?` · ${esc(e.code)}`:''} · ${each?'each':'per m²'}</small><div class="st">${svIss(e)}</div>${cbLine(e)}</div>
+ <div class="nm"><b title="${esc(e.name)}">${esc(e.name)}</b><small>${esc(it.supplier)}${e.code?` · ${esc(e.code)}`:''} · ${each?'each':'per m²'}</small><div class="st">${svIss(e)}</div></div>
  <div class="cbc"><button class="cbbtn${e.cbo?' cust':''}${e.cbcats.length?'':' wb'}" data-cbmenu="${esc(it.id)}" aria-haspopup="listbox" aria-expanded="false" aria-label="CoreBridge category for ${esc(e.name)}" title="${e.cbo?'Set by you':'Suggested from the rules in Settings'}">${cbBtnHTML(e)}</button></div>
  <div class="cgc"><select class="cell cgsel${rq('cogs')?' rb':''}" data-sfc="${esc(it.id)}" aria-label="COGS account for ${esc(e.name)}">${cogsOpts(cgOf(e),'Choose…')}</select></div>
  <div class="coc">${e.cost!=null&&!rq('cost')?`<span class="mono">£${fmt(e.cost)}</span>`:`<input type="number" step="0.0001" min="0" class="cell num rb" data-sf="cost" value="${e.cost!=null?e.cost:''}" placeholder="Cost" aria-label="Cost for ${esc(e.name)}">`}</div>
  <div class="mkc"><span class="fld2"><input type="number" step="0.1" class="cell num${e.over?' ov':''}" data-sf="mk" value="${e.cost!=null?((e.fixed||e.over)?e.emk:e.mk).toFixed(1):''}" ${e.cost==null||e.fixed?'disabled':''} aria-label="Markup percent for ${esc(e.name)}"><i>%</i></span></div>
  <div class="prc"><span class="fld2 pr"><i>£</i><input type="number" step="0.01" min="0" class="cell num${e.over||e.fixed?' ov':''}${rq('rrp')?' rb':''}" data-sf="rrp" value="${e.retail!=null?e.retail.toFixed(2):''}" ${e.cost==null&&!e.fixed?'disabled':''} placeholder="Price" aria-label="Selling price for ${esc(e.name)}"></span>${e.over?`<button class="lnk sm" data-sclr="${esc(it.id)}" title="Go back to the markup price">reset</button>`:''}</div>
- <button class="x" data-drop="${esc(it.id)}" aria-label="Remove ${esc(e.name)}">${ic('x',15)}</button></div>`}
+ ${cbCell(e)}<button class="x" data-drop="${esc(it.id)}" aria-label="Remove ${esc(e.name)}">${ic('x',15)}</button></div>`}
 function svRows(skipCat){const f=S.rfilter,ru=S.runit||'all',q=(S.rq||'').trim().toLowerCase(),cs=S.rcats||[];
  return selItems().filter(it=>{if(ru==='each'&&!isEach(it))return false;if(ru==='area'&&isEach(it))return false;const e=eff(it);
   if(!(f==='all'||(f==='req'&&e.req.length)||(f==='warn'&&!e.req.length&&e.warn.length)||(f==='ready'&&!e.req.length&&!e.warn.length)))return false;
@@ -1033,11 +1039,11 @@ function svSelPaint(){const sel=rsel();
  $$('.rr').forEach(rr=>{const on=!!sel[rr.dataset.id],cb=$('[data-rsel]',rr);cb.checked=on;rr.classList.toggle('picked',on)});
  $$('.rg').forEach(g=>{const rs=$$('.rr',g),k=rs.filter(r=>sel[r.dataset.id]).length,cb=$('[data-rselg]',g);if(cb){const tot=svRows().filter(it=>eff(it).cat===g.dataset.cat).length;cb.checked=k>0&&k===tot;cb.indeterminate=k>0&&k<tot}});
  svBulk()}
-function svBody(){const el=$('#sv');if(!el)return;svChips();svBulk();const rows=svRows(),g={},cap=S.rcap||150;let shown=0;
+function svBody(){const el=$('#sv');if(!el)return;el.classList.toggle('cbon',CB.st==='ok');svChips();svBulk();const rows=svRows(),g={},cap=S.rcap||150;let shown=0;
  rows.forEach(it=>{const e=eff(it);(g[e.cat]=g[e.cat]||[]).push([it,e])});
  const keys=Object.keys(g).sort(),closed=S.rclosed||(S.rclosed={});let html='';
  for(const c of keys){const L=g[c],shut=!!closed[c],rl=rule(c);
-  let body='';if(!shut){const room=Math.max(0,cap-shown),part=L.slice(0,room);shown+=part.length;body=`<div class="rh"><span></span><span>Material</span><span>CoreBridge category</span><span>COGS account</span><span class="r">Cost</span><span>Markup</span><span>Selling price</span><span></span></div>`+part.map(x=>svRowHTML(x[0])).join('')+(part.length<L.length?`<div class="rmore muted">${L.length-part.length} more in ${esc(c)}. Use Show more below or filter to narrow down.</div>`:'')}
+  let body='';if(!shut){const room=Math.max(0,cap-shown),part=L.slice(0,room);shown+=part.length;body=`<div class="rh"><span></span><span>Material</span><span>CoreBridge category</span><span>COGS account</span><span class="r">Cost</span><span>Markup</span><span>Selling price</span>${CB.st==='ok'?'<div class="cbh"><span><b>CoreBridge</b>cost</span><span><b>CoreBridge</b>price</span></div>':''}<span></span></div>`+part.map(x=>svRowHTML(x[0])).join('')+(part.length<L.length?`<div class="rmore muted">${L.length-part.length} more in ${esc(c)}. Use Show more below or filter to narrow down.</div>`:'')}
   html+=`<section class="grp rg${shut?' shut':''}" data-cat="${esc(c)}"><header class="gh"><label class="famck" title="Select every material in ${esc(c)}"><input type="checkbox" data-rselg="${esc(c)}" aria-label="Select all in ${esc(c)}"><span class="box">${ic('check',14)}<i class="dash"></i></span></label><button class="gtog" data-rgtog="${esc(c)}" aria-expanded="${!shut}"><span class="chev">${ic('chev',16)}</span><b>${esc(c)}</b><span class="gc">${L.length} material${L.length===1?'':'s'} · target markup ${rl.target!=null?Math.round(rl.target)+'%':'–'}</span></button></header>${body}</section>`}
  if(!keys.length)html=`<div class="empty"><strong>Nothing in this view</strong>Try a different filter or search.</div>`;
  else if(shown<rows.length&&keys.some(c=>!closed[c]))html+=`<div class="row" style="justify-content:center;margin:6px 0 16px"><button class="btn" data-rmore="1">Show ${Math.min(150,rows.length-shown)} more <i style="font-style:normal;opacity:.7">(showing ${shown} of ${rows.length})</i></button></div>`;
@@ -1048,7 +1054,7 @@ function paintSimple(rr,active){const it=ITEM[rr.dataset.id];if(!it)return;const
  const mk=$('[data-sf="mk"]',rr),pr=$('[data-sf="rrp"]',rr);if(mk){mk.classList.toggle('ov',e.over);mk.disabled=e.cost==null||e.fixed}if(pr){pr.classList.toggle('ov',e.over||e.fixed);pr.classList.toggle('rb',e.req.includes('rrp'));pr.disabled=e.cost==null&&!e.fixed}
  {const b=$('.cbbtn',rr);if(b){b.classList.toggle('cust',e.cbo);b.classList.toggle('wb',!e.cbcats.length);b.innerHTML=cbBtnHTML(e)}}
  {const cg=$('.cgsel',rr);if(cg){if(cg!==active)cg.innerHTML=cogsOpts(cgOf(e),'Choose…');cg.classList.toggle('rb',e.req.includes('cogs'))}}
- $('.st',rr).innerHTML=svIss(e);{const nm=$('.nm',rr),o=$('.cbl',nm);if(o)o.remove();nm.insertAdjacentHTML('beforeend',cbLine(e))}rr.classList.toggle('has-req',!!e.req.length);rr.classList.toggle('has-warn',!e.req.length&&!!e.warn.length);
+ $('.st',rr).innerHTML=svIss(e);{const w=$('.cbw',rr);if(w)w.innerHTML=cbInner(e)}rr.classList.toggle('has-req',!!e.req.length);rr.classList.toggle('has-warn',!e.req.length&&!!e.warn.length);
  {const pc=$('.prc',rr),old=$('.lnk',pc);if(old)old.remove();if(e.over)pc.insertAdjacentHTML('beforeend',`<button class="lnk sm" data-sclr="${esc(it.id)}" title="Go back to the markup price">reset</button>`)}
  const cs=$('.coc',rr);if(cs&&cs.querySelector('.mono')&&e.cost==null)svBody();
  refreshTiles()}
