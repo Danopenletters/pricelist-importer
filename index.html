@@ -122,7 +122,7 @@ td.r,th.r{text-align:right}
 
 /* select */
 .split{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px;align-items:start}
-.toolbar{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:5;display:flex;flex-direction:column;gap:11px;padding:12px}
+.toolbar{position:sticky;top:78px;z-index:5;display:flex;flex-direction:column;gap:11px;padding:12px}
 .srow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .supbtn{display:flex;align-items:center;gap:10px;padding:5px 10px 5px 6px;min-width:210px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s}
 .supbtn:hover{border-color:#B9C4CC}
@@ -143,6 +143,19 @@ td.r,th.r{text-align:right}
 .chip2:hover{background:var(--soft)}
 .chip2.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 4px 12px var(--ring)}
 .chip2.on i{color:inherit;opacity:.8}
+.railcol{display:contents}.mainlist{min-width:0}
+.toolbar{border-top:3px solid var(--accent);box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 0 1px var(--ring)}
+.rl{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:600;display:flex;justify-content:space-between;align-items:baseline}.rl small{letter-spacing:0;text-transform:none;color:var(--muted);font-family:inherit;font-size:11px;font-weight:400}
+@media (min-width:1000px){
+ .split{grid-template-columns:260px minmax(0,1fr)}
+ .railcol{display:block;align-self:stretch}
+ .toolbar{max-height:calc(100vh - 94px);overflow:auto}
+ .toolbar .srow{flex-direction:column;align-items:stretch}.toolbar .supbtn{min-width:0;width:100%}.toolbar .search{flex:none;width:100%}
+ .toolbar .chips{flex-direction:column;overflow:visible;gap:5px}
+ .toolbar .chip2{border-radius:10px;justify-content:space-between;width:100%;padding:7px 11px;white-space:normal;text-align:left}
+ .toolbar .chip2.on{font-weight:700}
+}
+@media (min-width:1181px){.split{grid-template-columns:260px minmax(0,1fr) 310px}}
 .rbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin:14px 2px 0;color:var(--muted);font-size:13px}
 .rbar b{color:var(--ink)}
 #selList{display:flex;flex-direction:column;gap:14px;margin-top:10px}
@@ -245,8 +258,8 @@ td.rbc{background:var(--bad-bg);color:var(--bad);font-weight:600}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:60}
 #toast.show{opacity:1}
 
+@media (max-width:999px){.split{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:1180px){
-  .split{grid-template-columns:minmax(0,1fr)}
   .basket{display:none}
   .actionbar{display:flex;position:sticky;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:6;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 10px 10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
   .actionbar .btn.pri{border-color:var(--accent)}
@@ -711,14 +724,14 @@ function vSelect(){
  const v=$('#view');
  if(!vis().length){v.innerHTML=head('Select materials',`Choose what ${esc(S.centre)} wants to import.`)+`<div class="empty"><strong>No pricelists yet</strong>Upload a supplier pricelist first. <button class="lnk" data-go="lists">Go to Pricelists</button></div>`;return}
  v.innerHTML=head('Select materials',`Tick everything ${esc(S.centre)} wants to import. Tap anywhere on a row, hold Shift to tick a range, or use Select all for a category.`)+
- `<div class="split"><div>
+ `<div class="split"><div class="railcol">
   <div class="panel toolbar">
    <div class="srow"><button class="supbtn" id="supBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Supplier"></button>
     <div class="search">${ic('search',17)}<input type="search" id="q" placeholder="Search name, code or description" value="${esc(S.filt.q)}" aria-label="Search materials"><kbd>/</kbd></div>
     <label class="sw"><input type="checkbox" id="fOnly"${S.filt.only?' checked':''}>Selected only</label>
     <label class="sw"><input type="checkbox" id="fPriced"${S.filt.priced?' checked':''}>Hide unpriced</label></div>
-   <div class="chips" id="chips" aria-label="Categories (pick several)"></div></div>
-  <div class="rbar" id="rbar"></div>
+   <div class="rl">Material types <small>pick several</small></div><div class="chips" id="chips" aria-label="Material types (pick several)"></div></div></div>
+  <div class="mainlist"><div class="rbar" id="rbar"></div>
   <div id="selList"></div></div>
   <aside class="panel basket" id="basket" aria-label="Selected materials"></aside></div>
   <div class="actionbar" id="abar"></div>`;
