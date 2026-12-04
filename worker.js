@@ -43,11 +43,14 @@ const num = v => (typeof v === 'number' && isFinite(v) ? v : (v == null ? null :
 /* Keep only what the app needs; the full record has 59 fields. `cost`/`price` are undefined (not null) when the
    source record does not carry the field at all, so the app can tell "not in the list" from "not set". */
 function slim(m) {
-  const sku = m.sku != null ? m.sku : (m.SKU != null ? m.SKU : m.internalSku), name = m.name != null ? m.name : (m.displayName != null ? m.displayName : m.label);
-  const id = m.id != null ? m.id : (m.ID != null ? m.ID : (m.materialPartID != null ? m.materialPartID : (m.materialPartId != null ? m.materialPartId : (m.partID != null ? m.partID : m.value))));
-  const o = { id, sku: sku == null ? '' : String(sku), name: name == null ? '' : String(name), active: m.isActive !== false };
-  if ('estimatingCost' in m) o.cost = num(m.estimatingCost);
-  if ('estimatingPrice' in m) o.price = num(m.estimatingPrice);
+  /* CoreBridge sends PascalCase (Name, SKU, EstimatingCost) while its docs show camelCase, so read keys case-insensitively */
+  const L = {};
+  for (const k in m) L[k.toLowerCase()] = m[k];
+  const pick = (...ks) => { for (const k of ks) if (L[k] != null) return L[k]; return undefined; };
+  const sku = pick('sku', 'internalsku'), name = pick('name', 'displayname', 'label');
+  const o = { id: pick('id', 'materialpartid', 'partid', 'value'), sku: sku == null ? '' : String(sku), name: name == null ? '' : String(name), active: L.isactive !== false };
+  if ('estimatingcost' in L) o.cost = num(L.estimatingcost);
+  if ('estimatingprice' in L) o.price = num(L.estimatingprice);
   return o;
 }
 const asList = j => Array.isArray(j) ? j : (j && (j.data || j.items || j.value || j.results || j.materials)) || [];
