@@ -144,18 +144,20 @@ td.r,th.r{text-align:right}
 .chip2.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 4px 12px var(--ring)}
 .chip2.on i{color:inherit;opacity:.8}
 .railcol{display:contents}.mainlist{min-width:0}
-.toolbar{border-top:3px solid var(--accent);box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 0 1px var(--ring)}
+.toolbar{border-top:2px solid var(--accent)}
 .rl{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:600;display:flex;justify-content:space-between;align-items:baseline}.rl small{letter-spacing:0;text-transform:none;color:var(--muted);font-family:inherit;font-size:11px;font-weight:400}
 @media (min-width:1000px){
- .split{grid-template-columns:260px minmax(0,1fr)}
+ .split{grid-template-columns:232px minmax(0,1fr)}
  .railcol{display:block;align-self:stretch}
- .toolbar{max-height:calc(100vh - 94px);overflow:auto}
- .toolbar .srow{flex-direction:column;align-items:stretch}.toolbar .supbtn{min-width:0;width:100%}.toolbar .search{flex:none;width:100%}
- .toolbar .chips{flex-direction:column;overflow:visible;gap:5px}
- .toolbar .chip2{border-radius:10px;justify-content:space-between;width:100%;padding:7px 11px;white-space:normal;text-align:left}
- .toolbar .chip2.on{font-weight:700}
+ .toolbar{max-height:calc(100vh - 94px);overflow:hidden;padding:10px;gap:9px}
+ .toolbar .srow{flex-direction:column;align-items:stretch;gap:8px}.toolbar .supbtn{min-width:0;width:100%}.toolbar .search{flex:none;width:100%}.toolbar .search kbd{display:none}
+ .toolbar .sw{font-size:12.5px}
+ .toolbar .chips{flex-direction:column;overflow-y:auto;overflow-x:hidden;gap:1px;flex:1;min-height:0;margin:0 -4px;padding:0 4px 2px;scrollbar-width:thin}
+ .toolbar .chip2{border:0;background:transparent;border-radius:8px;justify-content:space-between;width:100%;padding:6px 9px;white-space:normal;text-align:left;box-shadow:none;font-size:13px}
+ .toolbar .chip2:hover{background:var(--soft)}
+ .toolbar .chip2.on{background:var(--accent);color:var(--accent-ink);font-weight:700}
 }
-@media (min-width:1181px){.split{grid-template-columns:260px minmax(0,1fr) 310px}}
+@media (min-width:1181px){.split{grid-template-columns:232px minmax(0,1fr) 290px}}
 .rbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin:14px 2px 0;color:var(--muted);font-size:13px}
 .rbar b{color:var(--ink)}
 #selList{display:flex;flex-direction:column;gap:14px;margin-top:10px}
@@ -727,7 +729,7 @@ function vSelect(){
  `<div class="split"><div class="railcol">
   <div class="panel toolbar">
    <div class="srow"><button class="supbtn" id="supBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Supplier"></button>
-    <div class="search">${ic('search',17)}<input type="search" id="q" placeholder="Search name, code or description" value="${esc(S.filt.q)}" aria-label="Search materials"><kbd>/</kbd></div>
+    <div class="search">${ic('search',17)}<input type="search" id="q" placeholder="Search materials" value="${esc(S.filt.q)}" aria-label="Search materials"><kbd>/</kbd></div>
     <label class="sw"><input type="checkbox" id="fOnly"${S.filt.only?' checked':''}>Selected only</label>
     <label class="sw"><input type="checkbox" id="fPriced"${S.filt.priced?' checked':''}>Hide unpriced</label></div>
    <div class="rl">Material types <small>pick several</small></div><div class="chips" id="chips" aria-label="Material types (pick several)"></div></div></div>
