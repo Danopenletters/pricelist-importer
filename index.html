@@ -153,7 +153,7 @@ td.r,th.r{text-align:right}
 .rg .rr.has-req{box-shadow:inset 3px 0 0 #D9625C}.rg .rr.has-warn{box-shadow:inset 3px 0 0 #C9A227}
 .rg .rr .nm{min-width:0;display:flex;flex-direction:column;gap:1px;user-select:none}.rg .rr .nm b{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rg .rr .nm small{color:var(--muted);font-size:11.5px}.rg .rr .nm .st{margin:0}.rg .rr .nm .st:empty{display:none}.rg .rr .nm .st{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.rg .rr .nm .iss{display:contents}.rg .rr .nm .st .chip{font-size:11px}
 .rg .rr .cbbtn{min-width:0;width:100%;padding:5px 8px;font-size:12.5px}.rg .rr select.cell{width:100%;padding:5px 8px;font-size:12.5px;min-width:0}
-.cbw{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;min-width:0;padding-left:10px;border-left:1px solid var(--line)}.cb1{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;min-width:0}.cb1 .v{font-family:var(--f-mono);font-size:12.5px;white-space:nowrap}.cb1 .v.nil{color:var(--muted);font-family:inherit;font-size:12px}.cb1 .d{font-size:11px;font-weight:700;letter-spacing:.01em}.cb1 .d.up{color:var(--warn)}.cb1 .d.dn{color:var(--ok)}.cb1 .d.eq{color:var(--muted);font-weight:500}
+.cbw{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;min-width:0;padding-left:10px;border-left:1px solid var(--line)}.cb1{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;min-width:0}.cb1 .v{font-family:var(--f-mono);font-size:12.5px;white-space:nowrap}.cb1 .v.nil{color:var(--muted);font-family:inherit;font-size:12px}.cb1 .d{font-size:11px;font-weight:700;letter-spacing:.01em}.cb1 .d.up{color:var(--warn)}.cb1 .d.dn{color:var(--ok)}.cb1 .d.eq{color:var(--muted);font-weight:500}.cbu{color:var(--warn)}.cbd{color:var(--ok)}
 .newtag{grid-column:1/-1;justify-self:end;font-size:12px;font-weight:600;color:var(--accent2);border:1px solid var(--accent);border-radius:999px;padding:2px 10px;white-space:nowrap}
 .rh .cbh{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-left:10px;line-height:1.25;text-align:right}.rh .cbh span{display:block}.rh .cbh b{display:block;color:var(--ink);font-weight:600}
 .cbbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 14px;margin:0 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:13px}.cbbar .muted{font-size:12.5px}.cbbar .grow{flex:1;min-width:220px}.cbbar .seg button i{font-style:normal;opacity:.7;margin-left:3px}.cbbar.err{border-color:var(--bad)}
@@ -944,7 +944,7 @@ function applyCols(){const tb=$('#rtab');if(!tb)return;let st=$('#colcss');if(!s
 
 /* ---------- simple review: plain-language prices, grouped by category ---------- */
 /* ---------- live CoreBridge comparison (admin, read-only) ---------- */
-const CB={st:'idle',at:0,total:0,msg:'',code:'',prog:'',bySku:null,byName:null};
+const CB={st:'idle',at:0,total:0,msg:'',code:'',prog:'',bySku:null,byName:null,tol:0.5,dk:'cost'};
 async function cbApi(path){
  let tok='';if(REMOTE){try{const r=await SB.auth.getSession();tok=(r.data&&r.data.session&&r.data.session.access_token)||''}catch(e){}}
  let r;try{r=await fetch(path,{headers:tok?{Authorization:'Bearer '+tok}:{}})}catch(e){const x=new Error('Could not reach the server.');throw x}
@@ -956,7 +956,7 @@ function cbIndex(items){const bs={},bn={};
   if(k&&(!bs[k]||(!bs[k].active&&m.active)))bs[k]=m;if(n&&(!bn[n]||(!bn[n].active&&m.active)))bn[n]=m});
  CB.bySku=bs;CB.byName=bn;CB.total=items.length}
 const cbFor=e=>{if(!CB.bySku)return null;const k=String(e.code||'').trim().toLowerCase();return(k&&CB.bySku[k])||CB.byName[String(e.name||'').trim().toLowerCase()]||null};
-const cbSame=(a,b)=>a!=null&&b!=null&&Math.abs(a-b)<0.00005;
+const cbSame=(a,b)=>a!=null&&b!=null&&(Math.abs(a-b)<0.00005||(a>0&&Math.abs((b-a)/a*100)<CB.tol));
 /* what CoreBridge holds now against what we are about to send: cost against estimating cost, selling price against estimating price */
 function cbCmp(e){if(CB.st!=='ok'||!CB.bySku)return null;const m=cbFor(e);if(!m)return{m:null,chg:false};
  const part=(was,now)=>{if(now==null)return null;if(cbSame(was,now))return{same:true,was,now};return{same:false,was,now,pct:(was>0)?(now-was)/was*100:null}};
@@ -969,14 +969,33 @@ function cbInner(e){const c=cbCmp(e);if(!c)return'';if(!c.m)return'<span class="
   return`<div class="cb1" data-l="${l}">${v}${d}</div>`};
  return one(c.m.cost,e.cost,'cost')+one(c.m.price,e.retail,'price')}
 const cbCell=e=>CB.st==='ok'?`<div class="cbw" title="What CoreBridge holds now. The badge shows how the new price compares with it.">${cbInner(e)}</div>`:''
-function cbStats(){let found=0,chg=0,nw=0,same=0;selItems().forEach(it=>{const c=cbCmp(eff(it));if(!c)return;if(!c.m)nw++;else{found++;if(c.chg)chg++;else same++}});return{found,chg,nw,same}}
+function cbStats(){let found=0,chg=0,nw=0,same=0,cc=0,pc=0;selItems().forEach(it=>{const c=cbCmp(eff(it));if(!c)return;if(!c.m)nw++;else{found++;if(c.chg)chg++;else same++;if(c.cost&&!c.cost.same)cc++;if(c.price&&!c.price.same)pc++}});return{found,chg,nw,same,cc,pc}}
 function cbBarHTML(){if(!isAdmin())return'';
  if(CB.st==='idle')return`<div class="cbbar"><span class="grow"><b>Compare with CoreBridge</b><br><span class="muted">See what each material costs and sells for in CoreBridge right now, next to the new price.</span></span><button class="btn sm" data-cbgo="1">Compare</button></div>`;
  if(CB.st==='loading')return`<div class="cbbar"><span class="grow">Reading CoreBridge… <span class="muted">${esc(CB.prog)}</span></span></div>`;
  if(CB.st==='err')return`<div class="cbbar err"><span class="grow"><b>Could not compare with CoreBridge</b><br><span class="muted">${esc(CB.msg)}${CB.debug?` CoreBridge sent ${CB.total} materials (${CB.debug.withSku} with a SKU, ${CB.debug.withName} with a name, ${CB.debug.withId} with a usable id). Fields on the full list: ${esc((CB.debug.keys||[]).join(', '))}. Fields on the simple list: ${esc((CB.debug.simpleKeys||[]).join(', ')||'n/a')}.`:''}${CB.code==='not_configured'?' Settings → CoreBridge explains how to connect it.':''}</span></span><button class="btn sm" data-cbgo="1">Try again</button></div>`;
  const st=cbStats(),f=S.rcb||'all',b=(k,l,n)=>`<button data-rcb="${k}" class="${f===k?'on':''}" aria-pressed="${f===k}">${l} <i>${n}</i></button>`,t=new Date(CB.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
- return`<div class="cbbar"><span class="grow"><b>Compared with CoreBridge</b> <span class="muted">· ${CB.total} materials read at ${t} · ${st.found} of ${selItems().length} found${CB.prog?' · '+esc(CB.prog):''}</span>${(st.found===0&&CB.debug)?`<br><span class="muted">None of your codes or names matched. CoreBridge sent ${CB.total} materials, ${CB.debug.withSku} with a SKU and ${CB.debug.withName} with a name (read from the ${esc(CB.debug.source)}).</span>`:''}</span><div class="seg" role="group" aria-label="Filter by CoreBridge comparison">${b('all','All',selItems().length)}${b('chg','Price changes',st.chg)}${b('same','No change',st.same)}${b('new','New to CoreBridge',st.nw)}</div><button class="btn sm" data-cbgo="1">Refresh</button></div>`}
+ return`<div class="cbbar"><span class="grow"><b>Compared with CoreBridge</b> <span class="muted">· ${CB.total} materials read at ${t} · ${st.found} of ${selItems().length} found${CB.prog?' · '+esc(CB.prog):''}</span>${(st.found===0&&CB.debug)?`<br><span class="muted">None of your codes or names matched. CoreBridge sent ${CB.total} materials, ${CB.debug.withSku} with a SKU and ${CB.debug.withName} with a name (read from the ${esc(CB.debug.source)}).</span>`:''}</span><div class="seg" role="group" aria-label="Filter by CoreBridge comparison">${b('all','All',selItems().length)}${b('cost','Cost changes',st.cc)}${b('price','Price changes',st.pc)}${b('same','No change',st.same)}${b('new','New to CoreBridge',st.nw)}</div><button class="btn sm pri" data-cbdlg="1">Review changes</button><button class="btn sm" data-cbgo="1">Refresh</button></div>`}
 function paintCbBar(){const el=$('#cbBar');if(el)el.innerHTML=cbBarHTML()}
+
+/* the changes an admin needs to make in CoreBridge, as a clear list they can copy or download */
+const gbp=n=>(n>0?'+':n<0?'−':'')+'£'+Math.abs(n).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:4});
+const pctS=p=>p==null?'':(p>0?'+':p<0?'−':'')+Math.abs(p).toFixed(Math.abs(p)<10?1:0)+'%';
+function cbChanges(kind){const out=[];selItems().forEach(it=>{const e=eff(it),c=cbCmp(e);if(!c||!c.m)return;const d=c[kind];if(!d||d.same)return;
+  out.push({name:e.name,sku:c.m.sku||e.code||'',sup:it.supplier,was:(d.was==null||d.was===0)?null:d.was,now:d.now,diff:(d.was==null||d.was===0)?null:d.now-d.was,pct:d.was>0?(d.now-d.was)/d.was*100:null})});
+ out.sort((a,b)=>Math.abs(b.pct==null?1e9:b.pct)-Math.abs(a.pct==null?1e9:a.pct));return out}
+function cbDlg(){if(CB.st!=='ok')return;const k=CB.dk,L=cbChanges(k),st=cbStats(),up=L.filter(r=>r.diff!=null&&r.diff>0).length,dn=L.filter(r=>r.diff!=null&&r.diff<0).length,nv=L.filter(r=>r.diff==null).length;
+ const word=k==='cost'?'cost':'selling price',b=(x,l,n)=>`<button data-cbk="${x}" class="${k===x?'on':''}" aria-pressed="${k===x}">${l} <i>${n}</i></button>`;
+ const rows=L.map(r=>`<tr><td><strong>${esc(r.name)}</strong><br><span class="muted">${esc(r.sup)}</span></td><td class="mono">${esc(r.sku)}</td><td class="r mono">${r.was==null?'<span class="muted">not set</span>':mny(r.was)}</td><td class="r mono"><strong>${mny(r.now)}</strong></td><td class="r mono">${r.diff==null?'':gbp(r.diff)}</td><td class="r"><span class="${r.pct==null?'':r.pct>0?'cbu':'cbd'}" style="font-weight:700">${r.diff==null?'new value':pctS(r.pct)}</span></td></tr>`).join('');
+ openOv(`<div class="ovh"><div><h2 style="margin:0">${k==='cost'?'Cost':'Price'} changes to make in CoreBridge</h2><p class="muted" style="margin:2px 0 0">Selected materials whose new ${word} differs from what CoreBridge holds now, biggest change first. ${up||dn||nv?`${up} go up, ${dn} come down${nv?`, ${nv} not set yet`:''}.`:''}</p></div><button class="btn sm" id="ovClose">Close</button></div>
+ <div class="ovb stack"><div class="row" style="align-items:center;gap:12px"><div class="seg" role="group" aria-label="What to show">${b('cost','Costs',st.cc)}${b('price','Selling prices',st.pc)}</div><label class="row" style="gap:6px;align-items:center;margin-left:auto"><span class="muted">Ignore changes under</span><input type="number" id="cbTol" class="cell num" min="0" step="0.1" value="${CB.tol}" style="width:76px" aria-label="Ignore changes smaller than this percent"><span class="muted">%</span></label></div>
+ ${L.length?`<div class="tw"><table><thead><tr><th>Material</th><th>SKU</th><th class="r">CoreBridge now</th><th class="r">New ${word}</th><th class="r">Change</th><th class="r">%</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="muted">No ${word} changes to make${CB.tol>0?` (changes under ${CB.tol}% are ignored)`:''}.</div>`}
+ ${st.nw?`<p class="muted" style="margin:0">${st.nw} selected material${st.nw===1?' is':'s are'} not in CoreBridge yet. They are created when you import the export file, so they are not listed here.</p>`:''}</div>
+ <div class="ovf"><button class="btn" id="cbCopy"${L.length?'':' disabled'}>Copy list</button><button class="btn" id="cbCsv"${L.length?'':' disabled'}>Download CSV</button></div>`,true)}
+function cbRowsText(kind,sep){const word=kind==='cost'?'Cost':'Selling price',q=v=>sep===','?'"'+String(v).replace(/"/g,'""')+'"':String(v);
+ const head=['Material','SKU','Supplier','CoreBridge now','New '+word.toLowerCase(),'Change','Change %'],L=cbChanges(kind);
+ return[head].concat(L.map(r=>[r.name,r.sku,r.sup,r.was==null?'':r.was,r.now,r.diff==null?'':+r.diff.toFixed(4),r.pct==null?'':+r.pct.toFixed(1)])).map(r=>r.map(q).join(sep)).join('\n')}
+function cbCsv(){const kind=CB.dk,text=cbRowsText(kind,','),u=URL.createObjectURL(new Blob([text],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download=`corebridge-${kind}-changes-${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
 async function cbLoad(){if(CB.st==='loading'||!isAdmin())return;CB.st='loading';CB.msg='';CB.code='';CB.prog='';paintCbBar();
  try{
   const j=await cbApi('/cb/materials');cbIndex(j.items||[]);CB.debug=j.debug||null;
@@ -1024,7 +1043,7 @@ function svRows(skipCat){const f=S.rfilter,ru=S.runit||'all',q=(S.rq||'').trim()
  return selItems().filter(it=>{if(ru==='each'&&!isEach(it))return false;if(ru==='area'&&isEach(it))return false;const e=eff(it);
   if(!(f==='all'||(f==='req'&&e.req.length)||(f==='warn'&&!e.req.length&&e.warn.length)||(f==='ready'&&!e.req.length&&!e.warn.length)))return false;
   if(q&&!(e.name+' '+(e.code||'')+' '+it.supplier).toLowerCase().includes(q))return false;
-  if(S.rcb&&S.rcb!=='all'&&CB.st==='ok'){const c=cbCmp(e);if(!c||(S.rcb==='new'&&c.m)||(S.rcb==='chg'&&!(c.m&&c.chg))||(S.rcb==='same'&&!(c.m&&!c.chg)))return false}
+  if(S.rcb&&S.rcb!=='all'&&CB.st==='ok'){const c=cbCmp(e);if(!c||(S.rcb==='new'&&c.m)||(S.rcb==='cost'&&!(c.m&&c.cost&&!c.cost.same))||(S.rcb==='price'&&!(c.m&&c.price&&!c.price.same))||(S.rcb==='same'&&!(c.m&&!c.chg)))return false}
   if(!skipCat&&cs.length&&!cs.includes(e.cat))return false;return true})}
 function svChips(){const el=$('#svChips');if(!el)return;const cnt={};svRows(true).forEach(it=>{const c=eff(it).cat;cnt[c]=(cnt[c]||0)+1});
  const ks=Object.keys(cnt).sort();S.rcats=(S.rcats||[]).filter(c=>cnt[c]);const tot=ks.reduce((a,k)=>a+cnt[k],0);
@@ -1334,6 +1353,10 @@ document.addEventListener('click',e=>{
  if(t.dataset.unpick){delete S.sel[S.centre][t.dataset.unpick];save();syncChecks();refreshSelMeta();return}
  if(t.id==='clearBasket'){S.sel[S.centre]={};save();syncChecks();refreshSelMeta();return}
  if(t.dataset.cbgo){cbLoad();return}
+ if(t.dataset.cbdlg){cbDlg();return}
+ if(t.dataset.cbk){CB.dk=t.dataset.cbk;cbDlg();return}
+ if(t.id==='cbCsv'){cbCsv();return}
+ if(t.id==='cbCopy'){const text=cbRowsText(CB.dk,'\t');const done=()=>toast('Copied. Paste it into a spreadsheet.'),fb=()=>{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(x){toast('Could not copy')}ta.remove()};try{navigator.clipboard.writeText(text).then(done,fb)}catch(x){fb()}return}
  if(t.dataset.rcb){S.rcb=t.dataset.rcb;S.rcap=150;paintCbBar();svBody();return}
  if(t.dataset.cbtest){cbTest();return}
  if(t.dataset.cbinspect){cbInspect();return}
@@ -1373,6 +1396,7 @@ document.addEventListener('change',e=>{const t=e.target;
  
  if(t.dataset&&t.dataset.sf){svEdit(t,true);return}
  if(t.id==='snapCentre'){SNAPC=t.value;snapDlg();return}
+ if(t.id==='cbTol'){const v=parseFloat(t.value);CB.tol=isFinite(v)&&v>=0?v:0.5;cbDlg();paintCbBar();if($('#sv'))svBody();return}
  if(t.dataset&&t.dataset.updck!==undefined){const r=UPD&&UPD.rows.find(x=>x.id===t.dataset.updck);if(r){r.ok=t.checked;const n=$('#updN');if(n)n.textContent=UPD.rows.filter(x=>x.ok).length+' approved'}return}
  if(t.dataset&&t.dataset.cbrf){const r=S.cbrules[+t.dataset.i];if(r){r[t.dataset.cbrf]=t.value.trim();cbReset();vSettings()}return}
  if(t.dataset&&t.dataset.uf){setUser(t);return}
