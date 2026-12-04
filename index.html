@@ -153,6 +153,8 @@ td.r,th.r{text-align:right}
 .rg .rr.has-req{box-shadow:inset 3px 0 0 #D9625C}.rg .rr.has-warn{box-shadow:inset 3px 0 0 #C9A227}
 .rg .rr .nm{min-width:0;display:flex;flex-direction:column;gap:1px;user-select:none}.rg .rr .nm b{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rg .rr .nm small{color:var(--muted);font-size:11.5px}.rg .rr .nm .st{margin:0}.rg .rr .nm .st:empty{display:none}.rg .rr .nm .st{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.rg .rr .nm .iss{display:contents}.rg .rr .nm .st .chip{font-size:11px}
 .rg .rr .cbbtn{min-width:0;width:100%;padding:5px 8px;font-size:12.5px}.rg .rr select.cell{width:100%;padding:5px 8px;font-size:12.5px;min-width:0}
+.cbl{font-size:11.5px;color:var(--muted);line-height:1.35;white-space:normal}.cbl b{font-weight:600;color:var(--ink)}.cbl .up{color:var(--warn);font-weight:600}.cbl .dn{color:var(--ok);font-weight:600}.cbl.new{color:var(--accent2)}
+.cbbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 14px;margin:0 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:13px}.cbbar .muted{font-size:12.5px}.cbbar .grow{flex:1;min-width:220px}.cbbar .seg button i{font-style:normal;opacity:.7;margin-left:3px}.cbbar.err{border-color:var(--bad)}
 .rg .rr .coc{text-align:right;font-family:var(--f-mono);font-size:13px}.rg .rr .coc .cell{width:100%}
 .rg .rr .fld2 .cell{width:100%;padding-top:5px;padding-bottom:5px}.rg .rr .fld2{width:100%}.rg .rr .prc{display:flex;align-items:center;gap:6px}.rg .rr .mkc{display:flex}
 .rg .gh{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:8px 14px}.rg .gh .famck{padding:0}
@@ -909,7 +911,7 @@ function tilesHTML(){const c=counts(),f=S.rfilter;const t=(k,n,l,cls)=>`<button 
 function unitSegHTML(){const a=selItems(),ne=a.filter(isEach).length,u=S.runit||'all';
  const b=(k,l,n)=>`<button data-runit="${k}" class="${u===k?'on':''}" aria-pressed="${u===k}">${l} <i>${n}</i></button>`;
  return`<span class="lbl">Priced</span><div class="seg" role="group" aria-label="Filter by how the material is priced">${b('all','All',a.length)}${b('area','Per m²',a.length-ne)}${b('each','Each',ne)}</div>`}
-function refreshTiles(){const t=$('#tiles');if(t)t.innerHTML=tilesHTML();{const rs=$('#rvStat');if(rs)rs.innerHTML=svStatHTML()}const us=$('#unitSeg');if(us)us.innerHTML=unitSegHTML();renderNav();applyCols()}
+function refreshTiles(){paintCbBar();const t=$('#tiles');if(t)t.innerHTML=tilesHTML();{const rs=$('#rvStat');if(rs)rs.innerHTML=svStatHTML()}const us=$('#unitSeg');if(us)us.innerHTML=unitSegHTML();renderNav();applyCols()}
 function vReview(){
  const v=$('#view'),items=selItems();
  if(!items.length){v.innerHTML=head('Review prices',`Nothing selected for ${esc(S.centre)} yet.`)+`<div class="empty"><strong>Your basket is empty</strong>Pick materials first. <button class="lnk" data-go="select">Go to Select materials</button></div>`;return}
@@ -937,6 +939,51 @@ function applyCols(){const tb=$('#rtab');if(!tb)return;let st=$('#colcss');if(!s
  if(note)note.innerHTML=`Showing the columns you need to check. The other ${HEAD.length-show.size} template columns are filled in for you and are still exported.${why.length?` <b>Also showing${why.length>1?'':' '}: ${esc(why.join(', '))}</b>, because some rows are blank there.`:''} Tick <b>Show all 35 template columns</b> to see everything.`}
 
 /* ---------- simple review: plain-language prices, grouped by category ---------- */
+/* ---------- live CoreBridge comparison (admin, read-only) ---------- */
+const CB={st:'idle',at:0,total:0,msg:'',code:'',prog:'',bySku:null,byName:null};
+async function cbApi(path){
+ let tok='';if(REMOTE){try{const r=await SB.auth.getSession();tok=(r.data&&r.data.session&&r.data.session.access_token)||''}catch(e){}}
+ let r;try{r=await fetch(path,{headers:tok?{Authorization:'Bearer '+tok}:{}})}catch(e){const x=new Error('Could not reach the server.');throw x}
+ let j=null;try{j=await r.json()}catch(e){}
+ if(!r.ok){const x=new Error((j&&j.error)||(r.status===404?'The CoreBridge connection is not set up on this site yet.':'Something went wrong ('+r.status+').'));x.status=r.status;x.code=(j&&j.code)||'';x.retry=+(r.headers.get('retry-after')||0);throw x}
+ return j}
+function cbIndex(items){const bs={},bn={};
+ items.forEach(m=>{const k=String(m.sku||'').trim().toLowerCase(),n=String(m.name||'').trim().toLowerCase();
+  if(k&&(!bs[k]||(!bs[k].active&&m.active)))bs[k]=m;if(n&&(!bn[n]||(!bn[n].active&&m.active)))bn[n]=m});
+ CB.bySku=bs;CB.byName=bn;CB.total=items.length}
+const cbFor=e=>{if(!CB.bySku)return null;const k=String(e.code||'').trim().toLowerCase();return(k&&CB.bySku[k])||CB.byName[String(e.name||'').trim().toLowerCase()]||null};
+const cbSame=(a,b)=>a!=null&&b!=null&&Math.abs(a-b)<0.00005;
+/* what CoreBridge holds now against what we are about to send: cost against estimating cost, selling price against estimating price */
+function cbCmp(e){if(CB.st!=='ok'||!CB.bySku)return null;const m=cbFor(e);if(!m)return{m:null,chg:false};
+ const part=(was,now)=>{if(now==null)return null;if(cbSame(was,now))return{same:true,was,now};return{same:false,was,now,pct:(was>0)?(now-was)/was*100:null}};
+ const cost=part(m.cost,e.cost),price=part(m.price,e.retail);
+ return{m,cost,price,chg:!!((cost&&!cost.same)||(price&&!price.same))}}
+const mny=n=>n==null?'–':'£'+n.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:4});
+function cbLine(e){const c=cbCmp(e);if(!c)return'';if(!c.m)return'<small class="cbl new">New to CoreBridge</small>';
+ const one=(l,d)=>{if(!d||d.same)return'';const pc=d.pct==null?'':` <span class="${d.pct>0?'up':'dn'}">${d.pct>0?'+':'−'}${Math.abs(d.pct).toFixed(Math.abs(d.pct)<10?1:0)}%</span>`;return`${l} ${d.was==null?'<i>not set</i>':mny(d.was)} → <b>${mny(d.now)}</b>${pc}`};
+ const a=[one('cost',c.cost),one('price',c.price)].filter(Boolean);
+ return a.length?`<small class="cbl">In CoreBridge: ${a.join(' · ')}</small>`:'<small class="cbl">In CoreBridge: prices match</small>'}
+function cbStats(){let found=0,chg=0,nw=0,same=0;selItems().forEach(it=>{const c=cbCmp(eff(it));if(!c)return;if(!c.m)nw++;else{found++;if(c.chg)chg++;else same++}});return{found,chg,nw,same}}
+function cbBarHTML(){if(!isAdmin())return'';
+ if(CB.st==='idle')return`<div class="cbbar"><span class="grow"><b>Compare with CoreBridge</b><br><span class="muted">See what each material costs and sells for in CoreBridge right now, next to the new price.</span></span><button class="btn sm" data-cbgo="1">Compare</button></div>`;
+ if(CB.st==='loading')return`<div class="cbbar"><span class="grow">Reading CoreBridge… <span class="muted">${esc(CB.prog)}</span></span></div>`;
+ if(CB.st==='err')return`<div class="cbbar err"><span class="grow"><b>Could not compare with CoreBridge</b><br><span class="muted">${esc(CB.msg)}${CB.code==='not_configured'?' Settings → CoreBridge explains how to connect it.':''}</span></span><button class="btn sm" data-cbgo="1">Try again</button></div>`;
+ const st=cbStats(),f=S.rcb||'all',b=(k,l,n)=>`<button data-rcb="${k}" class="${f===k?'on':''}" aria-pressed="${f===k}">${l} <i>${n}</i></button>`,t=new Date(CB.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+ return`<div class="cbbar"><span class="grow"><b>Compared with CoreBridge</b> <span class="muted">· ${CB.total} materials read at ${t} · ${st.found} of ${selItems().length} found${CB.prog?' · '+esc(CB.prog):''}</span></span><div class="seg" role="group" aria-label="Filter by CoreBridge comparison">${b('all','All',selItems().length)}${b('chg','Price changes',st.chg)}${b('same','No change',st.same)}${b('new','New to CoreBridge',st.nw)}</div><button class="btn sm" data-cbgo="1">Refresh</button></div>`}
+function paintCbBar(){const el=$('#cbBar');if(el)el.innerHTML=cbBarHTML()}
+async function cbLoad(){if(CB.st==='loading'||!isAdmin())return;CB.st='loading';CB.msg='';CB.code='';CB.prog='';paintCbBar();
+ try{
+  const j=await cbApi('/cb/materials');cbIndex(j.items||[]);
+  if(!j.hasPrices){/* the list call leaves prices out: read each material we actually need, a few at a time */
+   const need=[],seen=new Set();selItems().forEach(it=>{const m=cbFor(eff(it));if(m&&!seen.has(m.id)){seen.add(m.id);need.push(m)}});
+   let done=0,i=0;const one=async m=>{for(let tries=0;tries<4;tries++){try{const r=await cbApi('/cb/material?id='+m.id);m.cost=r.item.cost;m.price=r.item.price;return}catch(e){if(e.status===429&&tries<3){await new Promise(z=>setTimeout(z,Math.min(20,e.retry||5)*1000));continue}throw e}}};
+   const worker=async()=>{while(i<need.length){const m=need[i++];await one(m);done++;CB.prog=`reading prices ${done}/${need.length}`;paintCbBar()}};
+   await Promise.all([worker(),worker(),worker(),worker()]);CB.prog='';
+  }
+  CB.st='ok';CB.at=Date.now()
+ }catch(e){CB.st='err';CB.msg=e.message||'Could not reach CoreBridge.';CB.code=e.code||''}
+ paintCbBar();if($('#sv'))svBody()}
+
 function svStatHTML(){const c=counts();
  if(c.req)return`<div class="rvs bad"><span class="ico">${ic('alert',20)}</span><div><b>${c.req} material${c.req===1?'':'s'} need${c.req===1?'s':''} a fix before you export</b><small>Something CoreBridge requires is blank, usually a cost or a COGS account. They are marked in red below.</small></div><button class="btn sm" data-tile="req">Show them</button></div>`;
  if(c.warn)return`<div class="rvs warn"><span class="ico">${ic('alert',20)}</span><div><b>${c.warn} material${c.warn===1?' is':'s are'} worth a quick look</b><small>The markup is a long way from the target for its category. Fine if intended, or adjust it below.</small></div><button class="btn sm" data-tile="warn">Show them</button><button class="btn pri sm" data-go="export">Export anyway ${ic('arrow',14)}</button></div>`;
@@ -945,6 +992,7 @@ function vSimple(){const v=$('#view');
  v.innerHTML=head('Review prices','Check the selling price for each material. Everything is filled in for you, so only change a markup or a price if you want to.',
   `<button class="btn" id="snapBtn">Snapshots</button><button class="btn" data-rview="full" title="The full CoreBridge template, column by column">Template view</button><button class="btn pri" data-go="export">Export ${ic('arrow',16)}</button>`)+
  `<div id="rvStat">${svStatHTML()}</div>
+ <div id="cbBar">${cbBarHTML()}</div>
  <div class="tiles" id="tiles">${tilesHTML()}</div>
  <div class="row" id="unitSeg" style="margin:0 0 12px;align-items:center;gap:10px">${unitSegHTML()}<span style="margin-left:auto" class="row"><button class="btn sm" id="resetMk">Reset all markups</button><button class="btn sm" id="clearRrp">Clear price overrides</button></span></div>
  <div class="panel svf"><div class="search">${ic('search',17)}<input type="search" id="rq" placeholder="Search by name or code" value="${esc(S.rq||'')}" aria-label="Search the basket"></div><div class="rl">Material type <small>pick several</small></div><div class="chips svc" id="svChips" aria-label="Material types"></div></div>
@@ -959,7 +1007,7 @@ const svIss=e=>{const hide=new Set(['cbcat','cogs','cost','rrp']);const q=e.req.
 function svRowHTML(it){const e=eff(it),each=isEach(it),rq=k=>e.req.includes(k),on=!!rsel()[it.id],flag=e.req.length||e.warn.length;
  return`<div class="rr${on?' picked':''}${e.req.length?' has-req':e.warn.length?' has-warn':''}" data-id="${esc(it.id)}">
  <label class="famck"><input type="checkbox" data-rsel="${esc(it.id)}"${on?' checked':''} aria-label="Select ${esc(e.name)}"><span class="box">${ic('check',14)}</span></label>
- <div class="nm"><b title="${esc(e.name)}">${esc(e.name)}</b><small>${esc(it.supplier)}${e.code?` · ${esc(e.code)}`:''} · ${each?'each':'per m²'}</small><div class="st">${svIss(e)}</div></div>
+ <div class="nm"><b title="${esc(e.name)}">${esc(e.name)}</b><small>${esc(it.supplier)}${e.code?` · ${esc(e.code)}`:''} · ${each?'each':'per m²'}</small><div class="st">${svIss(e)}</div>${cbLine(e)}</div>
  <div class="cbc"><button class="cbbtn${e.cbo?' cust':''}${e.cbcats.length?'':' wb'}" data-cbmenu="${esc(it.id)}" aria-haspopup="listbox" aria-expanded="false" aria-label="CoreBridge category for ${esc(e.name)}" title="${e.cbo?'Set by you':'Suggested from the rules in Settings'}">${cbBtnHTML(e)}</button></div>
  <div class="cgc"><select class="cell cgsel${rq('cogs')?' rb':''}" data-sfc="${esc(it.id)}" aria-label="COGS account for ${esc(e.name)}">${cogsOpts(cgOf(e),'Choose…')}</select></div>
  <div class="coc">${e.cost!=null&&!rq('cost')?`<span class="mono">£${fmt(e.cost)}</span>`:`<input type="number" step="0.0001" min="0" class="cell num rb" data-sf="cost" value="${e.cost!=null?e.cost:''}" placeholder="Cost" aria-label="Cost for ${esc(e.name)}">`}</div>
@@ -970,6 +1018,7 @@ function svRows(skipCat){const f=S.rfilter,ru=S.runit||'all',q=(S.rq||'').trim()
  return selItems().filter(it=>{if(ru==='each'&&!isEach(it))return false;if(ru==='area'&&isEach(it))return false;const e=eff(it);
   if(!(f==='all'||(f==='req'&&e.req.length)||(f==='warn'&&!e.req.length&&e.warn.length)||(f==='ready'&&!e.req.length&&!e.warn.length)))return false;
   if(q&&!(e.name+' '+(e.code||'')+' '+it.supplier).toLowerCase().includes(q))return false;
+  if(S.rcb&&S.rcb!=='all'&&CB.st==='ok'){const c=cbCmp(e);if(!c||(S.rcb==='new'&&c.m)||(S.rcb==='chg'&&!(c.m&&c.chg))||(S.rcb==='same'&&!(c.m&&!c.chg)))return false}
   if(!skipCat&&cs.length&&!cs.includes(e.cat))return false;return true})}
 function svChips(){const el=$('#svChips');if(!el)return;const cnt={};svRows(true).forEach(it=>{const c=eff(it).cat;cnt[c]=(cnt[c]||0)+1});
  const ks=Object.keys(cnt).sort();S.rcats=(S.rcats||[]).filter(c=>cnt[c]);const tot=ks.reduce((a,k)=>a+cnt[k],0);
@@ -999,7 +1048,7 @@ function paintSimple(rr,active){const it=ITEM[rr.dataset.id];if(!it)return;const
  const mk=$('[data-sf="mk"]',rr),pr=$('[data-sf="rrp"]',rr);if(mk){mk.classList.toggle('ov',e.over);mk.disabled=e.cost==null||e.fixed}if(pr){pr.classList.toggle('ov',e.over||e.fixed);pr.classList.toggle('rb',e.req.includes('rrp'));pr.disabled=e.cost==null&&!e.fixed}
  {const b=$('.cbbtn',rr);if(b){b.classList.toggle('cust',e.cbo);b.classList.toggle('wb',!e.cbcats.length);b.innerHTML=cbBtnHTML(e)}}
  {const cg=$('.cgsel',rr);if(cg){if(cg!==active)cg.innerHTML=cogsOpts(cgOf(e),'Choose…');cg.classList.toggle('rb',e.req.includes('cogs'))}}
- $('.st',rr).innerHTML=svIss(e);rr.classList.toggle('has-req',!!e.req.length);rr.classList.toggle('has-warn',!e.req.length&&!!e.warn.length);
+ $('.st',rr).innerHTML=svIss(e);{const nm=$('.nm',rr),o=$('.cbl',nm);if(o)o.remove();nm.insertAdjacentHTML('beforeend',cbLine(e))}rr.classList.toggle('has-req',!!e.req.length);rr.classList.toggle('has-warn',!e.req.length&&!!e.warn.length);
  {const pc=$('.prc',rr),old=$('.lnk',pc);if(old)old.remove();if(e.over)pc.insertAdjacentHTML('beforeend',`<button class="lnk sm" data-sclr="${esc(it.id)}" title="Go back to the markup price">reset</button>`)}
  const cs=$('.coc',rr);if(cs&&cs.querySelector('.mono')&&e.cost==null)svBody();
  refreshTiles()}
@@ -1278,6 +1327,9 @@ document.addEventListener('click',e=>{
  if(t.dataset.allshown||t.dataset.noneshown){const on=!!t.dataset.allshown;$$('[data-pick]').forEach(cb=>setSel(cb.dataset.pick,on));save();syncChecks();refreshSelMeta();return}
  if(t.dataset.unpick){delete S.sel[S.centre][t.dataset.unpick];save();syncChecks();refreshSelMeta();return}
  if(t.id==='clearBasket'){S.sel[S.centre]={};save();syncChecks();refreshSelMeta();return}
+ if(t.dataset.cbgo){cbLoad();return}
+ if(t.dataset.rcb){S.rcb=t.dataset.rcb;S.rcap=150;paintCbBar();svBody();return}
+ if(t.dataset.cbtest){cbTest();return}
  if(t.dataset.runit){S.runit=t.dataset.runit;refreshTiles();revBody();return}
  if(t.dataset.tile){S.rfilter=t.dataset.tile;refreshTiles();revBody();return}
  if(t.dataset.drop){delete S.sel[S.centre][t.dataset.drop];save();if(!selItems().length){render();return}revBody();refreshTiles();return}
@@ -1504,6 +1556,12 @@ document.addEventListener('submit',e=>{if(e.target.id==='loginForm'){e.preventDe
 
 /* ---------- CoreBridge material categories (settings) ---------- */
 function cbReset(){CBMEMO.clear();save()}
+async function cbConn(el){
+ el.innerHTML=`<div class="panel stack"><h2 style="margin:0">CoreBridge connection</h2><p class="muted" style="margin:0">Lets admins compare the prices being exported with what is already in CoreBridge, live. It is read-only: the app can look materials up but never change or delete anything. The keys are stored on the server, never in this page or in the browser.</p><div id="cbConnSt" class="muted">Checking…</div><div class="row"><button class="btn" data-cbtest="1">Test connection</button></div><details class="more"><summary>How to connect it</summary><ol class="muted" style="line-height:1.7"><li>In CoreBridge, open <b>Settings → API → API Keys</b> and create a key (or rotate the existing one). Copy the <b>subscription key</b> and the <b>authentication token</b>. They are only shown once.</li><li>In Cloudflare, open this site's Worker → <b>Settings → Variables and Secrets</b>.</li><li>Add two variables of type <b>Secret</b>: <code>CB_KEY</code> (the subscription key) and <code>CB_TOKEN</code> (the authentication token). Save and deploy.</li><li>Come back here and press <b>Test connection</b>.</li></ol><p class="muted">This site's Review prices page then shows a <b>Compare with CoreBridge</b> bar for admins. Each centre's CoreBridge account has its own keys, so this connection covers one CoreBridge account.</p></details></div>`;
+ try{const j=await cbApi('/cb/status');const n=$('#cbConnSt');if(n)n.innerHTML=j.configured?'<span class="chip ok">Keys saved on the server</span> Press Test connection to check they work.':'<span class="chip warn">Not connected yet</span> Follow the steps below to add the keys.'}catch(e){const n=$('#cbConnSt');if(n)n.innerHTML=`<span class="chip bad">Unavailable</span> ${esc(e.message)}`}}
+async function cbTest(){const n=$('#cbConnSt');if(n)n.innerHTML='Testing…';
+ try{const j=await cbApi('/cb/materials');const n2=$('#cbConnSt');if(n2)n2.innerHTML=`<span class="chip ok">Connected</span> CoreBridge returned ${j.total} active material${j.total===1?'':'s'}${j.hasPrices?'.':'. Prices are read one material at a time.'}`}
+ catch(e){const n2=$('#cbConnSt');if(n2)n2.innerHTML=`<span class="chip bad">Not working</span> ${esc(e.message)}`}}
 function cbSettings(el){
  const sups=[...new Set(S.lists.map(l=>l.supplier))].sort(),pcs=Object.keys(S.rules),used=S.cbrules.map(()=>0);
  S.lists.forEach(l=>l.items.forEach(it=>{const i=S.cbrules.findIndex(r=>cbMatch(r,it,it.cat));if(i>=0)used[i]++}));
@@ -1554,12 +1612,13 @@ async function removeCentre(c){
  CENTRES.splice(CENTRES.indexOf(c),1);delete S.crules[c];if(S.centre===c)S.centre=CENTRES[0];save();render();toast('Removed '+c)}
 function vSettings(){
  if(!isAdmin()){S.tab='lists';render();return}
- const tabs=(REMOTE?[['users','Users']]:[]).concat([['pricelists','Pricelists'],['cbcats','CoreBridge categories'],['general','General']]);
+ const tabs=(REMOTE?[['users','Users']]:[]).concat([['pricelists','Pricelists'],['cbcats','CoreBridge categories'],['corebridge','CoreBridge connection'],['general','General']]);
  if(!tabs.some(t=>t[0]===S.setTab))S.setTab=REMOTE?'users':'pricelists';
  $('#view').innerHTML=head('Settings','Manage people, every pricelist across the network, and network-wide settings.')+`<div class="stack"><div><div class="seg" role="group" aria-label="Settings section">${tabs.map(([k,l])=>`<button data-settab="${k}" class="${S.setTab===k?'on':''}">${l}</button>`).join('')}</div></div><div id="setBody"></div></div>`;
  const el=$('#setBody');
  if(S.setTab==='users'){usersBody();return}
  if(S.setTab==='cbcats'){cbSettings(el);return}
+ if(S.setTab==='corebridge'){cbConn(el);return}
  if(S.setTab==='general'){
   el.innerHTML=`<div class="stack"><div class="panel stack"><h2 style="margin:0">Recommended range</h2><p class="muted" style="margin:0">Materials the network recommends. Franchisees are offered them in one click when they choose materials, and can untick anything they do not stock. Build the ideal basket under a centre and save it here, or use the ★ on Select materials.</p><div class="row" style="align-items:center"><span><b>${Object.keys(S.core||{}).length}</b> recommended</span><button class="btn" id="coreSet">Use ${esc(S.centre)}'s basket as the recommended range</button><button class="btn" id="coreClr">Clear</button></div></div><div class="panel stack"><h2 style="margin:0">COGS accounts</h2><p class="muted" style="margin:0">The list offered in every COGS account dropdown. One account name per line, exactly as it appears in CoreBridge. Account numbers are not used.</p><textarea id="cogsTxt" class="cell" rows="10" style="font-family:var(--f-mono);font-size:12.5px;line-height:1.5" aria-label="COGS accounts">${esc(S.cogsList.map(x=>x.name).join('\n'))}</textarea><div class="row"><button class="btn pri" id="cogsSave">Save list</button><button class="btn" id="cogsReset">Reset to the original list</button></div></div><div class="panel stack"><h2 style="margin:0">Colour tolerances and units</h2><div class="grid2">
    <div class="fld"><label for="tolg">Green when within (± % of target)</label><input type="number" id="tolg" min="0" value="${S.tol.g}"></div>

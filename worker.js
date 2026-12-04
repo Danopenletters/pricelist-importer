@@ -1,0 +1,91 @@
+/* CoreBridge read-only proxy.
+ *
+ * The app is a static site, so CoreBridge keys can never live in the page. This Worker holds them as
+ * Cloudflare secrets (CB_KEY = subscription key, CB_TOKEN = authentication token), checks that the caller
+ * is a signed-in network admin (Supabase), and forwards a small, fixed set of GET requests.
+ *
+ *   GET /cb/status          -> { configured: true|false }
+ *   GET /cb/materials       -> { items: [...], total, hasPrices }   (list, trimmed to the fields the app uses)
+ *   GET /cb/material?id=123 -> { item: {...} }                     (one material, used when the list has no prices)
+ *
+ * It never sends anything but GET to CoreBridge, so nothing can be changed or deleted from here.
+ * Everything else is served from the static assets as before. */
+
+const UPSTREAM = 'https://developer-api.corebridge.net/api/v1/api/materialpart';
+const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
+
+const reply = (obj, status = 200, extra = {}) => new Response(JSON.stringify(obj), { status, headers: { ...JSON_HEADERS, ...extra } });
+
+/* Only a signed-in network admin may use the proxy. */
+async function adminOnly(request, env) {
+  const auth = request.headers.get('authorization') || '';
+  const token = auth.replace(/^Bearer\s+/i, '').trim();
+  if (!token) return { error: reply({ error: 'Sign in as a network admin to use CoreBridge.' }, 401) };
+  if (!env.SUPABASE_URL || !env.SUPABASE_KEY) return { error: reply({ error: 'The server is missing its Supabase settings.' }, 503) };
+  const h = { apikey: env.SUPABASE_KEY, authorization: 'Bearer ' + token };
+  let u;
+  try {
+    const r = await fetch(env.SUPABASE_URL + '/auth/v1/user', { headers: h });
+    if (!r.ok) return { error: reply({ error: 'Your session has expired. Sign in again.' }, 401) };
+    u = await r.json();
+  } catch (e) { return { error: reply({ error: 'Could not check your sign-in.' }, 502) }; }
+  if (!u || !u.id) return { error: reply({ error: 'Your session has expired. Sign in again.' }, 401) };
+  try {
+    const r = await fetch(env.SUPABASE_URL + '/rest/v1/profiles?select=role&user_id=eq.' + encodeURIComponent(u.id), { headers: h });
+    const rows = r.ok ? await r.json() : [];
+    if (!rows[0] || rows[0].role !== 'admin') return { error: reply({ error: 'Only network admins can use CoreBridge.' }, 403) };
+  } catch (e) { return { error: reply({ error: 'Could not check your permissions.' }, 502) }; }
+  return { user: u };
+}
+
+const num = v => (typeof v === 'number' && isFinite(v) ? v : (v == null ? null : (isFinite(Number(v)) ? Number(v) : null)));
+
+/* Keep only what the app needs; the full record has 59 fields. `cost`/`price` are undefined (not null) when the
+   source record does not carry the field at all, so the app can tell "not in the list" from "not set". */
+function slim(m) {
+  const o = { id: m.id, sku: m.sku == null ? '' : String(m.sku), name: m.name == null ? '' : String(m.name), active: m.isActive !== false };
+  if ('estimatingCost' in m) o.cost = num(m.estimatingCost);
+  if ('estimatingPrice' in m) o.price = num(m.estimatingPrice);
+  return o;
+}
+const asList = j => Array.isArray(j) ? j : (j && (j.data || j.items || j.value || j.results || j.materials)) || [];
+
+async function upstream(env, path, query) {
+  const url = UPSTREAM + path + (query || '');
+  const r = await fetch(url, { method: 'GET', headers: { 'Ocp-Apim-Subscription-Key': env.CB_KEY, authorization: 'Bearer ' + env.CB_TOKEN, accept: 'application/json' } });
+  if (r.status === 429) return { error: reply({ error: 'CoreBridge is rate limiting requests. Try again in a moment.', retry: true }, 429, { 'retry-after': r.headers.get('retry-after') || '10' }) };
+  if (r.status === 401 || r.status === 403) return { error: reply({ error: 'CoreBridge did not accept the saved keys. Check or rotate them.' }, 502) };
+  if (r.status === 404) return { error: reply({ error: 'Not found in CoreBridge.' }, 404) };
+  if (!r.ok) return { error: reply({ error: 'CoreBridge returned an error (' + r.status + ').' }, 502) };
+  try { return { json: await r.json() }; } catch (e) { return { error: reply({ error: 'CoreBridge sent a reply the app could not read.' }, 502) }; }
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith('/cb/')) return env.ASSETS.fetch(request);
+    if (request.method !== 'GET') return reply({ error: 'Read-only.' }, 405, { allow: 'GET' });
+
+    const who = await adminOnly(request, env);
+    if (who.error) return who.error;
+
+    const configured = !!(env.CB_KEY && env.CB_TOKEN);
+    if (url.pathname === '/cb/status') return reply({ configured });
+    if (!configured) return reply({ error: 'CoreBridge is not connected yet.', code: 'not_configured' }, 503);
+
+    if (url.pathname === '/cb/materials') {
+      const r = await upstream(env, '', '?isactive=true');
+      if (r.error) return r.error;
+      const items = asList(r.json).map(slim);
+      return reply({ items, total: items.length, hasPrices: items.some(x => x.cost != null || x.price != null) });
+    }
+    if (url.pathname === '/cb/material') {
+      const id = url.searchParams.get('id') || '';
+      if (!/^\d{1,12}$/.test(id)) return reply({ error: 'Bad id.' }, 400);
+      const r = await upstream(env, '/' + id, '');
+      if (r.error) return r.error;
+      return reply({ item: slim(r.json || {}) });
+    }
+    return reply({ error: 'Unknown CoreBridge route.' }, 404);
+  },
+};

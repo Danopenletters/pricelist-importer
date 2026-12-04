@@ -38,3 +38,16 @@ Copying a list from another centre is an admin action; to give every centre a li
 
 ## Deploy
 Any static host: Cloudflare Pages, Netlify, Vercel or GitHub Pages. Build command: none. Publish directory: repo root.
+
+## Live CoreBridge price comparison (admins, read-only)
+
+Review prices has a **Compare with CoreBridge** bar for network admins. It reads the materials already in CoreBridge and shows, under each material, what CoreBridge holds now against the new price (`estimatingCost` against our cost, `estimatingPrice` against our selling price). Materials are matched on SKU (the Material Code), then on exact name. There are filters for price changes, no change and new to CoreBridge.
+
+The CoreBridge keys cannot live in the page, so `worker.js` is a small Cloudflare Worker that holds them as secrets, checks the caller is a signed-in admin through Supabase, and forwards **GET requests only** to `developer-api.corebridge.net/api/v1/api/materialpart`. Nothing can be created, changed or deleted in CoreBridge from here.
+
+Set up (once per CoreBridge account):
+1. In CoreBridge: Settings → API → API Keys. Create or rotate a key and copy the subscription key and the authentication token (shown once).
+2. In Cloudflare, open the Worker for this site → Settings → Variables and Secrets. Add two variables of type **Secret**: `CB_KEY` (subscription key) and `CB_TOKEN` (authentication token). Deploy.
+3. In the app: Settings → CoreBridge connection → Test connection.
+
+Never put these keys in `config.js`, the repo or a chat. If the list call from CoreBridge leaves prices out (a "shallow" list), the app reads each matched material one at a time and backs off if CoreBridge answers 429.

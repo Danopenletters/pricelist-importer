@@ -1,5 +1,10 @@
 {
   "name": "pricelist-importer",
+  "main": "worker.js",
   "compatibility_date": "2025-01-01",
-  "assets": { "directory": "." }
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/cb/*"] },
+  "vars": {
+    "SUPABASE_URL": "https://rnkrjlexevfdocsdoaxb.supabase.co",
+    "SUPABASE_KEY": "sb_publishable_iXTKyqX5ijBL5rk-wZdtuw_ZnZFLjty"
+  }
 }

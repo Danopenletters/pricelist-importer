@@ -7,3 +7,4 @@ tools
 supabase
 reference
 node_modules
+worker.js
