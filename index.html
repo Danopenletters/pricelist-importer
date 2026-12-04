@@ -146,18 +146,26 @@ td.r,th.r{text-align:right}
 .railcol{display:contents}.mainlist{min-width:0}
 .toolbar{border-top:2px solid var(--accent)}
 .rl{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:600;display:flex;justify-content:space-between;align-items:baseline}.rl small{letter-spacing:0;text-transform:none;color:var(--muted);font-family:inherit;font-size:11px;font-weight:400}
+/* Select materials workspace (desktop): the page itself does not scroll. Rail, list and basket each scroll on their own. */
 @media (min-width:1000px){
- .split{grid-template-columns:232px minmax(0,1fr)}
- .railcol{display:block;align-self:stretch}
- .toolbar{max-height:calc(100vh - 94px);overflow:hidden;padding:10px;gap:9px}
- .toolbar .srow{flex-direction:column;align-items:stretch;gap:8px}.toolbar .supbtn{min-width:0;width:100%}.toolbar .search{flex:none;width:100%}.toolbar .search kbd{display:none}
- .toolbar .sw{font-size:12.5px}
- .toolbar .chips{flex-direction:column;overflow-y:auto;overflow-x:hidden;gap:1px;flex:1;min-height:0;margin:0 -4px;padding:0 4px 2px;scrollbar-width:thin}
- .toolbar .chip2{border:0;background:transparent;border-radius:8px;justify-content:space-between;width:100%;padding:6px 9px;white-space:normal;text-align:left;box-shadow:none;font-size:13px}
- .toolbar .chip2:hover{background:var(--soft)}
- .toolbar .chip2.on{background:var(--accent);color:var(--accent-ink);font-weight:700}
+ .wsv .mhead{margin:0 0 12px;align-items:baseline;flex-wrap:nowrap}.wsv .mhead .eyebrow{display:none}.wsv .mhead h1{font-size:24px}.wsv .mhead .sub{margin:0;font-size:13px;max-width:none;text-align:right}
+ .wsv .split{grid-template-columns:232px minmax(0,1fr);align-items:stretch;min-height:360px}
+ .wsv .railcol{display:block;min-height:0;height:100%}
+ .wsv .toolbar{position:static;height:100%;max-height:none;overflow:hidden;padding:10px;gap:9px;box-sizing:border-box}
+ .wsv .toolbar .srow{flex-direction:column;align-items:stretch;gap:8px}.wsv .toolbar .supbtn{min-width:0;width:100%}.wsv .toolbar .search{flex:none;width:100%}.wsv .toolbar .search kbd{display:none}
+ .wsv .toolbar .sw{font-size:12.5px}
+ .wsv .toolbar .chips{flex-direction:column;overflow-y:auto;overflow-x:hidden;gap:1px;flex:1;min-height:0;margin:0 -4px;padding:0 4px 2px;scrollbar-width:thin}
+ .wsv .toolbar .chip2{border:0;background:transparent;border-radius:8px;justify-content:space-between;width:100%;padding:6px 9px;white-space:normal;text-align:left;box-shadow:none;font-size:13px}
+ .wsv .toolbar .chip2:hover{background:var(--soft)}
+ .wsv .toolbar .chip2.on{background:var(--accent);color:var(--accent-ink);font-weight:700}
+ .wsv .mainlist{display:flex;flex-direction:column;min-height:0;height:100%}
+ .wsv .rbar{position:static;margin:0 0 10px;flex:none}
+ .wsv #selList{flex:1;min-height:0;overflow-y:auto;padding-right:4px;scrollbar-width:thin;display:flex;flex-direction:column;gap:14px}
+ .wsv #selList>.grp{flex:none}
+ .wsv .gh{top:0}
+ .wsv .basket{position:static;height:100%;max-height:none;box-sizing:border-box;min-height:0}
 }
-@media (min-width:1181px){.split{grid-template-columns:232px minmax(0,1fr) 290px}}
+@media (min-width:1181px){.wsv .split{grid-template-columns:232px minmax(0,1fr) 290px}}
 .rbar{position:sticky;top:78px;z-index:4;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin:14px 0 10px;padding:8px 10px 8px 14px;min-height:40px;box-sizing:border-box;color:var(--ink);font-size:13px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.3)}
 .rbar b{color:var(--ink)}
 #selList{display:flex;flex-direction:column;gap:14px;margin-top:10px}
@@ -675,7 +683,7 @@ function renderNav(){
  const badge=k=>k==='select'&&n?`<span class="bd">${n}</span>`:k==='review'&&bad?`<span class="bd red" title="Rows with required blanks">${bad}</span>`:k==='review'&&n?`<span class="bd">${n}</span>`:'';
  $('#nav').innerHTML=NV.map(([k,l,i])=>`${k==='rules'?'<div class="sep"></div>':''}<button class="nv" data-tab="${k}"${S.tab===k?' aria-current="page"':''}>${ic(i,19)}${l}${badge(k)}</button>`).join('');
  $('#bnav').innerHTML=NV.map(([k,l,i])=>`<button class="bn" data-tab="${k}"${S.tab===k?' aria-current="page"':''}>${ic(i,21)}${l.replace('Select materials','Select').replace('Review prices','Review').replace('Markup rules','Rules')}${badge(k)}</button>`).join('')}
-function render(){closeMenu();renderNav();
+function render(){closeMenu();renderNav();{const vv=$('#view');if(vv)vv.classList.remove('wsv')}
  const CL=myCentres();$('#centreSel').innerHTML=CL.map(c=>`<option${c===S.centre?' selected':''}>${c}</option>`).join('');$('#centreSel').disabled=CL.length<2;renderAcct();
  ({lists:vLists,select:vSelect,review:vReview,export:vExport,rules:vRules,settings:vSettings})[S.tab]();{const m=$('.main');if(m)m.classList.toggle('wide',S.tab==='review'&&!!selItems().length)}fitReview()}
 const EYE={'Pricelists':'Step 1 · Upload','Select materials':'Step 2 · Select','Review prices':'Step 3 · Review','Export':'Step 4 · Export','Markup rules':'Markup'};
@@ -724,8 +732,8 @@ function supMenuHTML(){const sc={};selBase({noSup:true}).forEach(i=>sc[i.supplie
  const row=(v,l,n,sub)=>`<div class="mi${S.filt.sup===v?' on':''}" role="option" tabindex="0" data-sup="${esc(v)}"><span class="av">${v?esc(v[0]):ic('layers',14)}</span><span class="lb"><b>${esc(l)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span><span class="ct">${n}</span></div>`;
  return`<div class="mhd">Supplier</div>`+row('','All suppliers',tot,`${vis().length} pricelist${vis().length===1?'':'s'}`)+vis().map(l=>row(l.supplier,l.supplier,sc[l.supplier]||0,(l.centre?S.centre+' only':'Network')+' · '+(l.note||l.file))).join('')+`<div class="msep"></div><div class="mi" role="option" tabindex="0" data-addsup="1"><span class="av add">+</span><span class="lb"><b>Add supplier</b><small>Upload a pricelist</small></span></div>`}
 function vSelect(){
- const v=$('#view');
- if(!vis().length){v.innerHTML=head('Select materials',`Choose what ${esc(S.centre)} wants to import.`)+`<div class="empty"><strong>No pricelists yet</strong>Upload a supplier pricelist first. <button class="lnk" data-go="lists">Go to Pricelists</button></div>`;return}
+ const v=$('#view');v.classList.add('wsv');
+ if(!vis().length){v.classList.remove('wsv');v.innerHTML=head('Select materials',`Choose what ${esc(S.centre)} wants to import.`)+`<div class="empty"><strong>No pricelists yet</strong>Upload a supplier pricelist first. <button class="lnk" data-go="lists">Go to Pricelists</button></div>`;return}
  v.innerHTML=head('Select materials',`Tick everything ${esc(S.centre)} wants to import. Tap anywhere on a row, hold Shift to tick a range, or use Select all for a category.`)+
  `<div class="split"><div class="railcol">
   <div class="panel toolbar">
@@ -738,7 +746,11 @@ function vSelect(){
   <div id="selList"></div></div>
   <aside class="panel basket" id="basket" aria-label="Selected materials"></aside></div>
   <div class="actionbar" id="abar"></div>`;
- selBody()}
+ selBody();fitSelect()}
+function fitSelect(){const w=document.querySelector('.wsv .split');if(!w||S.tab!=='select')return;
+ if(innerWidth<1000){w.style.height='';return}
+ const top=w.getBoundingClientRect().top+scrollY;w.style.height=Math.max(360,innerHeight-top-66)+'px'}
+addEventListener('resize',fitSelect);
 function selBody(){
  if(S.filt.sup&&!vis().some(l=>l.supplier===S.filt.sup))S.filt.sup='';
  const base=selBase(),sel=S.sel[S.centre]||{};
@@ -756,7 +768,7 @@ function selBody(){
   list.map(i=>{const on=!!sel[i.id],ut=unitTag(i);return`<label class="it${on?' on':''}"><input type="checkbox" data-pick="${esc(i.id)}"${on?' checked':''}><span class="box">${ic('check',14)}</span><span class="it-main"><b>${esc(i.name)}</b><small>${esc(i.code||'no code')} · ${sizeLabel(i)}${i.supplier?` · ${esc(i.supplier)}`:''}${i.src?` · ${esc(i.src)}`:''}</small>${i.desc?`<span class="ds" title="${esc(i.desc)}">${esc(i.desc)}</span>`:''}</span><span class="it-price">${i.cost!=null?`£${fmt(i.cost)}<small>${isEach(i)?'each':'per m²'}</small>`:'<span class="tag warn">No price</span>'}</span></label>`}).join('')+`</section>`}
  if(!rows.length)html=`<div class="empty"><strong>Nothing matches</strong>Try a different search or clear the filters.</div>`;
  else if(rows.length>n)html+=`<p class="muted">Showing the first ${cap} of ${rows.length}. Narrow the search to see the rest.</p>`;
- lastPick=null;$('#selList').innerHTML=html;
+ lastPick=null;$('#selList').innerHTML=html;$('#selList').scrollTop=0;
  $('#rbar').innerHTML=`<span><b>${rows.length}</b> material${rows.length===1?'':'s'} shown</span><span class="row"><button class="btn sm" data-allshown="1">Select all shown</button><button class="btn sm" data-noneshown="1">Clear shown</button></span>`;
  refreshSelMeta()}
 function refreshSelMeta(){
