@@ -39,15 +39,17 @@ Copying a list from another centre is an admin action; to give every centre a li
 ## Deploy
 Any static host: Cloudflare Pages, Netlify, Vercel or GitHub Pages. Build command: none. Publish directory: repo root.
 
-## Live CoreBridge price comparison (admins, read-only)
+## Live CoreBridge comparison (one connection per centre, read-only)
 
-Review prices has a **Compare with CoreBridge** bar for network admins. It reads the materials already in CoreBridge and shows, under each material, what CoreBridge holds now against the new price (`estimatingCost` against our cost, `estimatingPrice` against our selling price). Materials are matched on SKU (the Material Code), then on exact name. There are filters for price changes, no change and new to CoreBridge.
+Review prices has a **Compare with CoreBridge** bar. It reads the materials already in the selected centre's CoreBridge account and shows, next to each material, what CoreBridge holds now (`EstimatingCost`, `EstimatingPrice`) against the new cost and selling price, with a change badge. **Review changes** lists the cost or price changes to make in CoreBridge, biggest first, to copy or download as CSV. Materials are matched on SKU (the Material Code), then on exact name.
 
-The CoreBridge keys cannot live in the page, so `worker.js` is a small Cloudflare Worker that holds them as secrets, checks the caller is a signed-in admin through Supabase, and forwards **GET requests only** to `developer-api.corebridge.net/api/v1/api/materialpart`. Nothing can be created, changed or deleted in CoreBridge from here.
+Each centre has its own CoreBridge account, so each centre has its own keys. Admins connect them in **Settings → CoreBridge connections**. Centre users can then use Compare for their own centre only.
 
-Set up (once per CoreBridge account):
-1. In CoreBridge: Settings → API → API Keys. Create or rotate a key and copy the subscription key and the authentication token (shown once).
-2. In Cloudflare, open the Worker for this site → Settings → Variables and Secrets. Add two variables of type **Secret**: `CB_KEY` (subscription key) and `CB_TOKEN` (authentication token). Deploy.
-3. In the app: Settings → CoreBridge connection → Test connection.
+How it is kept safe: the keys never reach the page or the browser. `worker.js` (a Cloudflare Worker) checks the caller with Supabase, tests the keys against CoreBridge, encrypts them with AES-GCM (the centre name is bound into the ciphertext) and saves only the encrypted copy in `cb_connections`. To read materials it decrypts them in memory and sends **GET requests only** to CoreBridge. Nothing in CoreBridge can be created, changed or deleted from here.
 
-Never put these keys in `config.js`, the repo or a chat. If the list call from CoreBridge leaves prices out (a "shallow" list), the app reads each matched material one at a time and backs off if CoreBridge answers 429.
+One-off setup:
+1. Supabase SQL Editor: run `supabase/cb_connections.sql`.
+2. Make an encryption key (Terminal: `openssl rand -base64 32`). In Cloudflare, Worker → Settings → **Variables and secrets** (the runtime section, not the Build section) add a **Secret** named `CB_ENC_KEY` with that value, then deploy. Keep a copy: without it saved keys cannot be unlocked.
+3. In the app: Settings → CoreBridge connections → Connect, per centre.
+
+The older `CB_KEY` and `CB_TOKEN` secrets are no longer used and can be deleted.

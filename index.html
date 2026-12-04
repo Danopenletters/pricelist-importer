@@ -944,10 +944,13 @@ function applyCols(){const tb=$('#rtab');if(!tb)return;let st=$('#colcss');if(!s
 
 /* ---------- simple review: plain-language prices, grouped by category ---------- */
 /* ---------- live CoreBridge comparison (admin, read-only) ---------- */
-const CB={st:'idle',at:0,total:0,msg:'',code:'',prog:'',bySku:null,byName:null,tol:0.5,dk:'cost'};
-async function cbApi(path){
+const CB={st:'idle',at:0,total:0,msg:'',code:'',prog:'',bySku:null,byName:null,tol:0.5,dk:'cost',centre:'',avail:{},conns:{},tests:{}};
+const cbOk=()=>CB.st==='ok'&&CB.centre===S.centre;
+async function cbApi(path,o){o=o||{};
  let tok='';if(REMOTE){try{const r=await SB.auth.getSession();tok=(r.data&&r.data.session&&r.data.session.access_token)||''}catch(e){}}
- let r;try{r=await fetch(path,{headers:tok?{Authorization:'Bearer '+tok}:{}})}catch(e){const x=new Error('Could not reach the server.');throw x}
+ const url=path==='/cb/connections'?path:path+(path.includes('?')?'&':'?')+'centre='+encodeURIComponent(o.centre||S.centre);
+ const h={};if(tok)h.Authorization='Bearer '+tok;if(o.body)h['Content-Type']='application/json';
+ let r;try{r=await fetch(url,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined})}catch(e){throw new Error('Could not reach the server.')}
  let j=null;try{j=await r.json()}catch(e){}
  if(!r.ok){const x=new Error((j&&j.error)||(r.status===404?'The CoreBridge connection is not set up on this site yet.':'Something went wrong ('+r.status+').'));x.status=r.status;x.code=(j&&j.code)||'';x.retry=+(r.headers.get('retry-after')||0);throw x}
  return j}
@@ -958,7 +961,7 @@ function cbIndex(items){const bs={},bn={};
 const cbFor=e=>{if(!CB.bySku)return null;const k=String(e.code||'').trim().toLowerCase();return(k&&CB.bySku[k])||CB.byName[String(e.name||'').trim().toLowerCase()]||null};
 const cbSame=(a,b)=>a!=null&&b!=null&&(Math.abs(a-b)<0.00005||(a>0&&Math.abs((b-a)/a*100)<CB.tol));
 /* what CoreBridge holds now against what we are about to send: cost against estimating cost, selling price against estimating price */
-function cbCmp(e){if(CB.st!=='ok'||!CB.bySku)return null;const m=cbFor(e);if(!m)return{m:null,chg:false};
+function cbCmp(e){if(!cbOk()||!CB.bySku)return null;const m=cbFor(e);if(!m)return{m:null,chg:false};
  const part=(was,now)=>{if(now==null)return null;if(cbSame(was,now))return{same:true,was,now};return{same:false,was,now,pct:(was>0)?(now-was)/was*100:null}};
  const cost=part(m.cost,e.cost),price=part(m.price,e.retail);
  return{m,cost,price,chg:!!((cost&&!cost.same)||(price&&!price.same))}}
@@ -968,14 +971,14 @@ function cbInner(e){const c=cbCmp(e);if(!c)return'';if(!c.m)return'<span class="
   if(now!=null){if(cbSame(was,now))d='<span class="d eq">same</span>';else if(was>0){const p=(now-was)/was*100;d=`<span class="d ${p>0?'up':'dn'}">${p>0?'+':'−'}${Math.abs(p).toFixed(Math.abs(p)<10?1:0)}%</span>`}else d='<span class="d up">new value</span>'}
   return`<div class="cb1" data-l="${l}">${v}${d}</div>`};
  return one(c.m.cost,e.cost,'cost')+one(c.m.price,e.retail,'price')}
-const cbCell=e=>CB.st==='ok'?`<div class="cbw" title="What CoreBridge holds now. The badge shows how the new price compares with it.">${cbInner(e)}</div>`:''
+const cbCell=e=>cbOk()?`<div class="cbw" title="What CoreBridge holds now. The badge shows how the new price compares with it.">${cbInner(e)}</div>`:''
 function cbStats(){let found=0,chg=0,nw=0,same=0,cc=0,pc=0;selItems().forEach(it=>{const c=cbCmp(eff(it));if(!c)return;if(!c.m)nw++;else{found++;if(c.chg)chg++;else same++;if(c.cost&&!c.cost.same)cc++;if(c.price&&!c.price.same)pc++}});return{found,chg,nw,same,cc,pc}}
-function cbBarHTML(){if(!isAdmin())return'';
- if(CB.st==='idle')return`<div class="cbbar"><span class="grow"><b>Compare with CoreBridge</b><br><span class="muted">See what each material costs and sells for in CoreBridge right now, next to the new price.</span></span><button class="btn sm" data-cbgo="1">Compare</button></div>`;
- if(CB.st==='loading')return`<div class="cbbar"><span class="grow">Reading CoreBridge… <span class="muted">${esc(CB.prog)}</span></span></div>`;
- if(CB.st==='err')return`<div class="cbbar err"><span class="grow"><b>Could not compare with CoreBridge</b><br><span class="muted">${esc(CB.msg)}${CB.debug?` CoreBridge sent ${CB.total} materials (${CB.debug.withSku} with a SKU, ${CB.debug.withName} with a name, ${CB.debug.withId} with a usable id). Fields on the full list: ${esc((CB.debug.keys||[]).join(', '))}. Fields on the simple list: ${esc((CB.debug.simpleKeys||[]).join(', ')||'n/a')}.`:''}${CB.code==='not_configured'?' Settings → CoreBridge explains how to connect it.':''}</span></span><button class="btn sm" data-cbgo="1">Try again</button></div>`;
+function cbBarHTML(){if(!isAdmin()&&!CB.avail[S.centre])return'';const stt=(CB.centre===S.centre||CB.st==='loading')?CB.st:'idle';
+ if(stt==='idle')return`<div class="cbbar"><span class="grow"><b>Compare with CoreBridge</b><br><span class="muted">See what each material costs and sells for in CoreBridge right now, next to the new price. Reads <b>${esc(S.centre)}</b>'s CoreBridge.</span></span><button class="btn sm" data-cbgo="1">Compare</button></div>`;
+ if(stt==='loading')return`<div class="cbbar"><span class="grow">Reading CoreBridge… <span class="muted">${esc(CB.prog)}</span></span></div>`;
+ if(stt==='err')return`<div class="cbbar err"><span class="grow"><b>Could not compare with CoreBridge</b><br><span class="muted">${esc(CB.msg)}${CB.debug?` CoreBridge sent ${CB.total} materials (${CB.debug.withSku} with a SKU, ${CB.debug.withName} with a name, ${CB.debug.withId} with a usable id). Fields on the full list: ${esc((CB.debug.keys||[]).join(', '))}. Fields on the simple list: ${esc((CB.debug.simpleKeys||[]).join(', ')||'n/a')}.`:''}</span></span><button class="btn sm" data-cbgo="1">Try again</button></div>`;
  const st=cbStats(),f=S.rcb||'all',b=(k,l,n)=>`<button data-rcb="${k}" class="${f===k?'on':''}" aria-pressed="${f===k}">${l} <i>${n}</i></button>`,t=new Date(CB.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
- return`<div class="cbbar"><span class="grow"><b>Compared with CoreBridge</b> <span class="muted">· ${CB.total} materials read at ${t} · ${st.found} of ${selItems().length} found${CB.prog?' · '+esc(CB.prog):''}</span>${(st.found===0&&CB.debug)?`<br><span class="muted">None of your codes or names matched. CoreBridge sent ${CB.total} materials, ${CB.debug.withSku} with a SKU and ${CB.debug.withName} with a name (read from the ${esc(CB.debug.source)}).</span>`:''}</span><div class="seg" role="group" aria-label="Filter by CoreBridge comparison">${b('all','All',selItems().length)}${b('cost','Cost changes',st.cc)}${b('price','Price changes',st.pc)}${b('same','No change',st.same)}${b('new','New to CoreBridge',st.nw)}</div><button class="btn sm pri" data-cbdlg="1">Review changes</button><button class="btn sm" data-cbgo="1">Refresh</button></div>`}
+ return`<div class="cbbar"><span class="grow"><b>Compared with ${esc(S.centre)}'s CoreBridge</b> <span class="muted">· ${CB.total} materials read at ${t} · ${st.found} of ${selItems().length} found${CB.prog?' · '+esc(CB.prog):''}</span>${(st.found===0&&CB.debug)?`<br><span class="muted">None of your codes or names matched. CoreBridge sent ${CB.total} materials, ${CB.debug.withSku} with a SKU and ${CB.debug.withName} with a name (read from the ${esc(CB.debug.source)}).</span>`:''}</span><div class="seg" role="group" aria-label="Filter by CoreBridge comparison">${b('all','All',selItems().length)}${b('cost','Cost changes',st.cc)}${b('price','Price changes',st.pc)}${b('same','No change',st.same)}${b('new','New to CoreBridge',st.nw)}</div><button class="btn sm pri" data-cbdlg="1">Review changes</button><button class="btn sm" data-cbgo="1">Refresh</button></div>`}
 function paintCbBar(){const el=$('#cbBar');if(el)el.innerHTML=cbBarHTML()}
 
 /* the changes an admin needs to make in CoreBridge, as a clear list they can copy or download */
@@ -984,7 +987,7 @@ const pctS=p=>p==null?'':(p>0?'+':p<0?'−':'')+Math.abs(p).toFixed(Math.abs(p)<
 function cbChanges(kind){const out=[];selItems().forEach(it=>{const e=eff(it),c=cbCmp(e);if(!c||!c.m)return;const d=c[kind];if(!d||d.same)return;
   out.push({name:e.name,sku:c.m.sku||e.code||'',sup:it.supplier,was:(d.was==null||d.was===0)?null:d.was,now:d.now,diff:(d.was==null||d.was===0)?null:d.now-d.was,pct:d.was>0?(d.now-d.was)/d.was*100:null})});
  out.sort((a,b)=>Math.abs(b.pct==null?1e9:b.pct)-Math.abs(a.pct==null?1e9:a.pct));return out}
-function cbDlg(){if(CB.st!=='ok')return;const k=CB.dk,L=cbChanges(k),st=cbStats(),up=L.filter(r=>r.diff!=null&&r.diff>0).length,dn=L.filter(r=>r.diff!=null&&r.diff<0).length,nv=L.filter(r=>r.diff==null).length;
+function cbDlg(){if(!cbOk())return;const k=CB.dk,L=cbChanges(k),st=cbStats(),up=L.filter(r=>r.diff!=null&&r.diff>0).length,dn=L.filter(r=>r.diff!=null&&r.diff<0).length,nv=L.filter(r=>r.diff==null).length;
  const word=k==='cost'?'cost':'selling price',b=(x,l,n)=>`<button data-cbk="${x}" class="${k===x?'on':''}" aria-pressed="${k===x}">${l} <i>${n}</i></button>`;
  const rows=L.map(r=>`<tr><td><strong>${esc(r.name)}</strong><br><span class="muted">${esc(r.sup)}</span></td><td class="mono">${esc(r.sku)}</td><td class="r mono">${r.was==null?'<span class="muted">not set</span>':mny(r.was)}</td><td class="r mono"><strong>${mny(r.now)}</strong></td><td class="r mono">${r.diff==null?'':gbp(r.diff)}</td><td class="r"><span class="${r.pct==null?'':r.pct>0?'cbu':'cbd'}" style="font-weight:700">${r.diff==null?'new value':pctS(r.pct)}</span></td></tr>`).join('');
  openOv(`<div class="ovh"><div><h2 style="margin:0">${k==='cost'?'Cost':'Price'} changes to make in CoreBridge</h2><p class="muted" style="margin:2px 0 0">Selected materials whose new ${word} differs from what CoreBridge holds now, biggest change first. ${up||dn||nv?`${up} go up, ${dn} come down${nv?`, ${nv} not set yet`:''}.`:''}</p></div><button class="btn sm" id="ovClose">Close</button></div>
@@ -996,7 +999,7 @@ function cbRowsText(kind,sep){const word=kind==='cost'?'Cost':'Selling price',q=
  const head=['Material','SKU','Supplier','CoreBridge now','New '+word.toLowerCase(),'Change','Change %'],L=cbChanges(kind);
  return[head].concat(L.map(r=>[r.name,r.sku,r.sup,r.was==null?'':r.was,r.now,r.diff==null?'':+r.diff.toFixed(4),r.pct==null?'':+r.pct.toFixed(1)])).map(r=>r.map(q).join(sep)).join('\n')}
 function cbCsv(){const kind=CB.dk,text=cbRowsText(kind,','),u=URL.createObjectURL(new Blob([text],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download=`corebridge-${kind}-changes-${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
-async function cbLoad(){if(CB.st==='loading'||!isAdmin())return;CB.st='loading';CB.msg='';CB.code='';CB.prog='';paintCbBar();
+async function cbLoad(){if(CB.st==='loading')return;const ctr=S.centre;CB.st='loading';CB.centre=ctr;CB.msg='';CB.code='';CB.prog='';paintCbBar();
  try{
   const j=await cbApi('/cb/materials');cbIndex(j.items||[]);CB.debug=j.debug||null;
   if(!j.hasPrices){/* the list call leaves prices out: read each material we actually need, a few at a time */
@@ -1005,9 +1008,11 @@ async function cbLoad(){if(CB.st==='loading'||!isAdmin())return;CB.st='loading';
    const worker=async()=>{while(i<need.length){const m=need[i++];await one(m);done++;CB.prog=`reading prices ${done}/${need.length}`;paintCbBar()}};
    await Promise.all([worker(),worker(),worker(),worker()]);CB.prog='';
   }
-  CB.st='ok';CB.at=Date.now()
+  CB.st='ok';CB.at=Date.now();CB.avail[ctr]=true
  }catch(e){CB.st='err';CB.msg=e.message||'Could not reach CoreBridge.';CB.code=e.code||''}
+ if(S.centre!==ctr){CB.st='idle';CB.centre=''}
  paintCbBar();if($('#sv'))svBody()}
+async function cbProbe(){const c=S.centre;if(CB.avail[c]!==undefined||isAdmin())return;try{const j=await cbApi('/cb/status');CB.avail[c]=!!j.configured}catch(e){CB.avail[c]=false}paintCbBar()}
 
 function svStatHTML(){const c=counts();
  if(c.req)return`<div class="rvs bad"><span class="ico">${ic('alert',20)}</span><div><b>${c.req} material${c.req===1?'':'s'} need${c.req===1?'s':''} a fix before you export</b><small>Something CoreBridge requires is blank, usually a cost or a COGS account. They are marked in red below.</small></div><button class="btn sm" data-tile="req">Show them</button></div>`;
@@ -1024,7 +1029,7 @@ function vSimple(){const v=$('#view');
  <div class="bulk" id="svBulk"></div>
  <div id="sv"></div>
  <div class="foot"><button class="btn" data-go="select">← Select materials</button><button class="btn pri" data-go="export">Export ${ic('arrow',16)}</button></div>`;
- svBody()}
+ svBody();cbProbe()}
 const cgOf=e=>(e.oc&&e.oc[25]!=null&&e.oc[25]!=='')?e.oc[25]:(e.r.cogs||'');
 function setCogs(it,v){const ov=OVR_SET(it.id);ov.cols=ov.cols||{};if(v)ov.cols[25]=v;else delete ov.cols[25];if(!Object.keys(ov.cols).length)delete ov.cols}
 const rsel=()=>S.rsel||(S.rsel={});
@@ -1043,7 +1048,7 @@ function svRows(skipCat){const f=S.rfilter,ru=S.runit||'all',q=(S.rq||'').trim()
  return selItems().filter(it=>{if(ru==='each'&&!isEach(it))return false;if(ru==='area'&&isEach(it))return false;const e=eff(it);
   if(!(f==='all'||(f==='req'&&e.req.length)||(f==='warn'&&!e.req.length&&e.warn.length)||(f==='ready'&&!e.req.length&&!e.warn.length)))return false;
   if(q&&!(e.name+' '+(e.code||'')+' '+it.supplier).toLowerCase().includes(q))return false;
-  if(S.rcb&&S.rcb!=='all'&&CB.st==='ok'){const c=cbCmp(e);if(!c||(S.rcb==='new'&&c.m)||(S.rcb==='cost'&&!(c.m&&c.cost&&!c.cost.same))||(S.rcb==='price'&&!(c.m&&c.price&&!c.price.same))||(S.rcb==='same'&&!(c.m&&!c.chg)))return false}
+  if(S.rcb&&S.rcb!=='all'&&cbOk()){const c=cbCmp(e);if(!c||(S.rcb==='new'&&c.m)||(S.rcb==='cost'&&!(c.m&&c.cost&&!c.cost.same))||(S.rcb==='price'&&!(c.m&&c.price&&!c.price.same))||(S.rcb==='same'&&!(c.m&&!c.chg)))return false}
   if(!skipCat&&cs.length&&!cs.includes(e.cat))return false;return true})}
 function svChips(){const el=$('#svChips');if(!el)return;const cnt={};svRows(true).forEach(it=>{const c=eff(it).cat;cnt[c]=(cnt[c]||0)+1});
  const ks=Object.keys(cnt).sort();S.rcats=(S.rcats||[]).filter(c=>cnt[c]);const tot=ks.reduce((a,k)=>a+cnt[k],0);
@@ -1058,11 +1063,11 @@ function svSelPaint(){const sel=rsel();
  $$('.rr').forEach(rr=>{const on=!!sel[rr.dataset.id],cb=$('[data-rsel]',rr);cb.checked=on;rr.classList.toggle('picked',on)});
  $$('.rg').forEach(g=>{const rs=$$('.rr',g),k=rs.filter(r=>sel[r.dataset.id]).length,cb=$('[data-rselg]',g);if(cb){const tot=svRows().filter(it=>eff(it).cat===g.dataset.cat).length;cb.checked=k>0&&k===tot;cb.indeterminate=k>0&&k<tot}});
  svBulk()}
-function svBody(){const el=$('#sv');if(!el)return;el.classList.toggle('cbon',CB.st==='ok');svChips();svBulk();const rows=svRows(),g={},cap=S.rcap||150;let shown=0;
+function svBody(){const el=$('#sv');if(!el)return;el.classList.toggle('cbon',cbOk());svChips();svBulk();const rows=svRows(),g={},cap=S.rcap||150;let shown=0;
  rows.forEach(it=>{const e=eff(it);(g[e.cat]=g[e.cat]||[]).push([it,e])});
  const keys=Object.keys(g).sort(),closed=S.rclosed||(S.rclosed={});let html='';
  for(const c of keys){const L=g[c],shut=!!closed[c],rl=rule(c);
-  let body='';if(!shut){const room=Math.max(0,cap-shown),part=L.slice(0,room);shown+=part.length;body=`<div class="rh"><span></span><span>Material</span><span>CoreBridge category</span><span>COGS account</span><span class="r">Cost</span><span>Markup</span><span>Selling price</span>${CB.st==='ok'?'<div class="cbh"><span><b>CoreBridge</b>cost</span><span><b>CoreBridge</b>price</span></div>':''}<span></span></div>`+part.map(x=>svRowHTML(x[0])).join('')+(part.length<L.length?`<div class="rmore muted">${L.length-part.length} more in ${esc(c)}. Use Show more below or filter to narrow down.</div>`:'')}
+  let body='';if(!shut){const room=Math.max(0,cap-shown),part=L.slice(0,room);shown+=part.length;body=`<div class="rh"><span></span><span>Material</span><span>CoreBridge category</span><span>COGS account</span><span class="r">Cost</span><span>Markup</span><span>Selling price</span>${cbOk()?'<div class="cbh"><span><b>CoreBridge</b>cost</span><span><b>CoreBridge</b>price</span></div>':''}<span></span></div>`+part.map(x=>svRowHTML(x[0])).join('')+(part.length<L.length?`<div class="rmore muted">${L.length-part.length} more in ${esc(c)}. Use Show more below or filter to narrow down.</div>`:'')}
   html+=`<section class="grp rg${shut?' shut':''}" data-cat="${esc(c)}"><header class="gh"><label class="famck" title="Select every material in ${esc(c)}"><input type="checkbox" data-rselg="${esc(c)}" aria-label="Select all in ${esc(c)}"><span class="box">${ic('check',14)}<i class="dash"></i></span></label><button class="gtog" data-rgtog="${esc(c)}" aria-expanded="${!shut}"><span class="chev">${ic('chev',16)}</span><b>${esc(c)}</b><span class="gc">${L.length} material${L.length===1?'':'s'} · target markup ${rl.target!=null?Math.round(rl.target)+'%':'–'}</span></button></header>${body}</section>`}
  if(!keys.length)html=`<div class="empty"><strong>Nothing in this view</strong>Try a different filter or search.</div>`;
  else if(shown<rows.length&&keys.some(c=>!closed[c]))html+=`<div class="row" style="justify-content:center;margin:6px 0 16px"><button class="btn" data-rmore="1">Show ${Math.min(150,rows.length-shown)} more <i style="font-style:normal;opacity:.7">(showing ${shown} of ${rows.length})</i></button></div>`;
@@ -1358,7 +1363,11 @@ document.addEventListener('click',e=>{
  if(t.id==='cbCsv'){cbCsv();return}
  if(t.id==='cbCopy'){const text=cbRowsText(CB.dk,'\t');const done=()=>toast('Copied. Paste it into a spreadsheet.'),fb=()=>{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(x){toast('Could not copy')}ta.remove()};try{navigator.clipboard.writeText(text).then(done,fb)}catch(x){fb()}return}
  if(t.dataset.rcb){S.rcb=t.dataset.rcb;S.rcap=150;paintCbBar();svBody();return}
- if(t.dataset.cbtest){cbTest();return}
+ if(t.dataset.cbconn){CB.rmc=null;cbForm(t.dataset.cbconn);return}
+ if(t.dataset.cbcancel){CB.fc=null;const w=$('#cbFormW');if(w)w.innerHTML='';return}
+ if(t.dataset.cbsave){cbSave();return}
+ if(t.dataset.cbtestc){cbTestC(t.dataset.cbtestc);return}
+ if(t.dataset.cbrm){cbRemove(t.dataset.cbrm);return}
  if(t.dataset.cbinspect){cbInspect();return}
  if(t.dataset.runit){S.runit=t.dataset.runit;refreshTiles();revBody();return}
  if(t.dataset.tile){S.rfilter=t.dataset.tile;refreshTiles();revBody();return}
@@ -1588,21 +1597,37 @@ document.addEventListener('submit',e=>{if(e.target.id==='loginForm'){e.preventDe
 /* ---------- CoreBridge material categories (settings) ---------- */
 function cbReset(){CBMEMO.clear();save()}
 async function cbConn(el){
- el.innerHTML=`<div class="panel stack"><h2 style="margin:0">CoreBridge connection</h2><p class="muted" style="margin:0">Lets admins compare the prices being exported with what is already in CoreBridge, live. It is read-only: the app can look materials up but never change or delete anything. The keys are stored on the server, never in this page or in the browser.</p><div id="cbConnSt" class="muted">Checking…</div><div class="row"><button class="btn" data-cbtest="1">Test connection</button></div><div class="panel stack" style="background:var(--soft)"><b>Look at one material</b><span class="muted">Type a SKU or part of a name to see every price and cost field CoreBridge holds for it. Useful for checking which field a price lives in.</span><div class="row"><input type="text" id="cbQ" placeholder="SKU or name" aria-label="SKU or name" style="max-width:300px"><button class="btn sm" data-cbinspect="1">Look up</button></div><div id="cbOut" class="muted"></div></div><details class="more"><summary>How to connect it</summary><ol class="muted" style="line-height:1.7"><li>In CoreBridge, open <b>Settings → API → API Keys</b> and create a key (or rotate the existing one). Copy the <b>subscription key</b> and the <b>authentication token</b>. They are only shown once.</li><li>In Cloudflare, open this site's Worker → <b>Settings → Variables and Secrets</b>.</li><li>Add two variables of type <b>Secret</b>: <code>CB_KEY</code> (the subscription key) and <code>CB_TOKEN</code> (the authentication token). Save and deploy.</li><li>Come back here and press <b>Test connection</b>.</li></ol><p class="muted">This site's Review prices page then shows a <b>Compare with CoreBridge</b> bar for admins. Each centre's CoreBridge account has its own keys, so this connection covers one CoreBridge account.</p></details></div>`;
- try{const j=await cbApi('/cb/status');const n=$('#cbConnSt');if(n)n.innerHTML=j.configured?'<span class="chip ok">Keys saved on the server</span> Press Test connection to check they work.':`<span class="chip warn">Not connected yet</span> The server cannot see: <b>${esc((j.missing||[]).join(' and '))}</b>. ${(j.similar&&j.similar.length)?'It does see: '+esc(j.similar.join(', '))+'.':'It sees no CoreBridge secrets at all.'} Follow the steps below.`}catch(e){const n=$('#cbConnSt');if(n)n.innerHTML=`<span class="chip bad">Unavailable</span> ${esc(e.message)}`}}
+ el.innerHTML=`<div class="panel stack"><h2 style="margin:0">CoreBridge connections</h2><p class="muted" style="margin:0">Each centre has its own CoreBridge account, so each centre gets its own pair of keys. With a centre connected, Compare on Review prices reads <b>that centre's</b> materials, so the comparison matches the file being exported. Connections are read-only: the app can look materials up but never change or delete anything in CoreBridge. Keys are checked with CoreBridge, then stored encrypted on the server. They are never shown again.</p><div id="cbEnc"></div><div id="cbTbl" class="muted">Loading…</div></div><div id="cbFormW"></div>
+ <div class="panel stack" style="margin-top:14px"><b>Look at one material</b><span class="muted">Type a SKU or part of a name to see every price and cost field CoreBridge holds for it.</span><div class="row"><select id="cbInspC" class="cell" aria-label="Centre" style="width:auto">${CENTRES.map(c=>`<option${c===S.centre?' selected':''}>${esc(c)}</option>`).join('')}</select><input type="text" id="cbQ" placeholder="SKU or name" aria-label="SKU or name" style="max-width:300px"><button class="btn sm" data-cbinspect="1">Look up</button></div><div id="cbOut" class="muted"></div></div>
+ <details class="more" style="margin-top:14px"><summary>How to get a centre's keys</summary><ol class="muted" style="line-height:1.7"><li>Sign in to that centre's CoreBridge account (the account whose materials you want to compare with).</li><li>Open <b>Settings → API → API Keys</b> and create a key, or rotate the existing one. Copy the <b>subscription key</b> and the <b>authentication token</b>. They are only shown once.</li><li>Back here, press <b>Connect</b> next to the centre, paste both and press <b>Save and test</b>. Keys CoreBridge does not accept are not saved.</li></ol><p class="muted">API access depends on the centre's CoreBridge package. If a centre has no API access, it keeps using the Excel export on its own.</p></details>`;
+ await cbConnPaint()}
+async function cbConnPaint(){const t=$('#cbTbl');if(!t)return;let j;
+ try{j=await cbApi('/cb/connections')}catch(e){t.innerHTML=`<span class="chip bad">Unavailable</span> ${esc(e.message)}`;return}
+ CB.conns={};(j.connections||[]).forEach(c=>{CB.conns[c.centre]=c;CB.avail[c.centre]=true});
+ const enc=$('#cbEnc');if(enc)enc.innerHTML=j.encReady?'':`<div class="rvs warn" style="margin:0"><span class="ico">${ic('alert',20)}</span><div><b>One-off setup needed before keys can be saved</b><small>Make an encryption key: open Terminal on a Mac and run <code>openssl rand -base64 32</code>, then copy the result. In Cloudflare open this Worker → Settings → Variables and secrets → <b>Add variable</b>, type <b>Secret</b>, name <code>CB_ENC_KEY</code>, paste it and deploy. Keep a copy somewhere safe: without it, saved keys cannot be unlocked and each centre would need connecting again.</small></div></div>`;
+ t.innerHTML=`<div class="tw"><table><thead><tr><th>Centre</th><th>CoreBridge</th><th>Last saved</th><th></th></tr></thead><tbody>${CENTRES.map(c=>{const x=CB.conns[c],r=CB.tests[c];
+  return`<tr><td><strong>${esc(c)}</strong></td><td>${x?`<span class="chip ok">Connected</span> <span class="muted mono">key …${esc(x.hint||'')}</span>`:'<span class="chip none">Not connected</span>'}${r?`<div class="muted" style="margin-top:4px">${r}</div>`:''}</td><td class="muted">${x&&x.updated_at?when(x.updated_at):''}</td><td><div class="row" style="flex-wrap:nowrap;gap:6px;justify-content:flex-end"><button class="btn sm${x?'':' pri'}" data-cbconn="${esc(c)}">${x?'Replace keys':'Connect'}</button>${x?`<button class="btn sm" data-cbtestc="${esc(c)}">Test</button><button class="btn sm" data-cbrm="${esc(c)}">${CB.rmc===c?'Really remove?':'Remove'}</button>`:''}</div></td></tr>`}).join('')}</tbody></table></div>`}
+function cbForm(c){const w=$('#cbFormW');if(!w)return;CB.fc=c;
+ w.innerHTML=`<div class="panel stack" style="margin-top:14px"><h2 style="margin:0">Connect ${esc(c)}</h2><p class="muted" style="margin:0">Paste the two values from ${esc(c)}'s CoreBridge (Settings → API → API Keys). They are tested first and only saved if CoreBridge accepts them.</p><div class="grid2"><div class="fld"><label for="cbKeyIn">Subscription key</label><input type="password" id="cbKeyIn" autocomplete="off" spellcheck="false" placeholder="Ocp-Apim-Subscription-Key"></div><div class="fld"><label for="cbTokIn">Authentication token</label><input type="password" id="cbTokIn" autocomplete="off" spellcheck="false" placeholder="Authentication-Token"></div></div><div class="row"><button class="btn pri" data-cbsave="1">Save and test</button><button class="btn" data-cbcancel="1">Cancel</button><span id="cbFormMsg" class="muted"></span></div></div>`;
+ const k=$('#cbKeyIn');if(k){k.focus();w.scrollIntoView({block:'nearest'})}}
+async function cbSave(){const c=CB.fc,k=($('#cbKeyIn')||{}).value||'',t=($('#cbTokIn')||{}).value||'',m=$('#cbFormMsg');if(!c)return;if(!k.trim()||!t.trim()){if(m)m.textContent='Paste both values.';return}
+ if(m)m.textContent='Checking with CoreBridge…';
+ try{const j=await cbApi('/cb/connection',{method:'POST',centre:c,body:{key:k,token:t}});$('#cbFormW').innerHTML='';CB.fc=null;CB.tests[c]=`Saved. CoreBridge returned ${j.total} active material${j.total===1?'':'s'}.`;CB.avail[c]=true;if(CB.centre===c){CB.st='idle';CB.centre=''}toast(c+' connected to CoreBridge');await cbConnPaint()}
+ catch(e){if(m)m.textContent=e.message||'Could not save.'}}
+async function cbTestC(c){CB.tests[c]='Testing…';await cbConnPaint();
+ try{const j=await cbApi('/cb/materials',{centre:c});CB.tests[c]=`Working. CoreBridge returned ${j.total} active material${j.total===1?'':'s'}.`}catch(e){CB.tests[c]='Not working: '+esc(e.message)}await cbConnPaint()}
+async function cbRemove(c){if(CB.rmc!==c){CB.rmc=c;await cbConnPaint();return}CB.rmc=null;
+ try{await cbApi('/cb/connection',{method:'DELETE',centre:c});delete CB.conns[c];CB.avail[c]=false;delete CB.tests[c];if(CB.centre===c){CB.st='idle';CB.centre=''}toast(c+' disconnected from CoreBridge')}catch(e){toast(e.message||'Could not remove')}await cbConnPaint()}
 async function cbInspect(){const out=$('#cbOut'),q=(($('#cbQ')||{}).value||'').trim().toLowerCase();if(!out)return;if(!q){out.textContent='Type a SKU or part of a name first.';return}
  out.textContent='Looking…';
- try{const j=await cbApi('/cb/materials');const hit=(j.items||[]).filter(m=>String(m.sku||'').toLowerCase()===q).concat((j.items||[]).filter(m=>String(m.name||'').toLowerCase().includes(q)))[0];
+ const ic0=(($('#cbInspC')||{}).value)||S.centre;try{const j=await cbApi('/cb/materials',{centre:ic0});const hit=(j.items||[]).filter(m=>String(m.sku||'').toLowerCase()===q).concat((j.items||[]).filter(m=>String(m.name||'').toLowerCase().includes(q)))[0];
   if(!hit){out.textContent=`Nothing in CoreBridge matches "${q}" (${j.total} materials checked${j.debug?`: ${j.debug.withSku} with a SKU, ${j.debug.withName} with a name, from the ${j.debug.source}; fields on each: ${(j.debug.keys||[]).join(', ')}`:''}).`;return}
-  const r=await cbApi('/cb/raw?id='+hit.id),flat=[];
+  const r=await cbApi('/cb/raw?id='+hit.id,{centre:ic0}),flat=[];
   const walk=(o,pre)=>{Object.keys(o||{}).forEach(k=>{const v=o[k],key=pre?pre+'.'+k:k;if(v&&typeof v==='object'&&!Array.isArray(v))walk(v,key);else if(Array.isArray(v)){if(v.length)flat.push([key,JSON.stringify(v).slice(0,160)])}else if(v!==null&&v!==''&&v!==false)flat.push([key,String(v)])})};
   walk(r.item,'');
   const hot=/price|cost|rrp|retail|markup|margin|rate/i;flat.sort((a,b)=>hot.test(b[0])-hot.test(a[0]));
   out.innerHTML=`<div style="margin:6px 0"><b>${esc(hit.name)}</b> · SKU ${esc(hit.sku||'(none)')} · id ${hit.id}</div><div class="tw"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>${flat.map(([k,v])=>`<tr${hot.test(k)?' style="background:var(--accent-soft)"':''}><td class="mono">${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div><p class="muted" style="margin:6px 0 0">Highlighted rows look like prices or costs. Empty fields are left out.</p>`}
  catch(e){out.textContent=e.message||'Could not look that up.'}}
-async function cbTest(){const n=$('#cbConnSt');if(n)n.innerHTML='Testing…';
- try{const j=await cbApi('/cb/materials');const n2=$('#cbConnSt');if(n2)n2.innerHTML=`<span class="chip ok">Connected</span> CoreBridge returned ${j.total} active material${j.total===1?'':'s'}${j.hasPrices?'.':'. Prices are read one material at a time.'}`}
- catch(e){const n2=$('#cbConnSt');if(n2)n2.innerHTML=`<span class="chip bad">Not working</span> ${esc(e.message)}`}}
 function cbSettings(el){
  const sups=[...new Set(S.lists.map(l=>l.supplier))].sort(),pcs=Object.keys(S.rules),used=S.cbrules.map(()=>0);
  S.lists.forEach(l=>l.items.forEach(it=>{const i=S.cbrules.findIndex(r=>cbMatch(r,it,it.cat));if(i>=0)used[i]++}));
@@ -1653,7 +1678,7 @@ async function removeCentre(c){
  CENTRES.splice(CENTRES.indexOf(c),1);delete S.crules[c];if(S.centre===c)S.centre=CENTRES[0];save();render();toast('Removed '+c)}
 function vSettings(){
  if(!isAdmin()){S.tab='lists';render();return}
- const tabs=(REMOTE?[['users','Users']]:[]).concat([['pricelists','Pricelists'],['cbcats','CoreBridge categories'],['corebridge','CoreBridge connection'],['general','General']]);
+ const tabs=(REMOTE?[['users','Users']]:[]).concat([['pricelists','Pricelists'],['cbcats','CoreBridge categories'],['corebridge','CoreBridge connections'],['general','General']]);
  if(!tabs.some(t=>t[0]===S.setTab))S.setTab=REMOTE?'users':'pricelists';
  $('#view').innerHTML=head('Settings','Manage people, every pricelist across the network, and network-wide settings.')+`<div class="stack"><div><div class="seg" role="group" aria-label="Settings section">${tabs.map(([k,l])=>`<button data-settab="${k}" class="${S.setTab===k?'on':''}">${l}</button>`).join('')}</div></div><div id="setBody"></div></div>`;
  const el=$('#setBody');
