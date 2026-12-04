@@ -158,22 +158,20 @@ td.r,th.r{text-align:right}
  .wsv .toolbar .chip2{border:0;background:transparent;border-radius:8px;justify-content:space-between;width:100%;padding:6px 9px;white-space:normal;text-align:left;box-shadow:none;font-size:13px}
  .wsv .toolbar .chip2:hover{background:var(--soft)}
  .wsv .toolbar .chip2.on{background:var(--accent);color:var(--accent-ink);font-weight:700}
- .wsv .mainlist{display:flex;flex-direction:column;min-height:0;height:100%}
- .wsv .rbar{position:static;margin:0 0 10px;flex:none}
- .wsv #selList{flex:1;min-height:0;overflow-y:auto;padding-right:4px;scrollbar-width:thin;display:flex;flex-direction:column;gap:14px}
+ .wsv .mainlist{min-height:0;height:100%;overflow-y:auto;padding-right:4px;scrollbar-width:thin}
+ .wsv #selList{display:flex;flex-direction:column;gap:14px}
  .wsv #selList>.grp{flex:none}
- .wsv .gh{top:0}
  .wsv .actionbar{position:static;margin-top:14px}
  .wsv .basket{position:static;height:100%;max-height:none;box-sizing:border-box;min-height:0}
 }
 @media (min-width:1181px){.wsv .split{grid-template-columns:232px minmax(0,1fr) 290px}}
-.rbar{position:sticky;top:78px;z-index:4;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin:14px 0 10px;padding:8px 10px 8px 14px;min-height:40px;box-sizing:border-box;color:var(--ink);font-size:13px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.rbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin:0 2px 10px;color:var(--muted);font-size:13px}
 .rbar b{color:var(--ink)}
 #selList{display:flex;flex-direction:column;gap:14px;margin-top:10px}
 .grp{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;overflow:clip;box-shadow:var(--shadow)}
-.gh{position:sticky;top:124px;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;background:color-mix(in srgb,var(--accent) 20%,var(--surface));border-bottom:1px solid var(--accent);border-left:4px solid var(--accent);box-shadow:0 6px 14px rgba(0,0,0,.28)}
-.gh b{font-family:var(--f-head);font-size:15.5px;margin-right:10px;color:var(--accent2)}
-.gh .gc{color:var(--ink);opacity:.8;font-size:12.5px}
+.gh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;background:var(--soft);border-bottom:1px solid var(--line)}
+.gh b{font-family:var(--f-head);font-size:15px;margin-right:10px}
+.gh .gc{color:var(--muted);font-size:12.5px}
 .it{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s}
 .it:last-child{border-bottom:0}
 .it:hover{background:var(--soft)}
@@ -276,7 +274,6 @@ td.rbc{background:var(--bad-bg);color:var(--bad);font-weight:600}
   .actionbar .btn.pri{border-color:var(--accent)}
 }
 @media (max-width:899px){
-  .rbar{top:8px}.gh{top:56px}
   .app{grid-template-columns:minmax(0,1fr);gap:12px}
   .side{position:static;flex-direction:row;align-items:center;justify-content:space-between;min-height:0;padding:10px 12px;border-radius:16px}
   .side .nav,.side .side-foot{display:none}
@@ -769,7 +766,7 @@ function selBody(){
   list.map(i=>{const on=!!sel[i.id],ut=unitTag(i);return`<label class="it${on?' on':''}"><input type="checkbox" data-pick="${esc(i.id)}"${on?' checked':''}><span class="box">${ic('check',14)}</span><span class="it-main"><b>${esc(i.name)}</b><small>${esc(i.code||'no code')} · ${sizeLabel(i)}${i.supplier?` · ${esc(i.supplier)}`:''}${i.src?` · ${esc(i.src)}`:''}</small>${i.desc?`<span class="ds" title="${esc(i.desc)}">${esc(i.desc)}</span>`:''}</span><span class="it-price">${i.cost!=null?`£${fmt(i.cost)}<small>${isEach(i)?'each':'per m²'}</small>`:'<span class="tag warn">No price</span>'}</span></label>`}).join('')+`</section>`}
  if(!rows.length)html=`<div class="empty"><strong>Nothing matches</strong>Try a different search or clear the filters.</div>`;
  else if(rows.length>n)html+=`<p class="muted">Showing the first ${cap} of ${rows.length}. Narrow the search to see the rest.</p>`;
- lastPick=null;$('#selList').innerHTML=html;$('#selList').scrollTop=0;
+ lastPick=null;$('#selList').innerHTML=html;{const ml=$('.mainlist');if(ml)ml.scrollTop=0}
  $('#rbar').innerHTML=`<span><b>${rows.length}</b> material${rows.length===1?'':'s'} shown</span><span class="row"><button class="btn sm" data-allshown="1">Select all shown</button><button class="btn sm" data-noneshown="1">Clear shown</button></span>`;
  refreshSelMeta()}
 function refreshSelMeta(){
