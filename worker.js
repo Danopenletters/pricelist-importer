@@ -16,12 +16,15 @@
  *   DELETE /cb/connection?centre=X         -> remove a centre's keys (admin)
  *   GET    /cb/materials?centre=X          -> { items, total, hasPrices, debug }
  *   GET    /cb/material?centre=X&id=123    -> { item }
+ *   GET    /cb/assemblies?centre=X          -> product names (admin, read-only)
+ *   GET    /cb/assembly?centre=X&id=123    -> raw product + member list (admin)
  *   GET    /cb/raw?centre=X&id=123         -> { item } the whole record (admin tool for finding fields)
  *
  * Nothing but GET is ever sent to CoreBridge, so nothing in CoreBridge can be created, changed or deleted from here.
  * POST and DELETE only touch our own cb_connections table. Everything else is served from the static assets. */
 
 const UPSTREAM = 'https://developer-api.corebridge.net/api/v1/api/materialpart';
+const ASSEMBLY = 'https://developer-api.corebridge.net/api/v1/api/assemblypart';
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
 const reply = (obj, status = 200, extra = {}) => new Response(JSON.stringify(obj), { status, headers: { ...JSON_HEADERS, ...extra } });
 
@@ -92,9 +95,9 @@ function slim(m) {
 }
 const asList = j => Array.isArray(j) ? j : (j && (j.data || j.items || j.value || j.results || j.materials)) || [];
 
-async function upstream(creds, path, query) {
+async function upstream(creds, path, query, base) {
   let r;
-  try { r = await fetch(UPSTREAM + path + (query || ''), { method: 'GET', headers: { 'Ocp-Apim-Subscription-Key': creds.k, authorization: 'Bearer ' + creds.t, accept: 'application/json' } }); }
+  try { r = await fetch((base || UPSTREAM) + path + (query || ''), { method: 'GET', headers: { 'Ocp-Apim-Subscription-Key': creds.k, authorization: 'Bearer ' + creds.t, accept: 'application/json' } }); }
   catch (e) { return { error: reply({ error: 'Could not reach CoreBridge.' }, 502) }; }
   if (r.status === 429) return { error: reply({ error: 'CoreBridge is rate limiting requests. Try again in a moment.', retry: true }, 429, { 'retry-after': r.headers.get('retry-after') || '10' }) };
   if (r.status === 401 || r.status === 403) return { error: reply({ error: 'CoreBridge did not accept these keys. Check them, or create a new key pair in CoreBridge.', code: 'rejected' }, 502) };
@@ -192,6 +195,23 @@ export default {
       const r = await upstream(creds, '/' + id, '');
       if (r.error) return r.error;
       return reply({ item: path === '/cb/raw' ? r.json : slim(r.json || {}) });
+    }
+    /* products (assemblies): read-only look at what CoreBridge really sends, so a product view can be built on it */
+    if (path === '/cb/assemblies') {
+      if (!who.admin) return reply({ error: 'Only network admins can use this.' }, 403);
+      const r = await upstream(creds, '/simplelist', '?isactive=true', ASSEMBLY);
+      if (r.error) return r.error;
+      const items = asList(r.json).map(slim);
+      return reply({ items, total: items.length, keys: Object.keys(asList(r.json)[0] || {}).slice(0, 30) });
+    }
+    if (path === '/cb/assembly') {
+      if (!who.admin) return reply({ error: 'Only network admins can use this.' }, 403);
+      const id = url.searchParams.get('id') || '';
+      if (!/^\d{1,12}$/.test(id)) return reply({ error: 'Bad id.' }, 400);
+      const a = await upstream(creds, '/' + id, '', ASSEMBLY);
+      if (a.error) return a.error;
+      const m = await upstream(creds, '/' + id + '/memberlist', '', ASSEMBLY);
+      return reply({ item: a.json, members: m.error ? null : m.json, membersError: m.error ? 'The member list did not load.' : '' });
     }
     return reply({ error: 'Unknown CoreBridge route.' }, 404);
   },

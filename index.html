@@ -1369,6 +1369,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.cbtestc){cbTestC(t.dataset.cbtestc);return}
  if(t.dataset.cbrm){cbRemove(t.dataset.cbrm);return}
  if(t.dataset.cbinspect){cbInspect();return}
+ if(t.dataset.cbpinspect){cbPInspect();return}
  if(t.dataset.runit){S.runit=t.dataset.runit;refreshTiles();revBody();return}
  if(t.dataset.tile){S.rfilter=t.dataset.tile;refreshTiles();revBody();return}
  if(t.dataset.drop){delete S.sel[S.centre][t.dataset.drop];save();if(!selItems().length){render();return}revBody();refreshTiles();return}
@@ -1599,6 +1600,7 @@ function cbReset(){CBMEMO.clear();save()}
 async function cbConn(el){
  el.innerHTML=`<div class="panel stack"><h2 style="margin:0">CoreBridge connections</h2><p class="muted" style="margin:0">Each centre has its own CoreBridge account, so each centre gets its own pair of keys. With a centre connected, Compare on Review prices reads <b>that centre's</b> materials, so the comparison matches the file being exported. Connections are read-only: the app can look materials up but never change or delete anything in CoreBridge. Keys are checked with CoreBridge, then stored encrypted on the server. They are never shown again.</p><div id="cbEnc"></div><div id="cbTbl" class="muted">Loading…</div></div><div id="cbFormW"></div>
  <div class="panel stack" style="margin-top:14px"><b>Look at one material</b><span class="muted">Type a SKU or part of a name to see every price and cost field CoreBridge holds for it.</span><div class="row"><select id="cbInspC" class="cell" aria-label="Centre" style="width:auto">${CENTRES.map(c=>`<option${c===S.centre?' selected':''}>${esc(c)}</option>`).join('')}</select><input type="text" id="cbQ" placeholder="SKU or name" aria-label="SKU or name" style="max-width:300px"><button class="btn sm" data-cbinspect="1">Look up</button></div><div id="cbOut" class="muted"></div></div>
+ <div class="panel stack" style="margin-top:14px"><b>Look at one product</b><span class="muted">Type part of a product name (e.g. a printed vinyl + laminate product) to see what CoreBridge holds for it and what it is made of. Read-only.</span><div class="row"><input type="text" id="cbPQ" placeholder="Product name" aria-label="Product name" style="max-width:300px"><button class="btn sm" data-cbpinspect="1">Look up</button></div><div id="cbPOut" class="muted"></div></div>
  <details class="more" style="margin-top:14px"><summary>How to get a centre's keys</summary><ol class="muted" style="line-height:1.7"><li>Sign in to that centre's CoreBridge account (the account whose materials you want to compare with).</li><li>Open <b>Settings → API → API Keys</b> and create a key, or rotate the existing one. Copy the <b>subscription key</b> and the <b>authentication token</b>. They are only shown once.</li><li>Back here, press <b>Connect</b> next to the centre, paste both and press <b>Save and test</b>. Keys CoreBridge does not accept are not saved.</li></ol><p class="muted">API access depends on the centre's CoreBridge package. If a centre has no API access, it keeps using the Excel export on its own.</p></details>`;
  await cbConnPaint()}
 async function cbConnPaint(){const t=$('#cbTbl');if(!t)return;let j;
@@ -1627,6 +1629,16 @@ async function cbInspect(){const out=$('#cbOut'),q=(($('#cbQ')||{}).value||'').t
   walk(r.item,'');
   const hot=/price|cost|rrp|retail|markup|margin|rate/i;flat.sort((a,b)=>hot.test(b[0])-hot.test(a[0]));
   out.innerHTML=`<div style="margin:6px 0"><b>${esc(hit.name)}</b> · SKU ${esc(hit.sku||'(none)')} · id ${hit.id}</div><div class="tw"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>${flat.map(([k,v])=>`<tr${hot.test(k)?' style="background:var(--accent-soft)"':''}><td class="mono">${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div><p class="muted" style="margin:6px 0 0">Highlighted rows look like prices or costs. Empty fields are left out.</p>`}
+ catch(e){out.textContent=e.message||'Could not look that up.'}}
+async function cbPInspect(){const out=$('#cbPOut'),q=(($('#cbPQ')||{}).value||'').trim().toLowerCase(),c=(($('#cbInspC')||{}).value)||S.centre;if(!out)return;if(!q){out.textContent='Type part of a product name first.';return}
+ out.textContent='Looking…';
+ try{const j=await cbApi('/cb/assemblies',{centre:c}),all=j.items||[],hits=all.filter(m=>String(m.name||'').toLowerCase().includes(q)||String(m.sku||'').toLowerCase()===q);
+  if(!hits.length){out.textContent=`No product matches "${q}" (${j.total} products checked; fields on each: ${(j.keys||[]).join(', ')}).`;return}
+  const hit=hits[0],r=await cbApi('/cb/assembly?id='+hit.id,{centre:c});
+  const flat=(o)=>{const f=[],walk=(o,pre)=>{Object.keys(o||{}).forEach(k=>{const v=o[k],key=pre?pre+'.'+k:k;if(v&&typeof v==='object'&&!Array.isArray(v))walk(v,key);else if(Array.isArray(v)){if(v.length)f.push([key,JSON.stringify(v).slice(0,300)])}else if(v!==null&&v!==''&&v!==false)f.push([key,String(v)])})};walk(o,'');return f};
+  const hot=/price|cost|qty|quantity|unit|material|part|rate|markup/i,tbl=a=>`<div class="tw"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>${a.map(([k,v])=>`<tr${hot.test(k)?' style="background:var(--accent-soft)"':''}><td class="mono">${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>`;
+  const others=hits.length>1?`<p class="muted" style="margin:6px 0">${hits.length} products match; showing the first. Others: ${hits.slice(1,8).map(h=>esc(h.name)).join(' · ')}${hits.length>8?' …':''}. Type more of the name to narrow it.</p>`:'';
+  out.innerHTML=`<div style="margin:6px 0"><b>${esc(hit.name)}</b> · id ${hit.id}</div>${others}<b>Product record</b>${tbl(flat(r.item))}<div style="margin-top:10px"><b>Member list</b></div>${r.members==null?`<p class="muted">${esc(r.membersError||'No member list returned.')}</p>`:tbl(flat(r.members))}`}
  catch(e){out.textContent=e.message||'Could not look that up.'}}
 function cbSettings(el){
  const sups=[...new Set(S.lists.map(l=>l.supplier))].sort(),pcs=Object.keys(S.rules),used=S.cbrules.map(()=>0);
