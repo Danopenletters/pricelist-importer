@@ -739,15 +739,15 @@ const unitTag=i=>i.pack==='roll'?'roll':i.pack==='per lm'?'per lm':isEach(i)?'ea
 /* ---------- shell ---------- */
 const NAV=[['lists','Pricelists','upload'],['select','Select materials','list'],['review','Review prices','tag'],['export','Export','export'],['rules','Markup rules','sliders']];
 function renderNav(){
- const NV=isAdmin()?NAV.concat([['products','Products','layers'],['settings','Settings','gear']]):NAV;
+ const NV=isAdmin()?NAV.concat([['settings','Settings','gear']]):NAV;
  const items=selItems(),n=items.length,bad=items.filter(i=>eff(i).req.length).length;
  const badge=k=>k==='select'&&n?`<span class="bd">${n}</span>`:k==='review'&&bad?`<span class="bd red" title="Rows with required blanks">${bad}</span>`:k==='review'&&n?`<span class="bd">${n}</span>`:'';
  $('#nav').innerHTML=NV.map(([k,l,i])=>`${k==='rules'?'<div class="sep"></div>':''}<button class="nv" data-tab="${k}"${S.tab===k?' aria-current="page"':''}>${ic(i,19)}${l}${badge(k)}</button>`).join('');
  $('#bnav').innerHTML=NV.map(([k,l,i])=>`<button class="bn" data-tab="${k}"${S.tab===k?' aria-current="page"':''}>${ic(i,21)}${l.replace('Select materials','Select').replace('Review prices','Review').replace('Markup rules','Rules')}${badge(k)}</button>`).join('')}
 function render(){closeMenu();renderNav();{const vv=$('#view');if(vv)vv.classList.remove('wsv')}
  const CL=myCentres();$('#centreSel').innerHTML=CL.map(c=>`<option${c===S.centre?' selected':''}>${c}</option>`).join('');$('#centreSel').disabled=CL.length<2;renderAcct();
- ({lists:vLists,select:vSelect,review:vReview,export:vExport,rules:vRules,products:vProducts,settings:vSettings})[S.tab]();{const m=$('.main');if(m)m.classList.toggle('wide',S.tab==='review'&&!!selItems().length)}fitReview()}
-const EYE={'Pricelists':'Step 1 · Upload','Select materials':'Step 2 · Select','Review prices':'Step 3 · Review','Export':'Step 4 · Export','Markup rules':'Markup','Products':'Check'};
+ ({lists:vLists,select:vSelect,review:vReview,export:vExport,rules:vRules,settings:vSettings})[S.tab]();{const m=$('.main');if(m)m.classList.toggle('wide',S.tab==='review'&&!!selItems().length)}fitReview()}
+const EYE={'Pricelists':'Step 1 · Upload','Select materials':'Step 2 · Select','Review prices':'Step 3 · Review','Export':'Step 4 · Export','Markup rules':'Markup'};
 const head=(t,sub,act)=>`<div class="mhead"><div>${EYE[t]?`<div class="eyebrow">${EYE[t]}</div>`:''}<h1>${t}</h1><p class="sub">${sub}</p></div><div class="row">${act||''}</div></div>`;
 
 /* ---------- pricelists ---------- */
@@ -1375,9 +1375,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.cbrm){cbRemove(t.dataset.cbrm);return}
  if(t.dataset.cbinspect){cbInspect();return}
  if(t.dataset.cbpinspect){cbPInspect();return}
- if(t.dataset.cbscan){cbScan();return}
  if(t.dataset.spsave){spSave();return}
- if(t.dataset.cbaffect){cbAffect();return}
  if(t.dataset.cbpjson&&CB.lastProd){const p=CB.lastProd,bl=new Blob([JSON.stringify({product:p.item},null,1)],{type:'application/json'}),u=URL.createObjectURL(bl),el=document.createElement('a');el.href=u;el.download='corebridge-product-'+p.id+'.json';document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return}
  if(t.dataset.runit){S.runit=t.dataset.runit;refreshTiles();revBody();return}
  if(t.dataset.tile){S.rfilter=t.dataset.tile;refreshTiles();revBody();return}
@@ -1441,9 +1439,6 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='fOnly'){S.filt.only=t.checked;selBody();return}
  if(t.id==='fPriced'){S.filt.priced=t.checked;selBody();return}
  if(t.id==='oHidden'||t.id==='oHeader'||t.id==='oIncomplete'){S.opts[t.id==='oHidden'?'hidden':t.id==='oHeader'?'header':'incomplete']=t.checked;save();vExport();return}
- if(t.id==='prodAll'){PR.all=t.checked;vProducts();return}
- if(t.id==='prodMods'){PR.mods=t.checked;vProducts();return}
- if(t.id==='prodSel'){PR.sel=t.value;vProducts();return}
  if(t.id==='tolg'||t.id==='tola'){const v=num(t.value);if(v!=null){S.tol[t.id==='tolg'?'g':'a']=v;save()}return}
  if(t.id==='eachType'||t.id==='eachUnit'){S.each[t.id==='eachType'?'type':'unit']=t.value.trim();save();return}
  if(t.dataset.rule){const k=t.dataset.cat,f=t.dataset.rule,g=S.rules[k];let v=f==='target'?num(t.value):f==='fixed'?(t.value==='fixed'):t.value;
@@ -1613,7 +1608,6 @@ async function cbConn(el){
  el.innerHTML=`<div class="panel stack"><h2 style="margin:0">CoreBridge connections</h2><p class="muted" style="margin:0">Each centre has its own CoreBridge account, so each centre gets its own pair of keys. With a centre connected, Compare on Review prices reads <b>that centre's</b> materials, so the comparison matches the file being exported. Connections are read-only: the app can look materials up but never change or delete anything in CoreBridge. Keys are checked with CoreBridge, then stored encrypted on the server. They are never shown again.</p><div id="cbEnc"></div><div id="cbTbl" class="muted">Loading…</div></div><div id="cbFormW"></div>
  <div class="panel stack" style="margin-top:14px"><b>Look at one material</b><span class="muted">Type a SKU or part of a name to see every price and cost field CoreBridge holds for it.</span><div class="row"><select id="cbInspC" class="cell" aria-label="Centre" style="width:auto">${CENTRES.map(c=>`<option${c===S.centre?' selected':''}>${esc(c)}</option>`).join('')}</select><input type="text" id="cbQ" placeholder="SKU or name" aria-label="SKU or name" style="max-width:300px"><button class="btn sm" data-cbinspect="1">Look up</button></div><div id="cbOut" class="muted"></div></div>
  <div class="panel stack" style="margin-top:14px"><b>Look at one product</b><span class="muted">Type part of a product name (e.g. a printed vinyl + laminate product) to see what CoreBridge holds for it and what it is made of. Read-only.</span><div class="row"><input type="text" id="cbPQ" placeholder="Product name" aria-label="Product name" style="max-width:300px"><button class="btn sm" data-cbpinspect="1">Look up</button></div><div id="cbPOut" class="muted"></div></div>
- <div class="panel stack" style="margin-top:14px"><b>Which products can a material affect?</b><span class="muted">Products let a quoter pick from material categories, so a material's cost reaches every product that offers its category. Scan the products once (it takes a minute or two and is saved in this browser), then look up any material.</span><div class="row"><button class="btn sm" data-cbscan="1">Scan products</button><span id="cbScanMsg" class="muted">${(()=>{try{const x=JSON.parse(localStorage.getItem('cb-prodcats-'+S.centre)||'null');return x?x.products.length+' products scanned '+new Date(x.at).toLocaleDateString('en-GB'):'Not scanned yet'}catch(e){return'Not scanned yet'}})()}</span></div><div class="row"><input type="text" id="cbAQ" placeholder="Material SKU or name" aria-label="Material SKU or name" style="max-width:300px"><button class="btn sm" data-cbaffect="1">Find products</button></div><div id="cbAOut" class="muted"></div></div>
  <div class="panel stack" style="margin-top:14px"><b>Starter pack for a new franchise</b><span class="muted">Save this network's markup rules, categories, COGS accounts and settings as a file. A new franchise loads it once and starts with the recommended setup. It holds no prices, supplier lists or keys.</span><div class="row"><button class="btn sm" data-spsave="1">Save starter pack</button><label class="btn sm" style="cursor:pointer">Load a starter pack<input type="file" id="spLoad" accept=".json" hidden></label></div></div>
  <details class="more" style="margin-top:14px"><summary>How to get a centre's keys</summary><ol class="muted" style="line-height:1.7"><li>Sign in to that centre's CoreBridge account (the account whose materials you want to compare with).</li><li>Open <b>Settings → API → API Keys</b> and create a key, or rotate the existing one. Copy the <b>subscription key</b> and the <b>authentication token</b>. They are only shown once.</li><li>Back here, press <b>Connect</b> next to the centre, paste both and press <b>Save and test</b>. Keys CoreBridge does not accept are not saved.</li></ol><p class="muted">API access depends on the centre's CoreBridge package. If a centre has no API access, it keeps using the Excel export on its own.</p></details>`;
  await cbConnPaint()}
@@ -1649,35 +1643,6 @@ function spSave(){const o={app:'pricelist-importer-starter',v:1,at:Date.now()};S
  const bl=new Blob([JSON.stringify(o,null,1)],{type:'application/json'}),u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download='starter-pack.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Starter pack saved')}
 async function spLoad(f){try{const o=JSON.parse(await f.text());if(o.app!=='pricelist-importer-starter')throw 0;SP_KEYS.forEach(k=>{if(o[k]!==undefined)S[k]=o[k]});save();render();toast('Starter pack loaded: rules and settings updated')}catch(e){toast('That does not look like a starter pack file')}}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='spLoad'&&e.target.files[0])spLoad(e.target.files[0])});
-const cbPC=c=>{try{return JSON.parse(localStorage.getItem('cb-prodcats-'+c)||'null')}catch(e){return null}};
-async function cbScan(){const m=$('#cbScanMsg'),c=(($('#cbInspC')||{}).value)||S.centre;if(!m)return;m.textContent='Reading the product list…';
- const sleep=ms=>new Promise(r=>setTimeout(r,ms));
- try{const l=await cbApi('/cb/assemblies',{centre:c});
-  /* skip anything the list already tells us is a modifier or hidden option; the rest are checked from their own record */
-  const known=l.items||[],ids=known.filter(x=>x.active!==false&&!(x.atype!=null&&Number(x.atype)!==0)&&!x.hide).map(x=>x.id);
-  const old=cbPC(c),have=new Map(((old&&old.partial)?old.products:[]).map(x=>[String(x.id),x])),out=[...have.values()];
-  const todo=ids.filter(id=>!have.has(String(id)));
-  const keep=(partial)=>{try{localStorage.setItem('cb-prodcats-'+c,JSON.stringify({at:Date.now(),partial,products:out}))}catch(e){}};
-  for(let i=0;i<todo.length;i+=5){
-   m.textContent=`Reading products ${out.length+1}–${Math.min(out.length+5,ids.length)} of ${ids.length}…`;
-   const j=await cbApi('/cb/productcats?ids='+todo.slice(i,i+5).join(','),{centre:c});
-   out.push(...j.products.filter(x=>!x.error));
-   if(j.limited){keep(true);m.textContent=`CoreBridge is rate limiting. ${out.length} of ${ids.length} products saved. Wait a minute, then press Scan again and it carries on from here.`;if(S.tab==='products')vProducts();return}
-   keep(true);await sleep(1500)}
-  keep(false);
-  m.textContent=`${out.length} products scanned just now`;if(S.tab==='products')vProducts()}
- catch(e){m.textContent=(e.message||'Could not scan.')+' Anything already read is kept; press Scan again to carry on.'}}
-async function cbAffect(){const out=$('#cbAOut'),q=(($('#cbAQ')||{}).value||'').trim().toLowerCase(),c=(($('#cbInspC')||{}).value)||S.centre;if(!out)return;if(!q){out.textContent='Type a SKU or part of a name first.';return}
- const pc=cbPC(c);if(!pc){out.textContent='Scan the products first.';return}
- out.textContent='Looking…';
- try{const j=await cbApi('/cb/materials',{centre:c}),all=j.items||[],hit=all.filter(m=>String(m.sku||'').toLowerCase()===q).concat(all.filter(m=>String(m.name||'').toLowerCase().includes(q)))[0];
-  if(!hit){out.textContent=`No material matches "${q}".`;return}
-  let cats=hit.cats;if(!cats){const r=await cbApi('/cb/raw?id='+hit.id,{centre:c}),it=r.item||{},k=Object.keys(it).find(x=>/categor/i.test(x)),v=k&&it[k];cats=Array.isArray(v)?v.map(x=>x&&typeof x==='object'?{id:x.ID!=null?x.ID:x.id,name:String(x.Name||x.name||x.DisplayName||'')}:{id:x,name:''}):null}
-  if(!cats||!cats.length){out.innerHTML=`<b>${esc(hit.name)}</b> has no material categories that I can see, so I can't tell which products offer it. Its record fields: ${esc(Object.keys((await cbApi('/cb/raw?id='+hit.id,{centre:c})).item||{}).join(', '))}.`;return}
-  const ids=new Set(cats.map(x=>String(x.id))),names=new Set(cats.map(x=>(x.name||'').toLowerCase()).filter(Boolean));
-  const ps=pc.products.filter(p=>p.comps.map(String).includes(String(hit.id))||p.cats.some(x=>ids.has(String(x.id))||names.has(String(x.name||'').toLowerCase())));
-  out.innerHTML=`<div style="margin:6px 0"><b>${esc(hit.name)}</b> · categories: ${cats.map(x=>esc(x.name||x.id)).join(', ')}</div>${ps.length?`<div class="tw"><table><thead><tr><th>Product</th><th>Offers category</th></tr></thead><tbody>${ps.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.cats.filter(x=>ids.has(String(x.id))||names.has(String(x.name||'').toLowerCase())).map(x=>x.name).join(', ')||'this material directly')}</td></tr>`).join('')}</tbody></table></div><p class="muted" style="margin:6px 0 0">${ps.length} product${ps.length===1?'':'s'} can use this material, so a cost change here can move their price.</p>`:'<p class="muted">No scanned product offers this material.</p>'}`}
- catch(e){out.textContent=e.message||'Could not check.'}}
 async function cbPInspect(){const out=$('#cbPOut'),q=(($('#cbPQ')||{}).value||'').trim().toLowerCase(),c=(($('#cbInspC')||{}).value)||S.centre;if(!out)return;if(!q){out.textContent='Type part of a product name first.';return}
  out.textContent='Looking…';
  try{const j=await cbApi('/cb/assemblies',{centre:c}),all=j.items||[],hits=all.filter(m=>String(m.name||'').toLowerCase().includes(q)||String(m.sku||'').toLowerCase()===q);
@@ -1689,49 +1654,6 @@ async function cbPInspect(){const out=$('#cbPOut'),q=(($('#cbPQ')||{}).value||''
   CB.lastProd={name:hit.name,id:hit.id,item:r.item,members:r.members};
   out.innerHTML=`<div style="margin:6px 0"><b>${esc(hit.name)}</b> · id ${hit.id} <button class="btn sm" data-cbpjson="1" style="margin-left:8px">Download full JSON</button></div>${others}<b>Product record</b>${tbl(flat(r.item))}<div style="margin-top:10px"><b>Member list</b></div>${r.members==null?`<p class="muted">${esc(r.membersError||'No member list returned.')}</p>`:tbl(flat(r.members))}`}
  catch(e){out.textContent=e.message||'Could not look that up.'}}
-
-/* ---------- Products: which materials a product can use, and how their prices compare ---------- */
-const PR={sel:'',mats:{},busy:false,msg:''};
-async function prodMats(){const c=S.centre;if(PR.mats[c]||PR.busy)return;PR.busy=true;PR.msg='';
- try{const j=await cbApi('/cb/materials',{centre:c});PR.mats[c]=j.items||[];
-  if(!PR.mats[c].some(m=>m.cats&&m.cats.length)&&PR.mats[c][0]){try{const r=await cbApi('/cb/raw?id='+PR.mats[c][0].id,{centre:c}),it=r.item||{};PR.rawCat={name:PR.mats[c][0].name,keys:Object.keys(it).filter(k=>/categ|group|class|type/i.test(k)).map(k=>[k,JSON.stringify(it[k]).slice(0,120)]),all:Object.keys(it)}}catch(e){PR.rawCat=null}}}catch(e){PR.msg=e.message||'Could not read CoreBridge.'}PR.busy=false;if(S.tab==='products')vProducts()}
-function vProducts(){
- if(!isAdmin()){S.tab='lists';render();return}
- const c=S.centre,pc=cbPC(c),mats=PR.mats[c];
- let h=head('Products','Pick a product to see every material a quoter can choose for it (the materials in its categories) and how each compares with the price this app recommends. CoreBridge works out the final product price itself, so this checks the materials, not the formula.',`<button class="btn" data-cbscan="1">${pc?'Rescan products':'Scan products'}</button>`);
- h+=`<div class="stack"><div class="row"><span id="cbScanMsg" class="muted">${pc?pc.products.length+' products scanned '+new Date(pc.at).toLocaleDateString('en-GB')+' for '+esc(c):'Press Scan products first (it takes a minute or two). It reads which material categories each product offers.'}</span></div>`;
- if(pc){
-  const isMod=p=>(p.atype!=null&&Number(p.atype)!==0)||p.hide,hiddenN=pc.products.filter(isMod).length,ps=pc.products.filter(p=>p.active!==false&&(p.cats.length||p.comps.length)&&(PR.mods||!isMod(p))).sort((a,b)=>a.name.localeCompare(b.name));
-  if(!PR.sel||!ps.some(p=>String(p.id)===String(PR.sel)))PR.sel=ps[0]?String(ps[0].id):'';
-  if(pc.partial)h+=`<div class="panel" style="border-color:var(--warn)">The scan did not finish (CoreBridge limits how fast it can be read). Press Rescan products to carry on.</div>`;
-  if(hiddenN)h+=`<label class="sw"><input type="checkbox" id="prodMods"${PR.mods?' checked':''}> Show modifiers and hidden options too (${hiddenN} hidden)</label>`;
-  h+=`<div class="fld" style="max-width:420px"><label for="prodSel">Product</label><select id="prodSel" class="cell">${ps.map(p=>`<option value="${esc(p.id)}"${String(p.id)===PR.sel?' selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`;
-  const p=ps.find(x=>String(x.id)===PR.sel);
-  if(!mats){h+=`<div class="muted">${PR.msg?esc(PR.msg):'Reading '+esc(c)+' materials from CoreBridge…'}</div>`;prodMats()}
-  else if(p){
-   const ids=new Set(p.cats.map(x=>String(x.id))),names=new Set(p.cats.map(x=>String(x.name||'').toLowerCase()).filter(Boolean)),comps=new Set(p.comps.map(String));
-   const hasCats=mats.some(m=>m.cats&&m.cats.length);
-   const cbBySku={},cbByName={};mats.forEach(m=>{if(m.active===false)return;const k=String(m.sku||'').trim().toLowerCase();if(k)cbBySku[k]=m;cbByName[String(m.name||'').trim().toLowerCase()]=m});
-   const appBySku={},appByName={};allItems().forEach(i=>{const k=String(i.code||'').trim().toLowerCase();if(k)appBySku[k]=i;appByName[String(i.name||'').trim().toLowerCase()]=i});
-   let pairs;
-   if(hasCats){pairs=mats.filter(m=>m.active!==false&&(comps.has(String(m.id))||(m.cats||[]).some(x=>ids.has(String(x.id))||names.has(String(x.name||'').toLowerCase())))).map(m=>({m,it:appBySku[String(m.sku||'').trim().toLowerCase()]||appByName[String(m.name||'').trim().toLowerCase()]}))}
-   else{/* CoreBridge does not expose a material's category, so use the category this app puts on each material when it exports */
-    const chosen=S.sel[S.centre]||{};pairs=allItems().filter(i=>(PR.all||chosen[i.id])&&eff(i).cbcats.some(n=>names.has(String(n).toLowerCase()))).map(it=>{const e=eff(it);return{it,m:cbBySku[String(e.code||'').trim().toLowerCase()]||cbByName[String(e.name||'').trim().toLowerCase()]}})}
-   h+=`<div><b>${esc(p.name)}</b> <span class="muted">offers ${p.cats.length?p.cats.map(x=>esc(x.name||x.id)).join(', '):'specific materials'}</span></div>`;
-   if(!hasCats)h+=`<label class="sw"><input type="checkbox" id="prodAll"${PR.all?' checked':''}> Show every pricelist material, not just the ones ${esc(c)} has selected</label>`;
-   if(!hasCats)h+=`<div class="muted">CoreBridge does not say which category a material is in, so this list is the materials in ${esc(c)}'s pricelists that this app files under ${p.cats.length?'those categories':'that product'} (the "CoreBridge category" column in Review). Change a material's category there and it moves here.</div>`;
-   if(!pairs.length)h+=`<div class="muted">${PR.all?`No material in ${esc(c)}'s pricelists is filed under that category yet.`:`None of the materials ${esc(c)} has selected is filed under that category. Select some on the Select materials page, or tick the box above to see the whole pricelist.`}</div>`;
-   else{
-    const tol=CB.tol!=null?CB.tol:0.5,pct=(a,b)=>(a==null||b==null||!b)?null:(a-b)/b*100;
-    const rows=pairs.map(({m,it})=>{const e=it?eff(it):null;
-     const dp=e&&m?pct(e.retail,m.price):null,dc=e&&m?pct(e.cost,m.cost):null;
-     const bad=x=>x!=null&&Math.abs(x)>=tol,tag=x=>x==null?'':bad(x)?` <span class="chip ${x>0?'warn':'bad'}">${x>0?'+':''}${x.toFixed(1)}%</span>`:' <span class="chip ok">same</span>';
-     const nm=m?m.name:e.name,sku=m?m.sku:e.code;
-     return{m,e,bad:bad(dp)||bad(dc),miss:!m,html:`<tr><td><b>${esc(nm)}</b><br><small class="mono muted">${esc(sku||'')}</small></td><td class="r mono">${m&&m.cost!=null?'£'+fmt(m.cost,4):'<span class="muted">not in CoreBridge</span>'}</td><td class="r mono">${m&&m.price!=null?'£'+fmt(m.price,2):'–'}</td><td class="r mono">${e&&e.cost!=null?'£'+fmt(e.cost,4)+tag(dc):'<span class="muted">not in a pricelist</span>'}</td><td class="r mono">${e&&e.retail!=null?'£'+fmt(e.retail,2)+tag(dp):'–'}</td></tr>`}});
-    const nb=rows.filter(r=>r.bad).length,nmis=rows.filter(r=>r.miss).length,nno=rows.filter(r=>!r.e).length;
-    h+=`<div class="muted">${rows.length} material${rows.length===1?'':'s'} for this product. ${nb?`<b>${nb}</b> differ from CoreBridge. `:'All that exist in CoreBridge agree with this app. '}${nmis?`<b>${nmis}</b> not in CoreBridge yet (still to import). `:''}${nno?`${nno} not in a pricelist.`:''}</div>
-    <div class="tw"><table><thead><tr><th>Material</th><th class="r">CoreBridge cost</th><th class="r">CoreBridge price</th><th class="r">This app: cost</th><th class="r">This app: price</th></tr></thead><tbody>${rows.sort((a,b)=>(b.bad-a.bad)||(b.miss-a.miss)).map(r=>r.html).join('')}</tbody></table></div><p class="muted" style="margin:0">Prices are per unit as CoreBridge holds them. The chips show how this app's number differs from CoreBridge's.</p>`}}}
- $('#view').innerHTML=h+'</div>'}
 function cbSettings(el){
  const sups=[...new Set(S.lists.map(l=>l.supplier))].sort(),pcs=Object.keys(S.rules),used=S.cbrules.map(()=>0);
  S.lists.forEach(l=>l.items.forEach(it=>{const i=S.cbrules.findIndex(r=>cbMatch(r,it,it.cat));if(i>=0)used[i]++}));
