@@ -1441,6 +1441,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='fOnly'){S.filt.only=t.checked;selBody();return}
  if(t.id==='fPriced'){S.filt.priced=t.checked;selBody();return}
  if(t.id==='oHidden'||t.id==='oHeader'||t.id==='oIncomplete'){S.opts[t.id==='oHidden'?'hidden':t.id==='oHeader'?'header':'incomplete']=t.checked;save();vExport();return}
+ if(t.id==='prodAll'){PR.all=t.checked;vProducts();return}
  if(t.id==='prodMods'){PR.mods=t.checked;vProducts();return}
  if(t.id==='prodSel'){PR.sel=t.value;vProducts();return}
  if(t.id==='tolg'||t.id==='tola'){const v=num(t.value);if(v!=null){S.tol[t.id==='tolg'?'g':'a']=v;save()}return}
@@ -1715,10 +1716,11 @@ function vProducts(){
    let pairs;
    if(hasCats){pairs=mats.filter(m=>m.active!==false&&(comps.has(String(m.id))||(m.cats||[]).some(x=>ids.has(String(x.id))||names.has(String(x.name||'').toLowerCase())))).map(m=>({m,it:appBySku[String(m.sku||'').trim().toLowerCase()]||appByName[String(m.name||'').trim().toLowerCase()]}))}
    else{/* CoreBridge does not expose a material's category, so use the category this app puts on each material when it exports */
-    pairs=allItems().filter(i=>{const e=eff(i);return e.cbcats.some(n=>names.has(String(n).toLowerCase()))}).map(it=>{const e=eff(it);return{it,m:cbBySku[String(e.code||'').trim().toLowerCase()]||cbByName[String(e.name||'').trim().toLowerCase()]}})}
+    const chosen=S.sel[S.centre]||{};pairs=allItems().filter(i=>(PR.all||chosen[i.id])&&eff(i).cbcats.some(n=>names.has(String(n).toLowerCase()))).map(it=>{const e=eff(it);return{it,m:cbBySku[String(e.code||'').trim().toLowerCase()]||cbByName[String(e.name||'').trim().toLowerCase()]}})}
    h+=`<div><b>${esc(p.name)}</b> <span class="muted">offers ${p.cats.length?p.cats.map(x=>esc(x.name||x.id)).join(', '):'specific materials'}</span></div>`;
+   if(!hasCats)h+=`<label class="sw"><input type="checkbox" id="prodAll"${PR.all?' checked':''}> Show every pricelist material, not just the ones ${esc(c)} has selected</label>`;
    if(!hasCats)h+=`<div class="muted">CoreBridge does not say which category a material is in, so this list is the materials in ${esc(c)}'s pricelists that this app files under ${p.cats.length?'those categories':'that product'} (the "CoreBridge category" column in Review). Change a material's category there and it moves here.</div>`;
-   if(!pairs.length)h+=`<div class="muted">No material in ${esc(c)}'s pricelists is filed under that category yet.</div>`;
+   if(!pairs.length)h+=`<div class="muted">${PR.all?`No material in ${esc(c)}'s pricelists is filed under that category yet.`:`None of the materials ${esc(c)} has selected is filed under that category. Select some on the Select materials page, or tick the box above to see the whole pricelist.`}</div>`;
    else{
     const tol=CB.tol!=null?CB.tol:0.5,pct=(a,b)=>(a==null||b==null||!b)?null:(a-b)/b*100;
     const rows=pairs.map(({m,it})=>{const e=it?eff(it):null;
