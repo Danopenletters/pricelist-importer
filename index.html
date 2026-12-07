@@ -1692,7 +1692,8 @@ async function cbPInspect(){const out=$('#cbPOut'),q=(($('#cbPQ')||{}).value||''
 /* ---------- Products: which materials a product can use, and how their prices compare ---------- */
 const PR={sel:'',mats:{},busy:false,msg:''};
 async function prodMats(){const c=S.centre;if(PR.mats[c]||PR.busy)return;PR.busy=true;PR.msg='';
- try{const j=await cbApi('/cb/materials',{centre:c});PR.mats[c]=j.items||[]}catch(e){PR.msg=e.message||'Could not read CoreBridge.'}PR.busy=false;if(S.tab==='products')vProducts()}
+ try{const j=await cbApi('/cb/materials',{centre:c});PR.mats[c]=j.items||[];
+  if(!PR.mats[c].some(m=>m.cats&&m.cats.length)&&PR.mats[c][0]){try{const r=await cbApi('/cb/raw?id='+PR.mats[c][0].id,{centre:c}),it=r.item||{};PR.rawCat={name:PR.mats[c][0].name,keys:Object.keys(it).filter(k=>/categ|group|class|type/i.test(k)).map(k=>[k,JSON.stringify(it[k]).slice(0,120)]),all:Object.keys(it)}}catch(e){PR.rawCat=null}}}catch(e){PR.msg=e.message||'Could not read CoreBridge.'}PR.busy=false;if(S.tab==='products')vProducts()}
 function vProducts(){
  if(!isAdmin()){S.tab='lists';render();return}
  const c=S.centre,pc=cbPC(c),mats=PR.mats[c];
@@ -1711,7 +1712,7 @@ function vProducts(){
    const hasCats=mats.some(m=>m.cats&&m.cats.length);
    const ms=mats.filter(m=>m.active!==false&&(comps.has(String(m.id))||(m.cats||[]).some(x=>ids.has(String(x.id))||names.has(String(x.name||'').toLowerCase()))));
    h+=`<div><b>${esc(p.name)}</b> <span class="muted">offers ${p.cats.length?p.cats.map(x=>esc(x.name||x.id)).join(', '):'specific materials'}</span></div>`;
-   if(!hasCats)h+=`<div class="panel" style="border-color:var(--warn)">The CoreBridge material list does not say which category each material is in, so I can't list a product's materials yet. Open Settings → CoreBridge connections → "Look at one material", look up any material, and send me the field names it shows.</div>`;
+   if(!hasCats)h+=`<div class="panel stack" style="border-color:var(--warn)"><div>CoreBridge's material list does not say which category each material is in, so I can't list a product's materials yet.</div>${PR.rawCat?`<div class="muted">Checked one material (${esc(PR.rawCat.name)}). Category-like fields on its full record: ${PR.rawCat.keys.length?PR.rawCat.keys.map(([k,v])=>`<span class="mono">${esc(k)}</span> = ${esc(v)}`).join('; '):'none'}.<br>All its fields: <span class="mono">${esc(PR.rawCat.all.join(', '))}</span></div>`:''}<div class="muted">Screenshot this box and send it to me.</div></div>`;
    else if(!ms.length)h+=`<div class="muted">No active material in ${esc(c)}'s CoreBridge is in that product's categories.</div>`;
    else{
     const bySku={},byName={};allItems().forEach(i=>{const k=String(i.code||'').trim().toLowerCase();if(k)bySku[k]=i;byName[String(i.name||'').trim().toLowerCase()]=i});
