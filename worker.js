@@ -89,6 +89,8 @@ function slim(m) {
   const pick = (...ks) => { for (const k of ks) if (L[k] != null) return L[k]; return undefined; };
   const sku = pick('sku', 'internalsku'), name = pick('name', 'displayname', 'label');
   const o = { id: pick('id', 'materialpartid', 'partid', 'value'), sku: sku == null ? '' : String(sku), name: name == null ? '' : String(name), active: L.isactive !== false };
+  const cats = L.categories || L.materialcategories || L.materialcategory;
+  if (Array.isArray(cats)) o.cats = cats.map(c => (c && typeof c === 'object') ? { id: c.ID != null ? c.ID : c.id, name: String(c.Name || c.name || c.DisplayName || '') } : { id: c, name: '' });
   if ('estimatingcost' in L) o.cost = num(L.estimatingcost);
   if ('estimatingprice' in L) o.price = num(L.estimatingprice);
   return o;
@@ -203,6 +205,23 @@ export default {
       if (r.error) return r.error;
       const items = asList(r.json).map(slim);
       return reply({ items, total: items.length, keys: Object.keys(asList(r.json)[0] || {}).slice(0, 30) });
+    }
+    if (path === '/cb/productcats') {
+      /* material categories each product lets a quoter pick from; a few products per call (Workers cap sub-requests) */
+      const ids = (url.searchParams.get('ids') || '').split(',').filter(Boolean).slice(0, 12);
+      if (!ids.length || ids.some(i => !/^\d{1,12}$/.test(i))) return reply({ error: 'Bad ids.' }, 400);
+      const out = [];
+      for (const id of ids) {
+        const a = await upstream(creds, '/' + id, '', ASSEMBLY);
+        if (a.error) { if (a.error.status === 429) return a.error; out.push({ id, error: true }); continue; }
+        const j = a.json || {}, cats = [], comps = [];
+        for (const v of (j.Variables || [])) {
+          if (v.DataType !== -12000) continue;
+          try { const l = JSON.parse(v.ListValuesJSON || '{}'); (l.Categories || []).forEach(c => cats.push({ id: c.ID, name: c.Name })); (l.Components || []).forEach(c => comps.push(c.ID != null ? c.ID : c)); } catch (e) {}
+        }
+        out.push({ id, name: j.Name || '', cats, comps, active: j.IsActive !== false });
+      }
+      return reply({ products: out });
     }
     if (path === '/cb/assembly') {
       if (!who.admin) return reply({ error: 'Only network admins can use this.' }, 403);
