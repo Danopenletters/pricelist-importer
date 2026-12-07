@@ -1441,6 +1441,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='fOnly'){S.filt.only=t.checked;selBody();return}
  if(t.id==='fPriced'){S.filt.priced=t.checked;selBody();return}
  if(t.id==='oHidden'||t.id==='oHeader'||t.id==='oIncomplete'){S.opts[t.id==='oHidden'?'hidden':t.id==='oHeader'?'header':'incomplete']=t.checked;save();vExport();return}
+ if(t.id==='prodMods'){PR.mods=t.checked;vProducts();return}
  if(t.id==='prodSel'){PR.sel=t.value;vProducts();return}
  if(t.id==='tolg'||t.id==='tola'){const v=num(t.value);if(v!=null){S.tol[t.id==='tolg'?'g':'a']=v;save()}return}
  if(t.id==='eachType'||t.id==='eachUnit'){S.each[t.id==='eachType'?'type':'unit']=t.value.trim();save();return}
@@ -1649,13 +1650,22 @@ async function spLoad(f){try{const o=JSON.parse(await f.text());if(o.app!=='pric
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='spLoad'&&e.target.files[0])spLoad(e.target.files[0])});
 const cbPC=c=>{try{return JSON.parse(localStorage.getItem('cb-prodcats-'+c)||'null')}catch(e){return null}};
 async function cbScan(){const m=$('#cbScanMsg'),c=(($('#cbInspC')||{}).value)||S.centre;if(!m)return;m.textContent='Reading the product list…';
- try{const l=await cbApi('/cb/assemblies',{centre:c}),ids=(l.items||[]).filter(x=>x.active!==false).map(x=>x.id),out=[];
-  for(let i=0;i<ids.length;i+=10){m.textContent=`Reading products ${Math.min(i+10,ids.length)} of ${ids.length}…`;
-   let j,tries=0;for(;;){try{j=await cbApi('/cb/productcats?ids='+ids.slice(i,i+10).join(','),{centre:c});break}catch(e){if(++tries>4)throw e;await new Promise(r=>setTimeout(r,8000))}}
-   out.push(...j.products.filter(x=>!x.error))}
-  try{localStorage.setItem('cb-prodcats-'+c,JSON.stringify({at:Date.now(),products:out}))}catch(e){}
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ try{const l=await cbApi('/cb/assemblies',{centre:c});
+  /* skip anything the list already tells us is a modifier or hidden option; the rest are checked from their own record */
+  const known=l.items||[],ids=known.filter(x=>x.active!==false&&!(x.atype!=null&&Number(x.atype)!==0)&&!x.hide).map(x=>x.id);
+  const old=cbPC(c),have=new Map(((old&&old.partial)?old.products:[]).map(x=>[String(x.id),x])),out=[...have.values()];
+  const todo=ids.filter(id=>!have.has(String(id)));
+  const keep=(partial)=>{try{localStorage.setItem('cb-prodcats-'+c,JSON.stringify({at:Date.now(),partial,products:out}))}catch(e){}};
+  for(let i=0;i<todo.length;i+=5){
+   m.textContent=`Reading products ${out.length+1}–${Math.min(out.length+5,ids.length)} of ${ids.length}…`;
+   const j=await cbApi('/cb/productcats?ids='+todo.slice(i,i+5).join(','),{centre:c});
+   out.push(...j.products.filter(x=>!x.error));
+   if(j.limited){keep(true);m.textContent=`CoreBridge is rate limiting. ${out.length} of ${ids.length} products saved. Wait a minute, then press Scan again and it carries on from here.`;if(S.tab==='products')vProducts();return}
+   keep(true);await sleep(1500)}
+  keep(false);
   m.textContent=`${out.length} products scanned just now`;if(S.tab==='products')vProducts()}
- catch(e){m.textContent=e.message||'Could not scan.'}}
+ catch(e){m.textContent=(e.message||'Could not scan.')+' Anything already read is kept; press Scan again to carry on.'}}
 async function cbAffect(){const out=$('#cbAOut'),q=(($('#cbAQ')||{}).value||'').trim().toLowerCase(),c=(($('#cbInspC')||{}).value)||S.centre;if(!out)return;if(!q){out.textContent='Type a SKU or part of a name first.';return}
  const pc=cbPC(c);if(!pc){out.textContent='Scan the products first.';return}
  out.textContent='Looking…';
@@ -1689,8 +1699,10 @@ function vProducts(){
  let h=head('Products','Pick a product to see every material a quoter can choose for it (the materials in its categories) and how each compares with the price this app recommends. CoreBridge works out the final product price itself, so this checks the materials, not the formula.',`<button class="btn" data-cbscan="1">${pc?'Rescan products':'Scan products'}</button>`);
  h+=`<div class="stack"><div class="row"><span id="cbScanMsg" class="muted">${pc?pc.products.length+' products scanned '+new Date(pc.at).toLocaleDateString('en-GB')+' for '+esc(c):'Press Scan products first (it takes a minute or two). It reads which material categories each product offers.'}</span></div>`;
  if(pc){
-  const ps=pc.products.filter(p=>p.active!==false&&(p.cats.length||p.comps.length)).sort((a,b)=>a.name.localeCompare(b.name));
+  const isMod=p=>(p.atype!=null&&Number(p.atype)!==0)||p.hide,hiddenN=pc.products.filter(isMod).length,ps=pc.products.filter(p=>p.active!==false&&(p.cats.length||p.comps.length)&&(PR.mods||!isMod(p))).sort((a,b)=>a.name.localeCompare(b.name));
   if(!PR.sel||!ps.some(p=>String(p.id)===String(PR.sel)))PR.sel=ps[0]?String(ps[0].id):'';
+  if(pc.partial)h+=`<div class="panel" style="border-color:var(--warn)">The scan did not finish (CoreBridge limits how fast it can be read). Press Rescan products to carry on.</div>`;
+  if(hiddenN)h+=`<label class="sw"><input type="checkbox" id="prodMods"${PR.mods?' checked':''}> Show modifiers and hidden options too (${hiddenN} hidden)</label>`;
   h+=`<div class="fld" style="max-width:420px"><label for="prodSel">Product</label><select id="prodSel" class="cell">${ps.map(p=>`<option value="${esc(p.id)}"${String(p.id)===PR.sel?' selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`;
   const p=ps.find(x=>String(x.id)===PR.sel);
   if(!mats){h+=`<div class="muted">${PR.msg?esc(PR.msg):'Reading '+esc(c)+' materials from CoreBridge…'}</div>`;prodMats()}
