@@ -1370,6 +1370,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.cbrm){cbRemove(t.dataset.cbrm);return}
  if(t.dataset.cbinspect){cbInspect();return}
  if(t.dataset.cbpinspect){cbPInspect();return}
+ if(t.dataset.cbpjson&&CB.lastProd){const p=CB.lastProd,bl=new Blob([JSON.stringify({product:p.item},null,1)],{type:'application/json'}),u=URL.createObjectURL(bl),el=document.createElement('a');el.href=u;el.download='corebridge-product-'+p.id+'.json';document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return}
  if(t.dataset.runit){S.runit=t.dataset.runit;refreshTiles();revBody();return}
  if(t.dataset.tile){S.rfilter=t.dataset.tile;refreshTiles();revBody();return}
  if(t.dataset.drop){delete S.sel[S.centre][t.dataset.drop];save();if(!selItems().length){render();return}revBody();refreshTiles();return}
@@ -1638,7 +1639,8 @@ async function cbPInspect(){const out=$('#cbPOut'),q=(($('#cbPQ')||{}).value||''
   const flat=(o)=>{const f=[],walk=(o,pre)=>{Object.keys(o||{}).forEach(k=>{const v=o[k],key=pre?pre+'.'+k:k;if(v&&typeof v==='object'&&!Array.isArray(v))walk(v,key);else if(Array.isArray(v)){if(v.length)f.push([key,JSON.stringify(v).slice(0,300)])}else if(v!==null&&v!==''&&v!==false)f.push([key,String(v)])})};walk(o,'');return f};
   const hot=/price|cost|qty|quantity|unit|material|part|rate|markup/i,tbl=a=>`<div class="tw"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>${a.map(([k,v])=>`<tr${hot.test(k)?' style="background:var(--accent-soft)"':''}><td class="mono">${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>`;
   const others=hits.length>1?`<p class="muted" style="margin:6px 0">${hits.length} products match; showing the first. Others: ${hits.slice(1,8).map(h=>esc(h.name)).join(' · ')}${hits.length>8?' …':''}. Type more of the name to narrow it.</p>`:'';
-  out.innerHTML=`<div style="margin:6px 0"><b>${esc(hit.name)}</b> · id ${hit.id}</div>${others}<b>Product record</b>${tbl(flat(r.item))}<div style="margin-top:10px"><b>Member list</b></div>${r.members==null?`<p class="muted">${esc(r.membersError||'No member list returned.')}</p>`:tbl(flat(r.members))}`}
+  CB.lastProd={name:hit.name,id:hit.id,item:r.item,members:r.members};
+  out.innerHTML=`<div style="margin:6px 0"><b>${esc(hit.name)}</b> · id ${hit.id} <button class="btn sm" data-cbpjson="1" style="margin-left:8px">Download full JSON</button></div>${others}<b>Product record</b>${tbl(flat(r.item))}<div style="margin-top:10px"><b>Member list</b></div>${r.members==null?`<p class="muted">${esc(r.membersError||'No member list returned.')}</p>`:tbl(flat(r.members))}`}
  catch(e){out.textContent=e.message||'Could not look that up.'}}
 function cbSettings(el){
  const sups=[...new Set(S.lists.map(l=>l.supplier))].sort(),pcs=Object.keys(S.rules),used=S.cbrules.map(()=>0);
