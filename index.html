@@ -1710,20 +1710,25 @@ function vProducts(){
   else if(p){
    const ids=new Set(p.cats.map(x=>String(x.id))),names=new Set(p.cats.map(x=>String(x.name||'').toLowerCase()).filter(Boolean)),comps=new Set(p.comps.map(String));
    const hasCats=mats.some(m=>m.cats&&m.cats.length);
-   const ms=mats.filter(m=>m.active!==false&&(comps.has(String(m.id))||(m.cats||[]).some(x=>ids.has(String(x.id))||names.has(String(x.name||'').toLowerCase()))));
+   const cbBySku={},cbByName={};mats.forEach(m=>{if(m.active===false)return;const k=String(m.sku||'').trim().toLowerCase();if(k)cbBySku[k]=m;cbByName[String(m.name||'').trim().toLowerCase()]=m});
+   const appBySku={},appByName={};allItems().forEach(i=>{const k=String(i.code||'').trim().toLowerCase();if(k)appBySku[k]=i;appByName[String(i.name||'').trim().toLowerCase()]=i});
+   let pairs;
+   if(hasCats){pairs=mats.filter(m=>m.active!==false&&(comps.has(String(m.id))||(m.cats||[]).some(x=>ids.has(String(x.id))||names.has(String(x.name||'').toLowerCase())))).map(m=>({m,it:appBySku[String(m.sku||'').trim().toLowerCase()]||appByName[String(m.name||'').trim().toLowerCase()]}))}
+   else{/* CoreBridge does not expose a material's category, so use the category this app puts on each material when it exports */
+    pairs=allItems().filter(i=>{const e=eff(i);return e.cbcats.some(n=>names.has(String(n).toLowerCase()))}).map(it=>{const e=eff(it);return{it,m:cbBySku[String(e.code||'').trim().toLowerCase()]||cbByName[String(e.name||'').trim().toLowerCase()]}})}
    h+=`<div><b>${esc(p.name)}</b> <span class="muted">offers ${p.cats.length?p.cats.map(x=>esc(x.name||x.id)).join(', '):'specific materials'}</span></div>`;
-   if(!hasCats)h+=`<div class="panel stack" style="border-color:var(--warn)"><div>CoreBridge's material list does not say which category each material is in, so I can't list a product's materials yet.</div>${PR.rawCat?`<div class="muted">Checked one material (${esc(PR.rawCat.name)}). Category-like fields on its full record: ${PR.rawCat.keys.length?PR.rawCat.keys.map(([k,v])=>`<span class="mono">${esc(k)}</span> = ${esc(v)}`).join('; '):'none'}.<br>All its fields: <span class="mono">${esc(PR.rawCat.all.join(', '))}</span></div>`:''}<div class="muted">Screenshot this box and send it to me.</div></div>`;
-   else if(!ms.length)h+=`<div class="muted">No active material in ${esc(c)}'s CoreBridge is in that product's categories.</div>`;
+   if(!hasCats)h+=`<div class="muted">CoreBridge does not say which category a material is in, so this list is the materials in ${esc(c)}'s pricelists that this app files under ${p.cats.length?'those categories':'that product'} (the "CoreBridge category" column in Review). Change a material's category there and it moves here.</div>`;
+   if(!pairs.length)h+=`<div class="muted">No material in ${esc(c)}'s pricelists is filed under that category yet.</div>`;
    else{
-    const bySku={},byName={};allItems().forEach(i=>{const k=String(i.code||'').trim().toLowerCase();if(k)bySku[k]=i;byName[String(i.name||'').trim().toLowerCase()]=i});
     const tol=CB.tol!=null?CB.tol:0.5,pct=(a,b)=>(a==null||b==null||!b)?null:(a-b)/b*100;
-    const rows=ms.map(m=>{const it=bySku[String(m.sku||'').trim().toLowerCase()]||byName[String(m.name||'').trim().toLowerCase()],e=it?eff(it):null;
-     const dp=e&&e.retail!=null?pct(e.retail,m.price):null,dc=e&&e.cost!=null?pct(e.cost,m.cost):null;
-     const bad=x=>x!=null&&Math.abs(x)>=tol,tag=(x)=>x==null?'':bad(x)?` <span class="chip ${x>0?'warn':'bad'}">${x>0?'+':''}${x.toFixed(1)}%</span>`:' <span class="chip ok">same</span>';
-     return{m,e,dp,dc,bad:bad(dp)||bad(dc),html:`<tr><td><b>${esc(m.name)}</b><br><small class="mono muted">${esc(m.sku||'')}</small></td><td class="r mono">${m.cost!=null?'£'+fmt(m.cost,4):'–'}</td><td class="r mono">${m.price!=null?'£'+fmt(m.price,2):'–'}</td><td class="r mono">${e&&e.cost!=null?'£'+fmt(e.cost,4)+tag(dc):'<span class="muted">not in a pricelist</span>'}</td><td class="r mono">${e&&e.retail!=null?'£'+fmt(e.retail,2)+tag(dp):'–'}</td></tr>`}});
-    const nb=rows.filter(r=>r.bad).length,nm=rows.filter(r=>!r.e).length;
-    h+=`<div class="muted">${rows.length} material${rows.length===1?'':'s'} can be chosen for this product. ${nb?`<b>${nb}</b> differ from this app's price or cost. `:'All that match a pricelist agree with this app. '}${nm?`${nm} not found in ${esc(c)}'s pricelists.`:''}</div>
-    <div class="tw"><table><thead><tr><th>Material</th><th class="r">CoreBridge cost</th><th class="r">CoreBridge price</th><th class="r">This app: cost</th><th class="r">This app: price</th></tr></thead><tbody>${rows.sort((a,b)=>b.bad-a.bad).map(r=>r.html).join('')}</tbody></table></div><p class="muted" style="margin:0">Prices are per unit as CoreBridge holds them. The chips show how this app's number differs from CoreBridge's.</p>`}}}
+    const rows=pairs.map(({m,it})=>{const e=it?eff(it):null;
+     const dp=e&&m?pct(e.retail,m.price):null,dc=e&&m?pct(e.cost,m.cost):null;
+     const bad=x=>x!=null&&Math.abs(x)>=tol,tag=x=>x==null?'':bad(x)?` <span class="chip ${x>0?'warn':'bad'}">${x>0?'+':''}${x.toFixed(1)}%</span>`:' <span class="chip ok">same</span>';
+     const nm=m?m.name:e.name,sku=m?m.sku:e.code;
+     return{m,e,bad:bad(dp)||bad(dc),miss:!m,html:`<tr><td><b>${esc(nm)}</b><br><small class="mono muted">${esc(sku||'')}</small></td><td class="r mono">${m&&m.cost!=null?'£'+fmt(m.cost,4):'<span class="muted">not in CoreBridge</span>'}</td><td class="r mono">${m&&m.price!=null?'£'+fmt(m.price,2):'–'}</td><td class="r mono">${e&&e.cost!=null?'£'+fmt(e.cost,4)+tag(dc):'<span class="muted">not in a pricelist</span>'}</td><td class="r mono">${e&&e.retail!=null?'£'+fmt(e.retail,2)+tag(dp):'–'}</td></tr>`}});
+    const nb=rows.filter(r=>r.bad).length,nmis=rows.filter(r=>r.miss).length,nno=rows.filter(r=>!r.e).length;
+    h+=`<div class="muted">${rows.length} material${rows.length===1?'':'s'} for this product. ${nb?`<b>${nb}</b> differ from CoreBridge. `:'All that exist in CoreBridge agree with this app. '}${nmis?`<b>${nmis}</b> not in CoreBridge yet (still to import). `:''}${nno?`${nno} not in a pricelist.`:''}</div>
+    <div class="tw"><table><thead><tr><th>Material</th><th class="r">CoreBridge cost</th><th class="r">CoreBridge price</th><th class="r">This app: cost</th><th class="r">This app: price</th></tr></thead><tbody>${rows.sort((a,b)=>(b.bad-a.bad)||(b.miss-a.miss)).map(r=>r.html).join('')}</tbody></table></div><p class="muted" style="margin:0">Prices are per unit as CoreBridge holds them. The chips show how this app's number differs from CoreBridge's.</p>`}}}
  $('#view').innerHTML=h+'</div>'}
 function cbSettings(el){
  const sups=[...new Set(S.lists.map(l=>l.supplier))].sort(),pcs=Object.keys(S.rules),used=S.cbrules.map(()=>0);
