@@ -797,8 +797,14 @@ function mapPanel(){
 
 /* ---------- select ---------- */
 const allItems=()=>vis().flatMap(l=>l.items);
+/* words people use that the supplier's own text doesn't: MetaScape is Metamark's air release adhesive; M7 / M5 are 7 / 5 year films */
+const SRCH_X=new WeakMap();
+function srchExtra(i){let v=SRCH_X.get(i);if(v!==undefined)return v;const t=(i.name+' '+(i.desc||'')).toLowerCase(),x=[];
+ if(/metascape/.test(t))x.push('air release');
+ const m=String(i.name||'').match(/^M(\d{1,2})[A-Z]?\b/);if(m&&i.supplier==='Metamark')x.push(m[1]+' year',m[1]+'yr',m[1]+' yr');
+ v=x.join(' ');SRCH_X.set(i,v);return v}
 function selBase(o){const f=S.filt,q=f.q.trim().toLowerCase(),qs=q.split(/[\s,]+/).filter(Boolean),sel=S.sel[S.centre]||{};
- return allItems().filter(i=>(!qs.length||(h=>qs.every(w=>h.includes(w)))((i.name+' '+i.code+' '+i.cat+' '+(i.series||'')+' '+(i.desc||'')+' '+(i.alt||'')).toLowerCase()))&&(!f.sup||(o&&o.noSup)||i.supplier===f.sup)&&(!f.only||sel[i.id])&&(!f.priced||i.cost!=null)&&(!f.rec||isRec(i)))}
+ return allItems().filter(i=>(!qs.length||(h=>qs.every(w=>h.includes(w)))((i.name+' '+i.code+' '+i.cat+' '+(i.series||'')+' '+(i.desc||'')+' '+(i.alt||'')+' '+srchExtra(i)).toLowerCase()))&&(!f.sup||(o&&o.noSup)||i.supplier===f.sup)&&(!f.only||sel[i.id])&&(!f.priced||i.cost!=null)&&(!f.rec||isRec(i)))}
 function supBtnHTML(){const n=selBase().length,cur=S.filt.sup;
  return`<span class="av">${cur?esc(cur[0]):ic('layers',14)}</span><span class="lb"><b>${cur?esc(cur):'All suppliers'}</b><small>${n} material${n===1?'':'s'}</small></span>${ic('chev',16)}`}
 function supMenuHTML(){const sc={};selBase({noSup:true}).forEach(i=>sc[i.supplier]=(sc[i.supplier]||0)+1);const tot=Object.values(sc).reduce((a,b)=>a+b,0);
