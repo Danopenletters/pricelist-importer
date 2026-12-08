@@ -540,7 +540,10 @@ const SAMPLE_CSV='Code,Description,Cost per m2,Retail per m2\n'+SAMPLE.map(r=>r.
 
 const CBCATS=["ACM Sheet", "Acrylic Sheet", "Aluminum", "Aluminum Sheet", "Banner", "Bindings", "Coil Binding", "Comb Bindings", "Comodity pricing items", "Corner Connectors", "Coroplast", "Correx - Fluted Board Sheet", "Cut Vinyl Material", "Digital Vinyl Media", "Dye Sub Fabrics", "Dye Sub Roll Paper", "Finishing Stud", "Fixings", "Foamex Sheet", "Frames", "Grommets", "Ink", "Magnetics Material", "Misc Material", "Other Stock Substrates", "Other Vinyl Media", "Outsourced", "Paint", "Paint - ClearCoat", "Paint - Latex", "Paint - Primer", "Paint - Spray", "Paint - Stain", "Post Caps", "Post Hardware", "Posts", "PVC", "Rigid Materials", "Roll Adhesives", "Roll Laminates", "Roll Stock Substrates", "Service Parts", "Small Format Paper", "Spray Coatings", "Stakes", "Stands", "Stretcher Bars - Custom Materials", "Stretcher Bars - Stock", "Structural Aluminum", "Studs", "System Parts", "Tape", "Vehicle: 4x4 Pickup", "Vehicle: Extra Large Van", "Vehicle: Large Van", "Vehicle: Medium Van", "Vehicle: Small Van", "Vehicle: Tipper", "Vinyl - Cut", "Vinyl - Window", "Vinyl - Wrap", "Vinyl: Printed", "Wood Post", "Wrapping Vinyl"];
 const CB_RULES0=[{"sup": "", "cat": "", "kw": "foamalux,foam pvc,foamex", "cb": "Foamex Sheet"}, {"sup": "", "cat": "", "kw": "coroplast", "cb": "Coroplast"}, {"sup": "", "cat": "", "kw": "magnetic,magnetix,teslaflex,ferrous", "cb": "Magnetics Material"}, {"sup": "", "cat": "", "kw": "packaging,edge protector", "cb": "Misc Material"}, {"sup": "", "cat": "", "kw": "snap rail,portable display", "cb": "Stands"}, {"sup": "", "cat": "Digital Media", "kw": "clear vision", "cb": "Vinyl - Window"}, {"sup": "", "cat": "Digital Media", "kw": "mount film,mediatac", "cb": "Roll Adhesives"}, {"sup": "", "cat": "Application Tape", "kw": "", "cb": "Tape"}, {"sup": "", "cat": "Accessories", "kw": "primer", "cb": "Misc Material"}, {"sup": "", "cat": "Accessories", "kw": "tape", "cb": "Tape"}, {"sup": "", "cat": "Digital Media", "kw": "laminat,prem lam ban", "cb": "Roll Laminates"}, {"sup": "", "cat": "Overlaminates", "kw": "", "cb": "Roll Laminates"}, {"sup": "", "cat": "Digital Media", "kw": "roller banner media,roll-up,roll up,pop up,poster,billboard,paper,fabric,soft signage,polypropylene film", "cb": "Roll Stock Substrates"}, {"sup": "", "cat": "Digital Media", "kw": "banner", "cb": "Banner"}, {"sup": "", "cat": "Digital Media", "kw": "wrap", "cb": "Wrapping Vinyl"}, {"sup": "", "cat": "Wrapping Vinyl", "kw": "", "cb": "Wrapping Vinyl"}, {"sup": "", "cat": "Sign Vinyl", "kw": "etch effect,frost", "cb": "Vinyl - Window"}, {"sup": "", "cat": "Sign Vinyl", "kw": "", "cb": "Vinyl - Cut"}, {"sup": "", "cat": "Window Film", "kw": "", "cb": "Vinyl - Window"}, {"sup": "", "cat": "Architectural", "kw": "frost,sandblast", "cb": "Vinyl - Window"}, {"sup": "", "cat": "Architectural", "kw": "", "cb": "Other Vinyl Media"}, {"sup": "", "cat": "Chevrons", "kw": "", "cb": "Other Vinyl Media"}, {"sup": "", "cat": "Display Stands", "kw": "", "cb": "Stands"}, {"sup": "", "cat": "Accessories", "kw": "", "cb": "Misc Material"}, {"sup": "", "cat": "ACM Sheet", "kw": "", "cb": "ACM Sheet"}, {"sup": "", "cat": "Acrylic Sheet", "kw": "", "cb": "Acrylic Sheet"}, {"sup": "", "cat": "Correx - Fluted Board", "kw": "", "cb": "Correx - Fluted Board Sheet"}, {"sup": "", "cat": "Other Stock Substrates", "kw": "", "cb": "Other Stock Substrates"}, {"sup": "", "cat": "Digital Media", "kw": "", "cb": "Digital Vinyl Media"}, {"sup": "", "cat": "Uncategorised", "kw": "", "cb": "Misc Material"}, {"sup": "", "cat": "", "kw": "", "cb": "Misc Material"}];
-const COGS0=[["5001","Inhouse Material Expense"],["5002","Vended Expense"],["5003","Installation Expense"],["5006","Digital Materials"],["5008","Ink Cartridges"],["5010","Other Cons - App Tape"],["5020","Other Cons - Blade Etc"],["5025","Other Cons - Packing"],["5040","Other Cons - Equipment Hire"],["5050","Other Cons - Carriage"],["5055","Other Cons - Paint"],["5060","Other Cons - Fixings"],["5070","Other Cons - Misc"],["5080","Labour - Installation"],["5100","Substrates - Foamex"],["5110","Substrates - Perspex"],["5130","Substrates - Wood"],["5135","Substrates - Foamboard"],["5140","Substrates - Metal"],["5145","Substrates - Pavement Furniture"],["5150","Substrates - Magnetic"],["5155","Substrates - Banners"],["5160","Substrates - Other"],["5305","Pass Through - Digital Printing"],["5310","Pass Through - Facias Etc"],["5320","Pass Through - Badges - Engraving"],["5330","Pass Through - Direct - Slatz"],["5335","Pass Through - Health & Safety"],["5340","Pass Through - Fix on Pass Through"],["5345","Pass Through - Painting"],["5350","Pass Through - Other"],["5000","Vinyl Materials"]].map(([code,name])=>({code:'',name}));
+const COGS0=[["5000", "Vinyl Materials"], ["5006", "Digital Materials"], ["5008", "Ink Cartridges"], ["5010", "Other Cons - App Tape"], ["5025", "Other Cons - Packing"], ["5040", "Other Cons - Equip Hire"], ["5050", "Other Cons - Carriage"], ["5055", "Other Cons - Paint"], ["5060", "Other Cons - Fixings"], ["5070", "Others Cons - Misc"], ["5080", "Labour Installation"], ["5100", "Substrates - Foamex"], ["5110", "Substrates - Perspex"], ["5130", "Substrates - Wood"], ["5135", "Substrates - Foamboard"], ["5140", "Substrates - Metal"], ["5145", "Substrates - Pavement Furniture"], ["5150", "Substrates - Magnetic"], ["5155", "Substrates - Banners"], ["5160", "Substrates - Other"], ["5305", "Pass Thro - Digital Printing"], ["5310", "Pass Thro - Fascia Etc"], ["5320", "Pass Thro - Badges Engraving"], ["5330", "Pass Thro - Direct Slatz"], ["5335", "Pass Thro - Health and Safety"], ["5340", "Pass Thro - Fix on Pass Thro"], ["5345", "Pass Thro - Painting"], ["5350", "Pass Thro - Other"]].map(([code,name])=>({code,name}));
+/* names this app used before it matched CoreBridge's chart of accounts exactly -> the CoreBridge name */
+const COGS_ALIAS={"Other Cons - Equipment Hire": "Other Cons - Equip Hire", "Other Cons - Misc": "Others Cons - Misc", "Labour - Installation": "Labour Installation", "Pass Through - Digital Printing": "Pass Thro - Digital Printing", "Pass Through - Facias Etc": "Pass Thro - Fascia Etc", "Pass Through - Badges - Engraving": "Pass Thro - Badges Engraving", "Pass Through - Direct - Slatz": "Pass Thro - Direct Slatz", "Pass Through - Health & Safety": "Pass Thro - Health and Safety", "Pass Through - Fix on Pass Through": "Pass Thro - Fix on Pass Thro", "Pass Through - Painting": "Pass Thro - Painting", "Pass Through - Other": "Pass Thro - Other"};
+const cgFix=n=>COGS_ALIAS[n]||n,cgCols=c=>(c&&c[25]&&COGS_ALIAS[c[25]])?Object.assign({},c,{25:COGS_ALIAS[c[25]]}):c;
 const parseCogs=t=>String(t||'').split('\n').map(l=>l.replace(/[•·]/g,' ').trim()).filter(Boolean).map(l=>{const m=l.match(/^(\d+)\s+(.+)$/);return{code:'',name:(m?m[2]:l).trim()}});
 const CBMEMO=new Map();
 let S={cogsList:COGS0.map(x=>({...x})),cbcats:CBCATS.slice(),cbrules:JSON.parse(JSON.stringify(CB_RULES0)),lists:[],snaps:[],core:{},open:{},sel:{},rules:JSON.parse(JSON.stringify(DEF_RULES)),tol:{g:10,a:25},centre:'Dartford',tab:'select',opts:{hidden:true,header:false,incomplete:false},each:{type:'Discrete',unit:'Each'},seeded:{},crules:{},rscope:'centre',filt:{q:'',sup:'',cats:[],only:false,priced:false},rfilter:'all'};
@@ -616,6 +619,10 @@ function buildMetamark(rows,file){
  return{id:'mm'+Math.random().toString(36).slice(2,7),supplier:'Metamark',file,at:Date.now(),note:tl||'',items}}
 function addList(list){const i=S.lists.findIndex(l=>l.supplier.toLowerCase()===list.supplier.toLowerCase()&&(l.centre||'')===(list.centre||''));if(i>=0)S.lists[i]=list;else S.lists.push(list);indexItems()}
 /* Metamark's own short code (the Cat2 column, e.g. S11M) is what staff search by; older saved lists don't carry it, so add it from the price file */
+/* one-off: the COGS list becomes CoreBridge's own chart of accounts (codes and names) */
+function cogsMig(){
+ if(typeof REMOTE!=='undefined'&&REMOTE&&!isAdmin())return;S.seeded=S.seeded||{};if(S.seeded.cogs2)return;
+ S.cogsList=COGS0.map(x=>({...x}));S.seeded.cogs2=true;save();if(S.tab==='review'||S.tab==='export'||S.tab==='settings')render()}
 /* one-off: file window vinyls (etch/frost/sandblast/clear vision) under 'Vinyl - Window'; admins' saved rules get them once */
 function cbWindowMig(){
  if(typeof REMOTE!=='undefined'&&REMOTE&&!isAdmin())return;S.seeded=S.seeded||{};if(S.seeded.cbwin)return;
@@ -701,7 +708,7 @@ function doImport(){
  P=null;save();render();toast(msg)}
 
 /* ---------- pricing and blanks ---------- */
-const rule=c=>{const g=S.rules[c]||S.rules['Uncategorised'],o=((S.crules||{})[S.centre]||{})[c]||{};return Object.assign({},g,o,{guide:g.target,own:o})};
+const rule=c=>{const g=S.rules[c]||S.rules['Uncategorised'],o=((S.crules||{})[S.centre]||{})[c]||{},r=Object.assign({},g,o,{guide:g.target,own:o});r.cogs=cgFix(r.cogs);return r};
 const OVR=id=>((S.sel[S.centre]||{})[id])||{};
 
 /* ---------- CoreBridge template columns ---------- */
@@ -720,7 +727,7 @@ function cbMatch(r,it,pc){if(r.sup&&r.sup!==it.supplier)return false;if(r.cat&&r
  if(r.kw){const t=((it.series||'')+' '+it.name).toLowerCase();if(!r.kw.split(',').some(k=>{k=k.trim().toLowerCase();return k&&t.includes(k)}))return false}return true}
 function cbGuess(it,pc){const k=it.id+'\u0001'+pc;let v=CBMEMO.get(k);if(!v){const i=S.cbrules.findIndex(r=>cbMatch(r,it,pc));v=(i<0||!S.cbrules[i].cb)?[]:[S.cbrules[i].cb];CBMEMO.set(k,v)}return v}
 function eff(it){
- const ov=OVR(it.id),oc=ov.cols||{},name=ov.name!==undefined?ov.name:it.name,code=ov.code!==undefined?ov.code:it.code;
+ const ov=OVR(it.id),oc=cgCols(ov.cols||{}),name=ov.name!==undefined?ov.name:it.name,code=ov.code!==undefined?ov.code:it.code;
  const cats=(ov.cats&&ov.cats.length)?ov.cats:[ov.cat||it.cat],cat=cats[0],r=rule(cat);
  const cbo=Array.isArray(ov.cbcats),cbcats=cbo?ov.cbcats:cbGuess(it,cat);
  const cost=ov.cost!==undefined?ov.cost:it.cost;
@@ -1153,6 +1160,22 @@ function buildExport(){
 function tsv(){const{out}=buildExport();const keep=a=>a;
  const q=v=>{v=String(v);return/[\t\n"]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  return(S.opts.header?[HEAD]:[]).concat(out).map(r=>keep(r).map(q).join('\t')).join('\n')}
+/* what has to exist in CoreBridge before this import will go in cleanly */
+function setupLists(){const b=buildExport(),cats=new Map(),cogs=new Map(),L=S.cogsList||[];
+ b.use.forEach(x=>{x.e.cbcats.forEach(c=>cats.set(c,(cats.get(c)||0)+1));const g=cgOf(x.e);if(g)cogs.set(g,(cogs.get(g)||0)+1)});
+ return{cats:[...cats].sort((a,c)=>a[0].localeCompare(c[0])),cogs:[...cogs].map(([n,k])=>{const f=L.find(y=>y.name===n);return[n,k,f?f.code:'']}).sort((a,c)=>String(a[2]||'9').localeCompare(String(c[2]||'9'))||a[0].localeCompare(c[0]))}}
+function setupText(){const l=setupLists(),t=[];
+ t.push('COMPONENT CATEGORIES to add in CoreBridge (Settings > Component categories)');l.cats.forEach(([n])=>t.push(n));
+ t.push('','COGS ACCOUNTS needed in CoreBridge (Settings > Chart of accounts)');l.cogs.forEach(([n,k,c])=>t.push((c?c+' - ':'')+n));return t.join('\n')}
+function setupPanel(){const l=setupLists();if(!l.cats.length&&!l.cogs.length)return'';
+ const li=(a,f)=>a.map(f).join('');
+ return`<details class="panel more"><summary>Before you import: add these to CoreBridge</summary><div class="stack" style="margin-top:12px">
+  <p class="muted" style="margin:0">CoreBridge only accepts an import if the categories and accounts in it already exist. Check each against your CoreBridge and add any that are missing.</p>
+  <div class="grid2">
+   <div class="stack" style="gap:6px"><b>Component categories <span class="muted">(${l.cats.length})</span></b><a class="lnk sm" href="https://evo.corebridge.net/settings/component-categories" target="_blank" rel="noopener">Open Component categories in CoreBridge</a><div class="tw"><table><tbody>${li(l.cats,([n,k])=>`<tr><td>${esc(n)}</td><td class="r mono">${k}</td></tr>`)}</tbody></table></div></div>
+   <div class="stack" style="gap:6px"><b>COGS accounts <span class="muted">(${l.cogs.length})</span></b><a class="lnk sm" href="https://evo.corebridge.net/settings/chart-of-accounts" target="_blank" rel="noopener">Open Chart of accounts in CoreBridge</a><div class="tw"><table><tbody>${li(l.cogs,([n,k,c])=>`<tr><td>${c?`<span class="mono muted">${esc(c)}</span> `:''}${esc(n)}${c?'':' <span class="tag warn">not in the CoreBridge chart</span>'}</td><td class="r mono">${k}</td></tr>`)}</tbody></table></div></div>
+  </div>
+  <div class="row"><button class="btn" id="copySetup">Copy this list</button><span class="muted">The number is how many materials use each.</span></div></div></details>`}
 function vExport(){
  const v=$('#view');
  if(!selItems().length){v.innerHTML=head('Export',`Nothing to export for ${esc(S.centre)} yet.`)+`<div class="empty"><strong>Your basket is empty</strong>Select materials first. <button class="lnk" data-go="select">Go to Select materials</button></div>`;return}
@@ -1174,6 +1197,7 @@ function vExport(){
  <div class="panel stack"><div class="row">${nb<=1?`<button class="btn pri" id="dl0" data-dl="0"${n?'':' disabled'}>${ic('download',16)} Download Excel file (${n} material${n===1?'':'s'})</button>`:Array.from({length:nb},(_,i)=>`<button class="btn pri" data-dl="${i}">${ic('download',16)} File ${i+1} of ${nb} (rows ${i*300+1}–${Math.min(n,i*300+300)})</button>`).join('')}</div>
  <p class="muted" style="margin:0">${nb>1?`CoreBridge imports up to 300 materials per upload, so this is split into ${nb} files. Upload them one after another. `:''}Upload the file in CoreBridge as a material import. A snapshot of your selection is saved when you download, so you can come back to it.</p></div>
  ${n?`<div class="grid2">${tbl('By CoreBridge category',grp(e=>e.cbcats.join(', ')))}${tbl('By COGS account',grp(e=>cgOf(e)))}</div>`:''}
+ ${n?setupPanel():''}
  ${note.length?`<div class="panel stack" style="gap:6px"><h2 style="margin:0;font-size:15px">Worth knowing</h2><ul class="chk">${note.map(t=>`<li><span class="mark warn">!</span><span>${t}</span></li>`).join('')}</ul></div>`:''}
  <details class="panel more"><summary>More options</summary><div class="stack" style="margin-top:12px">
   <div class="row"><label class="sw"><input type="checkbox" id="oIncomplete"${S.opts.incomplete?' checked':''}>Include materials with blank required fields</label><label class="sw"><input type="checkbox" id="oHeader"${S.opts.header?' checked':''}>Include the header row when copying</label></div>
@@ -1343,6 +1367,7 @@ document.addEventListener('click',e=>{
  if(t.id==='recAdd'){const a=allItems().filter(i=>isRec(i)&&i.cost!=null);a.forEach(i=>setSel(i.id,true));save();selBody(true);toast(`Added the recommended range. Untick anything ${S.centre} does not stock.`);return}
  if(t.id==='recNo'){S.recNo=S.recNo||{};S.recNo[S.centre]=1;recBanner();return}
  if(t.id==='cogsSave'){const l=parseCogs($('#cogsTxt').value);if(!l.length){toast('Add at least one account');return}S.cogsList=l;save();vSettings();toast(`${l.length} COGS accounts saved`);return}
+ if(t.id==='copySetup'){const x=setupText();(navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(()=>toast('List copied'),()=>{const ta=document.createElement('textarea');ta.value=x;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('List copied')}catch(e){toast('Could not copy')}ta.remove()});return}
  if(t.id==='cogsReset'){S.cogsList=COGS0.map(x=>({...x}));save();vSettings();toast('COGS accounts reset');return}
  if(t.id==='coreSet'){S.core={};selItems().forEach(i=>S.core[baseId(i.id)]=1);save();vSettings();toast(`Recommended range set: ${Object.keys(S.core).length} materials`);return}
  if(t.id==='coreClr'){if(!t.dataset.arm){t.dataset.arm='1';t.textContent='Click again to clear';t.classList.add('pri');setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='Clear';t.classList.remove('pri')}},3500);return}S.core={};save();vSettings();return}
@@ -1823,5 +1848,5 @@ document.addEventListener('keydown',e=>{if(!TR||/input|textarea|select/i.test(e.
  if(e.key==='Escape')tourEnd();else if(e.key==='ArrowRight')tourGo(TR.i+1);else if(e.key==='ArrowLeft')tourGo(TR.i-1)});
 
 if(REMOTE)initCloud();else{indexItems();render();try{if(!localStorage.getItem('pricelist-tour-seen'))setTimeout(tourStart,900)}catch(e){}
-seedMetamark().then(seedSpandex).then(seedDartford).then(patchMetamarkAlt).then(cbWindowMig)}
+seedMetamark().then(seedSpandex).then(seedDartford).then(patchMetamarkAlt).then(cbWindowMig).then(cogsMig)}
 </script>
