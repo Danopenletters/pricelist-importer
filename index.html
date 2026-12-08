@@ -797,8 +797,8 @@ function mapPanel(){
 
 /* ---------- select ---------- */
 const allItems=()=>vis().flatMap(l=>l.items);
-function selBase(o){const f=S.filt,q=f.q.trim().toLowerCase(),sel=S.sel[S.centre]||{};
- return allItems().filter(i=>(!q||(i.name+' '+i.code+' '+i.cat+' '+(i.series||'')+' '+(i.desc||'')+' '+(i.alt||'')).toLowerCase().includes(q))&&(!f.sup||(o&&o.noSup)||i.supplier===f.sup)&&(!f.only||sel[i.id])&&(!f.priced||i.cost!=null)&&(!f.rec||isRec(i)))}
+function selBase(o){const f=S.filt,q=f.q.trim().toLowerCase(),qs=q.split(/[\s,]+/).filter(Boolean),sel=S.sel[S.centre]||{};
+ return allItems().filter(i=>(!qs.length||(h=>qs.every(w=>h.includes(w)))((i.name+' '+i.code+' '+i.cat+' '+(i.series||'')+' '+(i.desc||'')+' '+(i.alt||'')).toLowerCase()))&&(!f.sup||(o&&o.noSup)||i.supplier===f.sup)&&(!f.only||sel[i.id])&&(!f.priced||i.cost!=null)&&(!f.rec||isRec(i)))}
 function supBtnHTML(){const n=selBase().length,cur=S.filt.sup;
  return`<span class="av">${cur?esc(cur[0]):ic('layers',14)}</span><span class="lb"><b>${cur?esc(cur):'All suppliers'}</b><small>${n} material${n===1?'':'s'}</small></span>${ic('chev',16)}`}
 function supMenuHTML(){const sc={};selBase({noSup:true}).forEach(i=>sc[i.supplier]=(sc[i.supplier]||0)+1);const tot=Object.values(sc).reduce((a,b)=>a+b,0);
