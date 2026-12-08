@@ -1190,8 +1190,6 @@ function vExport(){
  let hero;
  if(b.blocked.length&&!S.opts.incomplete)hero=`<div class="rvs bad"><span class="ico">${ic('alert',20)}</span><div><b>${n?`${n} ready, ${b.blocked.length} can't be exported yet`:`Nothing can be exported yet`}</b><small>${b.blocked.length===1?'This material is':'These materials are'} missing something CoreBridge requires (a category, COGS account or cost): ${esc(b.blocked.slice(0,3).map(x=>x.it.name).join(', '))}${b.blocked.length>3?` and ${b.blocked.length-3} more`:''}.</small></div><button class="btn pri" data-fixreq="1">Fix them ${ic('arrow',14)}</button></div>`;
  else hero=`<div class="rvs ok"><span class="ico">${ic('check',20)}</span><div><b>${n} material${n===1?'':'s'} ready to upload to CoreBridge</b><small>${b.blocked.length?`Includes ${b.blocked.length} with blank required fields, as you chose.`:'Every required field is filled in.'}</small></div></div>`;
- const grp=f=>{const m={};b.use.forEach(x=>{const k=f(x.e)||'None';m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,c)=>c[1]-a[1])};
- const tbl=(t,rows)=>`<div class="panel stack" style="gap:8px"><h2 style="margin:0;font-size:15px">${t}</h2><div class="tw sumt"><table><tbody>${rows.map(([k,c])=>`<tr><td${k==='None'?' class="rbc"':''}>${esc(k)}</td><td class="r mono">${c}</td></tr>`).join('')||'<tr><td class="muted">Nothing to show</td></tr>'}</tbody></table></div></div>`;
  const red=b.use.filter(x=>x.e.warn.includes('markup')).length,ns=b.use.filter(x=>x.e.warn.includes('size')).length,uc=b.use.filter(x=>x.e.warn.includes('cat')).length,ne=b.use.filter(x=>isEach(x.it)).length;
  const note=[];
  if(red)note.push(`${red} material${red===1?' is':'s are'} well off the target markup. <button class="lnk" data-go="review">Review them</button>`);
@@ -1203,7 +1201,6 @@ function vExport(){
  `<div class="stack">${hero}
  <div class="panel stack"><div class="row">${nb<=1?`<button class="btn pri" id="dl0" data-dl="0"${n?'':' disabled'}>${ic('download',16)} Download Excel file (${n} material${n===1?'':'s'})</button>`:Array.from({length:nb},(_,i)=>`<button class="btn pri" data-dl="${i}">${ic('download',16)} File ${i+1} of ${nb} (rows ${i*300+1}–${Math.min(n,i*300+300)})</button>`).join('')}</div>
  <p class="muted" style="margin:0">${nb>1?`CoreBridge imports up to 300 materials per upload, so this is split into ${nb} files. Upload them one after another. `:''}Upload the file in CoreBridge as a material import. A snapshot of your selection is saved when you download, so you can come back to it.</p></div>
- ${n?`<div class="grid2">${tbl('By CoreBridge category',grp(e=>e.cbcats.join(', ')))}${tbl('By COGS account',grp(e=>cgOf(e)))}</div>`:''}
  ${n?setupPanel():''}
  ${note.length?`<div class="panel stack" style="gap:6px"><h2 style="margin:0;font-size:15px">Worth knowing</h2><ul class="chk">${note.map(t=>`<li><span class="mark warn">!</span><span>${t}</span></li>`).join('')}</ul></div>`:''}
  <details class="panel more"><summary>More options</summary><div class="stack" style="margin-top:12px">
