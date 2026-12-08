@@ -517,7 +517,7 @@ const DEF_RULES={
  'Correx - Fluted Board':{type:'Sheet',cogs:'Substrates - Other',target:150,src:'guess'},
  'Other Stock Substrates':{type:'Sheet',cogs:'Substrates - Other',target:150,src:'guess'},
  'Wrapping Vinyl':{...VIN},
- 'Sign Vinyl':{...VIN},'Digital Media':{...VIN},'Overlaminates':{...VIN},'Application Tape':{...VIN},'Architectural':{...VIN},'Window Film':{...VIN},
+ 'Sign Vinyl':{...VIN},'Digital Media':{...VIN},'Wall Graphics':{...VIN},'Overlaminates':{...VIN},'Application Tape':{...VIN},'Architectural':{...VIN},'Window Film':{...VIN},
  'Chevrons':{...NOACC},'Accessories':{...NOACC},'Display Stands':{...NOACC},
  'Uncategorised':{type:'Sheet',cogs:'Substrates - Other',target:150,src:'guess'}};
 const HEAD=['Material Name*','Internal SKU','Name on Documents*','Description','Material Categories','Initial Item Category','Material Type*','Width','Width Units','Height/Length','Height/Length Units','Thickness/Depth','Thickness/Depth Units','Weight','Weight Units','Volume(Liquid)','Volume(Liquid) Units','Color','Finish','Qty in Set*','Consumption Unit Type*','Consumption Unit*','Round Up to*','Minimum Consumption in Unit','Cost per Unit*','COGS Account*','Retail per Unit','Income Account*','Taxability Code*','Track in Inventory (Stock)','Reorder Threshold','Stock Unit Mode','Is Active','Track Inventory Value (Accounting)','Include Material Color Option'];
@@ -557,7 +557,13 @@ const baseId=id=>id.replace(/^[^~|]*~/,'');
 function scopeList(l){l.centre=S.upScope==='network'?'':S.centre;if(l.centre)l.items.forEach(i=>{i.id=l.centre+'~'+baseId(i.id)});return l}
 function copyList(id){const o=S.lists.find(l=>l.id===id);if(!o)return;const c=JSON.parse(JSON.stringify(o));c.id=Math.random().toString(36).slice(2,9);c.centre=S.centre;c.items.forEach(i=>{i.id=S.centre+'~'+baseId(i.id)});c.note=(o.note?o.note+' · ':'')+'copied from '+o.centre;addList(c);save();render();toast(`Copied ${o.supplier} from ${o.centre}. It is now ${S.centre}'s own list.`)}
 function shareList(id){const l=S.lists.find(x=>x.id===id);if(!l)return;S.lists=S.lists.filter(x=>x===l||x.centre||x.supplier.toLowerCase()!==l.supplier.toLowerCase());l.centre='';indexItems();save();render();toast(`${l.supplier} is now shared with all centres`)}
-function indexItems(){ITEM={};S.lists.forEach(l=>l.items.forEach(i=>ITEM[i.id]=i))}
+/* Wall graphics (MD5-H, WallArt, WallTex) are priced differently to other digital media, so they get their own category.
+   Done here so it also applies to freshly imported price lists. The original category is kept so it can be undone. */
+const WALL_RE=/md5-h|wallart|walltex/i,WALL_FROM=['Digital Media','Architectural'];
+function wallRemap(i){
+ if(S.rules&&S.rules['Wall Graphics']){if(WALL_FROM.includes(i.cat)&&WALL_RE.test((i.series||'')+' '+i.name)){i.cat0=i.cat;i.cat='Wall Graphics'}}
+ else if(i.cat==='Wall Graphics'&&i.cat0)i.cat=i.cat0}
+function indexItems(){ITEM={};S.lists.forEach(l=>l.items.forEach(i=>{wallRemap(i);ITEM[i.id]=i}))}
 const isEach=i=>i.unit==='each';
 
 /* ---------- popover menus ---------- */
@@ -631,6 +637,15 @@ function cbAddRules(flag,add){
  S.seeded[flag]=true;CBMEMO.clear();save();if(S.tab==='select'||S.tab==='review')render();return true}
 /* one-off: wall materials (MD5-H, WallArt, WallTex, Décor laminate) under 'Vinyl - Wall' */
 function cbWallMig(){cbAddRules('cbwall',[{"sup": "", "cat": "Digital Media", "kw": "md5-h,wallart,walltex", "cb": "Vinyl - Wall"}, {"sup": "", "cat": "Architectural", "kw": "walltex", "cb": "Vinyl - Wall"}, {"sup": "", "cat": "Overlaminates", "kw": "guard d\u00e9cor,guard decor", "cb": "Vinyl - Wall"}])}
+/* one-off: own markup category for wall graphics (roll laminate such as MetaGuard Décor stays under Overlaminates) */
+function wallCatMig(){
+ if(typeof REMOTE!=='undefined'&&REMOTE&&!isAdmin())return;S.seeded=S.seeded||{};if(S.seeded.wallgfx)return;
+ if(!S.rules['Wall Graphics']){const b=S.rules['Digital Media']||DEF_RULES['Digital Media'],o={};
+  Object.keys(S.rules).forEach(k=>{o[k]=S.rules[k];if(k==='Digital Media')o['Wall Graphics']={...b,src:'guess'}});
+  if(!o['Wall Graphics'])o['Wall Graphics']={...b,src:'guess'};S.rules=o}
+ const add=[{"sup": "", "cat": "Wall Graphics", "kw": "", "cb": "Vinyl - Wall"}];
+ add.forEach(r=>{if(!S.cbcats.includes(r.cb))S.cbcats.push(r.cb);if(!S.cbrules.some(x=>x.cat===r.cat&&x.kw===r.kw&&x.cb===r.cb))S.cbrules.unshift({...r})});
+ S.seeded.wallgfx=true;indexItems();CBMEMO.clear();save();if(['select','review','rules'].includes(S.tab))render()}
 function cbWindowMig(){
  if(typeof REMOTE!=='undefined'&&REMOTE&&!isAdmin())return;S.seeded=S.seeded||{};if(S.seeded.cbwin)return;
  const add=[{"sup": "", "cat": "Sign Vinyl", "kw": "etch effect,frost", "cb": "Vinyl - Window"}, {"sup": "", "cat": "Architectural", "kw": "frost,sandblast", "cb": "Vinyl - Window"}, {"sup": "", "cat": "Digital Media", "kw": "clear vision", "cb": "Vinyl - Window"}];
@@ -1852,5 +1867,5 @@ document.addEventListener('keydown',e=>{if(!TR||/input|textarea|select/i.test(e.
  if(e.key==='Escape')tourEnd();else if(e.key==='ArrowRight')tourGo(TR.i+1);else if(e.key==='ArrowLeft')tourGo(TR.i-1)});
 
 if(REMOTE)initCloud();else{indexItems();render();try{if(!localStorage.getItem('pricelist-tour-seen'))setTimeout(tourStart,900)}catch(e){}
-seedMetamark().then(seedSpandex).then(seedDartford).then(patchMetamarkAlt).then(cbWindowMig).then(cbWallMig).then(cogsMig)}
+seedMetamark().then(seedSpandex).then(seedDartford).then(patchMetamarkAlt).then(cbWindowMig).then(cbWallMig).then(wallCatMig).then(cogsMig)}
 </script>
