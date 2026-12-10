@@ -39,6 +39,9 @@ Copying a list from another centre is an admin action; to give every centre a li
 ## Deploy
 Any static host: Cloudflare Pages, Netlify, Vercel or GitHub Pages. Build command: none. Publish directory: repo root.
 
+Live site: https://pricelist.systemservice.co.uk (the original https://pricelist-importer.openletters.workers.dev address also still works).
+To use another address: Cloudflare → Workers & Pages → pricelist-importer → Settings → Domains & Routes → Add → Custom domain (the domain's DNS must be on Cloudflare), then in Supabase → Authentication → URL Configuration set the Site URL and add the new address to the Redirect URLs.
+
 ## Live CoreBridge comparison (one connection per centre, read-only)
 
 Review prices has a **Compare with CoreBridge** bar. It reads the materials already in the selected centre's CoreBridge account and shows, next to each material, what CoreBridge holds now (`EstimatingCost`, `EstimatingPrice`) against the new cost and selling price, with a change badge. **Review changes** lists the cost or price changes to make in CoreBridge, biggest first, to copy or download as CSV. Materials are matched on SKU (the Material Code), then on exact name.
