@@ -262,6 +262,13 @@ ul.bk li{display:flex;align-items:center;gap:6px;justify-content:space-between;p
 .actionbar{display:none}
 
 /* review */
+/* network overview */
+.nt th,.nt td{white-space:nowrap}.nt td.h{text-align:center;font-family:var(--f-mono,monospace);font-size:12.5px;min-width:84px;line-height:1.25}.nt td.h small{display:block;font-size:10.5px;opacity:.8;font-family:var(--f-body,inherit)}
+.nt td.h0{background:var(--ok-bg);color:var(--ok)}.nt td.h1{background:var(--warn-bg);color:var(--warn)}
+.nt td.h2{background:color-mix(in srgb,var(--warn-bg) 45%,var(--bad-bg));color:color-mix(in srgb,var(--warn) 50%,var(--bad))}
+.nt td.h3{background:var(--bad-bg);color:var(--bad)}.nt td.hn{background:var(--none-bg);color:var(--none)}.nt td.dim{opacity:.28}
+.nt td.sup,.nt th.sup{position:sticky;left:0;background:var(--surface);z-index:1;text-align:left;font-weight:600}
+.netx td{background:var(--soft)}.netx .cl{display:flex;flex-wrap:wrap;gap:6px 16px;padding:4px 2px}.netx .cl span{font-size:12.5px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
 .tile{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:16px;padding:12px 14px;cursor:pointer;box-shadow:var(--shadow);transition:box-shadow .15s,border-color .15s,transform .1s}
 .tile:hover{transform:translateY(-1px)}
@@ -797,14 +804,14 @@ const unitTag=i=>i.pack==='roll'?'roll':i.pack==='per lm'?'per lm':isEach(i)?'ea
 /* ---------- shell ---------- */
 const NAV=[['lists','Pricelists','upload'],['select','Select materials','list'],['review','Review prices','tag'],['export','Export','export'],['rules','Markup rules','sliders']];
 function renderNav(){
- const NV=isAdmin()?NAV.concat([['settings','Settings','gear']]):NAV;
+ const NV=isAdmin()?NAV.concat([['network','Network','layers'],['settings','Settings','gear']]):NAV;
  const items=selItems(),n=items.length,bad=items.filter(i=>eff(i).req.length).length;
  const badge=k=>k==='select'&&n?`<span class="bd">${n}</span>`:k==='review'&&bad?`<span class="bd red" title="Rows with required blanks">${bad}</span>`:k==='review'&&n?`<span class="bd">${n}</span>`:'';
  $('#nav').innerHTML=NV.map(([k,l,i])=>`${k==='rules'?'<div class="sep"></div>':''}<button class="nv" data-tab="${k}"${S.tab===k?' aria-current="page"':''}>${ic(i,19)}${l}${badge(k)}</button>`).join('');
  $('#bnav').innerHTML=NV.map(([k,l,i])=>`<button class="bn" data-tab="${k}"${S.tab===k?' aria-current="page"':''}>${ic(i,21)}${l.replace('Select materials','Select').replace('Review prices','Review').replace('Markup rules','Rules')}${badge(k)}</button>`).join('')}
-function render(){closeMenu();renderNav();{const vv=$('#view');if(vv)vv.classList.remove('wsv')}
+function render(){closeMenu();renderNav();{const vv=$('#view');if(vv){vv.classList.remove('wsv');vv.onclick=null}}
  const CL=myCentres();$('#centreSel').innerHTML=CL.map(c=>`<option${c===S.centre?' selected':''}>${c}</option>`).join('');$('#centreSel').disabled=CL.length<2;renderAcct();
- ({lists:vLists,select:vSelect,review:vReview,export:vExport,rules:vRules,settings:vSettings})[S.tab]();{const m=$('.main');if(m)m.classList.toggle('wide',S.tab==='review'&&!!selItems().length)}fitReview()}
+ ({lists:vLists,select:vSelect,review:vReview,export:vExport,rules:vRules,settings:vSettings,network:vNetwork})[S.tab]();{const m=$('.main');if(m)m.classList.toggle('wide',S.tab==='review'&&!!selItems().length)}fitReview()}
 const EYE={'Pricelists':'Step 1 · Upload','Select materials':'Step 2 · Select','Review prices':'Step 3 · Review','Export':'Step 4 · Export','Markup rules':'Markup'};
 const head=(t,sub,act)=>`<div class="mhead"><div>${EYE[t]?`<div class="eyebrow">${EYE[t]}</div>`:''}<h1>${t}</h1><p class="sub">${sub}</p></div><div class="row">${act||''}</div></div>`;
 
@@ -1246,6 +1253,69 @@ function vExport(){
   <div class="row"><button class="btn" id="copy"${n?'':' disabled'}>Copy rows instead</button><span class="muted">Gives tab-separated text to paste into a Google Sheet copy of the template.</span></div>
   <h2 style="margin:6px 0 0;font-size:15px">Template preview${n>8?` (first 8 of ${n})`:''}</h2><div class="tw"><table><thead><tr>${idxs.map(i=>`<th>${esc(HEAD[i])}</th>`).join('')}</tr></thead><tbody>${prev.map(r=>`<tr>${idxs.map(i=>{const bl=REQ_IDX.includes(i)&&(r[i]===''||r[i]==null);return`<td class="mono${bl?' rbc':''}">${bl?'blank':esc(r[i])}</td>`}).join('')}</tr>`).join('')||`<tr><td colspan="${idxs.length}" class="muted" style="padding:22px;text-align:center">No rows to show.</td></tr>`}</tbody></table></div></div></details></div>
  <div class="foot"><button class="btn" data-go="review">← Review prices</button><span></span></div>`}
+
+/* ---------- network overview (admins): how fresh each centre's prices are, and where costs differ ---------- */
+const NET={f:'all',sup:'',min:5,only:false,open:{}};
+const baseKey=id=>String(id).replace(/^[^~|]*~/,'').toLowerCase();
+const netBand=d=>d<=30?0:d<=90?1:d<=180?2:3;
+function netData(){
+ const lists=S.lists.filter(l=>!l.sample&&l.at),sups={};
+ lists.forEach(l=>{const k=l.supplier.toLowerCase();if(!sups[k])sups[k]=l.supplier});
+ const find=(c,k)=>lists.find(l=>l.centre===c&&l.supplier.toLowerCase()===k)||lists.find(l=>!l.centre&&l.supplier.toLowerCase()===k)||null;
+ const ids={},idset=l=>ids[l.id]||(ids[l.id]=new Set(l.items.map(i=>i.id)));
+ const cell={},keys=Object.keys(sups).sort((a,b)=>sups[a].localeCompare(sups[b]));
+ CENTRES.forEach(c=>keys.forEach(k=>{const L=find(c,k);if(!L)return;const sel=S.sel[c]||{},set=idset(L);let n=0;for(const id in sel)if(set.has(id))n++;
+  cell[c+'\u0001'+k]={L,d:ageDays(L),own:!!L.centre,n}}));
+ return{lists,sups,keys,cell,find}}
+function netCosts(D){
+ const m={};
+ CENTRES.forEach(c=>D.keys.forEach(k=>{const x=D.cell[c+'\u0001'+k];if(!x)return;const sel=S.sel[c]||{};
+  x.L.items.forEach(it=>{if(!(it.cost>0)&&!(sel[it.id]&&sel[it.id].cost>0))return;const ov=sel[it.id],cost=ov&&ov.cost!=null?ov.cost:it.cost;if(!(cost>0))return;
+   const key=baseKey(it.id),r=m[key]||(m[key]={name:it.name,code:it.code,sup:D.sups[k],e:[],picked:0});r.e.push({c,cost});if(ov)r.picked++})}));
+ const rows=[];
+ for(const key in m){const r=m[key];if(r.e.length<2)continue;let lo=r.e[0],hi=r.e[0];r.e.forEach(x=>{if(x.cost<lo.cost)lo=x;if(x.cost>hi.cost)hi=x});
+  const sp=(hi.cost-lo.cost)/lo.cost*100;if(sp<0.5)continue;rows.push({key,...r,lo,hi,sp})}
+ rows.sort((a,b)=>b.sp-a.sp);return rows}
+function vNetwork(){
+ if(!isAdmin()){S.tab='lists';render();return}
+ const v=$('#view'),D=netData(),CL=CENTRES.slice();
+ if(!D.lists.length){v.innerHTML=head('Network overview','See how current every centre\'s prices are, and where costs differ between centres.')+`<div class="empty"><strong>No pricelists loaded yet</strong>Once centres load their pricelists they appear here.</div>`;return}
+ const all=Object.values(D.cell),distinct={};all.forEach(x=>distinct[x.L.id]=x.L);const dl=Object.values(distinct);
+ const cnt=f=>dl.filter(l=>f(ageDays(l))).length,nonePerCentre=CL.filter(c=>!D.keys.some(k=>D.cell[c+'\u0001'+k])).length;
+ let staleSel=0;all.forEach(x=>{if(x.d>90)staleSel+=x.n});
+ const tl=(f,cls,n,l)=>`<button class="tile ${cls}${NET.f===f?' on':''}" data-nf="${f}" aria-pressed="${NET.f===f}"><b>${n}</b><span>${l}</span></button>`;
+ const test={all:()=>true,o30:x=>x.d>30,o90:x=>x.d>90,o180:x=>x.d>180,none:x=>!x};
+ const m=test[NET.f]||test.all;
+ const rowsK=D.keys.filter(k=>NET.f==='none'?CL.some(c=>!D.cell[c+'\u0001'+k]):CL.some(c=>{const x=D.cell[c+'\u0001'+k];return x&&m(x)}));
+ const fb=(f,l)=>`<button data-nf="${f}" class="${NET.f===f?'on':''}" aria-pressed="${NET.f===f}">${l}</button>`;
+ const cellH=(c,k)=>{const x=D.cell[c+'\u0001'+k];if(!x)return`<td class="h hn${NET.f!=='all'&&NET.f!=='none'?' dim':''}" title="No ${esc(D.sups[k])} list for ${esc(c)}">–</td>`;
+  const dim=NET.f!=='all'&&!(NET.f==='none'?false:m(x))?' dim':'';
+  return`<td class="h h${netBand(x.d)}${dim}" title="${esc(x.L.supplier)} · ${esc(c)} · loaded ${new Date(x.L.at).toLocaleDateString('en-GB')} · ${x.own?'the centre\'s own list':'network list'}">${x.d===0?'today':x.d+' d'}<small>${x.own?'own':'network'}${x.n?' · '+x.n+' picked':''}</small></td>`};
+ const oldest=c=>{let d=-1;D.keys.forEach(k=>{const x=D.cell[c+'\u0001'+k];if(x&&x.d>d)d=x.d});return d};
+ const foot=CL.map(c=>{const d=oldest(c);return d<0?`<td class="h hn">none</td>`:`<td class="h h${netBand(d)}"><b>${d} d</b></td>`}).join('');
+ const grid=`<div class="tw nt"><table><thead><tr><th class="sup">Supplier</th>${CL.map(c=>`<th class="r">${esc(c)}</th>`).join('')}</tr></thead><tbody>${rowsK.map(k=>`<tr><td class="sup">${esc(D.sups[k])}</td>${CL.map(c=>cellH(c,k)).join('')}</tr>`).join('')||`<tr><td class="muted" colspan="${CL.length+1}" style="padding:18px;text-align:center">Nothing matches this filter.</td></tr>`}</tbody><tfoot><tr><td class="sup">Oldest list</td>${foot}</tr></tfoot></table></div>`;
+ const rows=netCosts(D),supOpts=Object.entries(D.sups).sort((a,b)=>a[1].localeCompare(b[1]));
+ let shown=rows.filter(r=>r.sp>=NET.min&&(!NET.sup||r.sup.toLowerCase()===NET.sup)&&(!NET.only||r.picked>0));const total=shown.length;shown=shown.slice(0,300);
+ const costT=shown.length?`<div class="tw nt"><table><thead><tr><th>Material</th><th class="r">Lowest</th><th class="r">Highest</th><th class="r">Difference</th><th class="r">Centres</th></tr></thead><tbody>${shown.map(r=>{const op=NET.open[r.key];
+  return`<tr><td><strong>${esc(r.name)}</strong><br><span class="muted">${esc(r.sup)}${r.code?' · '+esc(r.code):''}</span></td><td class="r mono">${mny(r.lo.cost)}<br><span class="muted">${esc(r.lo.c)}</span></td><td class="r mono">${mny(r.hi.cost)}<br><span class="muted">${esc(r.hi.c)}</span></td><td class="r mono"><b>${r.sp.toFixed(r.sp<10?1:0)}%</b></td><td class="r"><button class="btn sm" data-nx="${esc(r.key)}" aria-expanded="${!!op}">${r.e.length}${op?' ▴':' ▾'}</button></td></tr>${op?`<tr class="netx"><td colspan="5"><div class="cl">${r.e.slice().sort((a,b)=>a.cost-b.cost).map(x=>`<span><b>${esc(x.c)}</b> <span class="mono">${mny(x.cost)}</span></span>`).join('')}</div></td></tr>`:''}`}).join('')}</tbody></table></div>`:
+  `<div class="muted" style="padding:6px 2px">No materials differ by ${NET.min}% or more${NET.sup||NET.only?' with these filters':''}. Costs only differ when centres load their own version of a supplier's list. A network-wide list is identical for everyone.</div>`;
+ v.innerHTML=head('Network overview','Admin view across every centre. Age is when a list was loaded here, not when the supplier last changed its prices.')+
+ `<div class="stack"><div class="tiles">
+ ${tl('all','',dl.length,'pricelists loaded')}${tl('o30','warn',cnt(d=>d>30),'over 30 days old')}${tl('o90','warn',cnt(d=>d>90),'over 90 days old')}${tl('o180','bad',cnt(d=>d>180),'over 6 months old')}${tl('none','bad',nonePerCentre,'centres with nothing loaded')}
+ </div>
+ <div class="panel stack"><div class="row" style="align-items:center"><h2 style="margin:0;font-size:16px">How current each centre's prices are</h2><span class="muted" style="margin-left:auto">${staleSel} picked material${staleSel===1?'':'s'} sit on lists over 90 days old</span></div>
+ <div class="seg" role="group" aria-label="Show">${fb('all','All')}${fb('o30','Over 30 days')}${fb('o90','Over 90 days')}${fb('o180','Over 6 months')}${fb('none','Missing')}</div>
+ ${grid}<p class="muted" style="margin:0"><b>own</b> is the centre's own list, <b>network</b> is a list shared with every centre, and <b>picked</b> is how many materials the centre has selected from it. Green is up to 30 days, amber up to 90, orange up to 6 months and red is older.</p></div>
+ <div class="panel stack"><div class="row" style="align-items:center;gap:12px"><h2 style="margin:0;font-size:16px">Where costs differ between centres</h2><span class="muted" style="margin-left:auto">${total} material${total===1?'':'s'}${total>300?' (showing the biggest 300)':''}</span></div>
+ <div class="row" style="gap:14px;align-items:flex-end;flex-wrap:wrap"><div class="fld" style="min-width:170px"><label for="netSup">Supplier</label><select id="netSup"><option value="">All suppliers</option>${supOpts.map(([k,n])=>`<option value="${esc(k)}"${NET.sup===k?' selected':''}>${esc(n)}</option>`).join('')}</select></div>
+ <div class="fld" style="width:150px"><label for="netMin">Differ by at least (%)</label><input type="number" id="netMin" min="0" step="1" value="${NET.min}"></div>
+ <label class="sw"><input type="checkbox" id="netOnly"${NET.only?' checked':''}>Only materials a centre has picked</label></div>
+ ${costT}</div></div>`;
+ v.onclick=e=>{const b=e.target.closest('[data-nf]');if(b){NET.f=NET.f===b.dataset.nf&&b.dataset.nf!=='all'?'all':b.dataset.nf;vNetwork();return}
+  const x=e.target.closest('[data-nx]');if(x){const k=x.dataset.nx;NET.open[k]=!NET.open[k];vNetwork()}};
+ $('#netSup').onchange=e=>{NET.sup=e.target.value;vNetwork()};
+ $('#netMin').onchange=e=>{const n=parseFloat(e.target.value);NET.min=isFinite(n)&&n>=0?n:5;vNetwork()};
+ $('#netOnly').onchange=e=>{NET.only=e.target.checked;vNetwork()}}
 
 /* ---------- rules ---------- */
 function vRules(){
