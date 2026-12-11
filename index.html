@@ -1181,7 +1181,7 @@ function paintSimple(rr,active){const it=ITEM[rr.dataset.id];if(!it)return;const
  const mk=$('[data-sf="mk"]',rr),pr=$('[data-sf="rrp"]',rr);if(mk){mk.classList.toggle('ov',e.over);mk.disabled=e.cost==null||e.fixed}if(pr){pr.classList.toggle('ov',e.over||e.fixed);pr.classList.toggle('rb',e.req.includes('rrp'));pr.disabled=e.cost==null&&!e.fixed}
  {const b=$('.cbbtn',rr);if(b){b.classList.toggle('cust',e.cbo);b.classList.toggle('wb',!e.cbcats.length);b.innerHTML=cbBtnHTML(e)}}
  {const cg=$('.cgsel',rr);if(cg){if(cg!==active)cg.innerHTML=cogsOpts(cgOf(e),'Choose…');cg.classList.toggle('rb',e.req.includes('cogs'))}}
- $('.st',rr).innerHTML=svIss(e);{const w=$('.cbw',rr);if(w)w.innerHTML=cbInner(e)}rr.classList.toggle('has-req',!!e.req.length);rr.classList.toggle('has-warn',!e.req.length&&!!e.warn.length);
+ $('.st',rr).innerHTML=svIss(e);{const nm=$('.nm',rr);if(nm){let k=$('.nmk',nm);const h=netLine(it,e);if(h){if(!k){k=document.createElement('div');k.className='nmk';nm.appendChild(k)}k.innerHTML=h}else if(k)k.remove()}}{const w=$('.cbw',rr);if(w)w.innerHTML=cbInner(e)}rr.classList.toggle('has-req',!!e.req.length);rr.classList.toggle('has-warn',!e.req.length&&!!e.warn.length);
  {const pc=$('.prc',rr),old=$('.lnk',pc);if(old)old.remove();if(e.over)pc.insertAdjacentHTML('beforeend',`<button class="lnk sm" data-sclr="${esc(it.id)}" title="Go back to the original suggested markup and price">reset</button>`)}
  const cs=$('.coc',rr);if(cs&&cs.querySelector('.mono')&&e.cost==null)svBody();
  refreshTiles()}
