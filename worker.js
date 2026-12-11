@@ -91,6 +91,7 @@ function slim(m) {
   const o = { id: pick('id', 'materialpartid', 'partid', 'value'), sku: sku == null ? '' : String(sku), name: name == null ? '' : String(name), active: L.isactive !== false };
   if ('estimatingcost' in L) o.cost = num(L.estimatingcost);
   if ('estimatingprice' in L) o.price = num(L.estimatingprice);
+  if (L.modifieddt) o.mod = String(L.modifieddt).slice(0, 10);
   return o;
 }
 const asList = j => Array.isArray(j) ? j : (j && (j.data || j.items || j.value || j.results || j.materials)) || [];

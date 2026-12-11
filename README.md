@@ -56,3 +56,6 @@ One-off setup:
 3. In the app: Settings → CoreBridge connections → Connect, per centre.
 
 The older `CB_KEY` and `CB_TOKEN` secrets are no longer used and can be deleted.
+
+## Network overview (head office)
+The Network tab shows every centre at a glance and can read each connected centre's CoreBridge (read only) to compare its costs with the latest pricelist that centre uses. To keep the check results for every head office device, run `supabase/cb_checks.sql` once in the Supabase SQL editor. Without it the results are kept in the browser only.
