@@ -1445,7 +1445,8 @@ function netLine(it,e){if(typeof isAdmin!=='function'||!isAdmin())return'';const
  if(!st&&!mk.length&&(isEach(it)||!mkCat(e).length))return'';
  let pos='';if(st&&e.retail!=null&&st.avg>0){const d=(e.retail-st.avg)/st.avg*100,a=Math.abs(d),k=a<=S.tol.g?'ok':a<=S.tol.a?'warn':'bad';pos=` <span class="chip ${k}" title="This centre's selling price against the network average">${d>=0?'+':'−'}${a.toFixed(0)}%</span>`}
  const bits=[];if(st)bits.push(`Network £${fmt(st.avg)} · ${st.n} centres`);
- if(mk.length)bits.push(`Market £${fmt(mk[0].lo)}${mk[0].lo!==mk[0].hi?' to £'+fmt(mk[0].hi):''}`);
+ if(mk.length){const m0=mk[0];bits.push(`Market £${fmt(m0.lo)}${m0.lo!==m0.hi?' to £'+fmt(m0.hi):''} ${m0.unit.replace('per ','/')} ${m0.vat==='ex'?'ex VAT':m0.vat==='inc'?'inc VAT':''}`.trim());
+  if(e.retail!=null&&m0.hi>0&&!(st&&pos)){const mid=(m0.lo+m0.hi)/2,d=(e.retail-mid)/mid*100,a=Math.abs(d),k=a<=S.tol.g?'ok':a<=S.tol.a?'warn':'bad';pos+=` <span class="chip ${k}" title="This selling price against the market reference">${d>=0?'+':'−'}${a.toFixed(0)}% vs market</span>`}}
  else if(mkCat(e).length&&!st)bits.push('Market reference');
  return`<button class="lnk sm mkt" data-mkt="${esc(it.id)}" title="Where this figure comes from">${bits.join(' · ')}</button>${pos}`}
 function netDlg(id){if(!isAdmin())return;const it=ITEM[id];if(!it)return;const e=eff(it),st=netStat(it,e),mks=mkCat(e);if(!st&&!mks.length)return;
