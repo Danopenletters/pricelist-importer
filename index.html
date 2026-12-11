@@ -429,6 +429,7 @@ th{font-family:var(--f-mono);letter-spacing:.1em;font-weight:500}
 @media (min-width:900px) and (max-width:1500px){.nv svg{display:none}.nv{padding:9px 10px}.cpick label{display:none}.side{gap:12px}.logo{padding-right:12px}}
 @media (min-width:900px) and (max-width:1250px){.side{flex-wrap:wrap;row-gap:4px}.nav{flex-wrap:wrap}.cpick{margin-left:0}}
 @media (max-width:899px){.logo small{display:none}.mhead h1{font-size:30px}}
+.mm{position:relative}.mm>summary{list-style:none;cursor:pointer}.mm>summary::-webkit-details-marker{display:none}.mm>summary::after{content:"";display:inline-block;margin-left:8px;border:4px solid transparent;border-top-color:currentColor;vertical-align:-2px}.mm .mmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:20;display:flex;flex-direction:column;gap:6px;min-width:210px;padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.35)}.mm .mmenu .btn{justify-content:flex-start;width:100%}
 .actionbar{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--accent)}
 #toast{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
 .utag{display:inline-block;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--ink)}
@@ -1079,7 +1080,7 @@ function cbInner(e){const c=cbCmp(e);if(!c)return'';if(!c.m)return'<span class="
 const cbCell=e=>cbOk()?`<div class="cbw" title="What CoreBridge holds now. The badge shows how the new price compares with it.">${cbInner(e)}</div>`:''
 function cbStats(){let found=0,chg=0,nw=0,same=0,cc=0,pc=0;selItems().forEach(it=>{const c=cbCmp(eff(it));if(!c)return;if(!c.m)nw++;else{found++;if(c.chg)chg++;else same++;if(c.cost&&!c.cost.same)cc++;if(c.price&&!c.price.same)pc++}});return{found,chg,nw,same,cc,pc}}
 function cbBarHTML(){if(!isAdmin()&&!CB.avail[S.centre])return'';const stt=(CB.centre===S.centre||CB.st==='loading')?CB.st:'idle';
- if(stt==='idle')return`<div class="cbbar"><span class="grow"><b>Compare with CoreBridge</b><br><span class="muted">See what each material costs and sells for in CoreBridge right now, next to the new price. Reads <b>${esc(S.centre)}</b>'s CoreBridge.</span></span><button class="btn sm" data-cbgo="1">Compare</button></div>`;
+ if(stt==='idle')return`<div class="cbbar"><span class="grow"><b>Compare with CoreBridge</b> <span class="muted">· see what each material costs and sells for in ${esc(S.centre)}'s CoreBridge now</span></span><button class="btn sm" data-cbgo="1">Compare</button></div>`;
  if(stt==='loading')return`<div class="cbbar"><span class="grow">Reading CoreBridge… <span class="muted">${esc(CB.prog)}</span></span></div>`;
  if(stt==='err')return`<div class="cbbar err"><span class="grow"><b>Could not compare with CoreBridge</b><br><span class="muted">${esc(CB.msg)}${CB.debug?` CoreBridge sent ${CB.total} materials (${CB.debug.withSku} with a SKU, ${CB.debug.withName} with a name, ${CB.debug.withId} with a usable id). Fields on the full list: ${esc((CB.debug.keys||[]).join(', '))}. Fields on the simple list: ${esc((CB.debug.simpleKeys||[]).join(', ')||'n/a')}.`:''}</span></span><button class="btn sm" data-cbgo="1">Try again</button></div>`;
  const st=cbStats(),f=S.rcb||'all',b=(k,l,n)=>`<button data-rcb="${k}" class="${f===k?'on':''}" aria-pressed="${f===k}">${l} <i>${n}</i></button>`,t=new Date(CB.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
@@ -1120,16 +1121,16 @@ async function cbLoad(){if(CB.st==='loading')return;const ctr=S.centre;CB.st='lo
 async function cbProbe(){const c=S.centre;if(CB.avail[c]!==undefined||isAdmin())return;try{const j=await cbApi('/cb/status');CB.avail[c]=!!j.configured}catch(e){CB.avail[c]=false}paintCbBar()}
 
 function svStatHTML(){const c=counts();
- if(c.req)return`<div class="rvs bad"><span class="ico">${ic('alert',20)}</span><div><b>${c.req} material${c.req===1?'':'s'} need${c.req===1?'s':''} a fix before you export</b><small>Something CoreBridge requires is blank, usually a cost or a COGS account. They are marked in red below.</small></div><button class="btn sm" data-tile="req">Show them</button></div>`;
- if(c.warn)return`<div class="rvs warn"><span class="ico">${ic('alert',20)}</span><div><b>${c.warn} material${c.warn===1?' is':'s are'} worth a quick look</b><small>The markup is a long way from the target for its category. Fine if intended, or adjust it below.</small></div><button class="btn sm" data-tile="warn">Show them</button><button class="btn pri sm" data-go="export">Export anyway ${ic('arrow',14)}</button></div>`;
- return`<div class="rvs ok"><span class="ico">${ic('check',20)}</span><div><b>All set: ${c.all} material${c.all===1?'':'s'} ready to export</b><small>Prices are on target. Change any markup or selling price below if you like.</small></div><button class="btn pri" data-go="export">Export ${ic('arrow',16)}</button></div>`}
+ if(c.req)return`<div class="rvs bad"><span class="ico">${ic('alert',20)}</span><div><b>${c.req} material${c.req===1?'':'s'} need${c.req===1?'s':''} a fix before you export</b></div><button class="btn sm" data-tile="req">Show them</button></div>`;
+ if(c.warn)return`<div class="rvs warn"><span class="ico">${ic('alert',20)}</span><div><b>${c.warn} material${c.warn===1?' is':'s are'} worth a quick look</b></div><button class="btn sm" data-tile="warn">Show them</button></div>`;
+ return`<div class="rvs ok"><span class="ico">${ic('check',20)}</span><div><b>All set: ${c.all} material${c.all===1?'':'s'} ready to export</b></div></div>`}
 function vSimple(){const v=$('#view');
  v.innerHTML=head('Review prices','Check the selling price for each material. Everything is filled in for you, so only change a markup or a price if you want to.',
-  `<button class="btn" id="snapBtn">Snapshots</button><button class="btn" data-rview="full" title="The full CoreBridge template, column by column">Template view</button><button class="btn pri" data-go="export">Export ${ic('arrow',16)}</button>`)+
+  `<details class="mm"><summary class="btn">More</summary><div class="mmenu"><button class="btn sm" id="snapBtn">Snapshots</button><button class="btn sm" data-rview="full" title="The full CoreBridge template, column by column">Template view</button><button class="btn sm" id="resetMk">Reset all markups</button><button class="btn sm" id="clearRrp">Clear price overrides</button></div></details><button class="btn pri" data-go="export">Export ${ic('arrow',16)}</button>`)+
  `<div id="rvStat">${svStatHTML()}</div>
  <div id="cbBar">${cbBarHTML()}</div>
  <div class="tiles" id="tiles">${tilesHTML()}</div>
- <div class="row" id="unitSeg" style="margin:0 0 12px;align-items:center;gap:10px">${unitSegHTML()}<span style="margin-left:auto" class="row"><button class="btn sm" id="resetMk">Reset all markups</button><button class="btn sm" id="clearRrp">Clear price overrides</button></span></div>
+ <div class="row" id="unitSeg" style="margin:0 0 12px;align-items:center;gap:10px">${unitSegHTML()}</div>
  <div class="panel svf"><div class="search">${ic('search',17)}<input type="search" id="rq" placeholder="Search by name or code" value="${esc(S.rq||'')}" aria-label="Search the basket"></div><div class="rl">Material type <small>pick several</small></div><div class="chips svc" id="svChips" aria-label="Material types"></div></div>
  <div class="bulk" id="svBulk"></div>
  <div id="sv"></div>
@@ -1467,6 +1468,7 @@ function netDlg(id){if(!isAdmin())return;const it=ITEM[id];if(!it)return;const e
  ${mks.length?`<h3 style="margin:6px 0 0;font-size:14px">Market reference</h3><div class="tw"><table><thead><tr><th>What it prices</th><th class="r">Price</th><th>Source</th><th>Confidence</th></tr></thead><tbody>${mks.map(m=>`<tr><td>${esc(m.product)}<div class="muted" style="font-size:12px">${m.kind==='material'?'Like for like with this material':'A finished product, so not like for like with a material price'}</div></td><td class="r mono">${mkRange(m)}<div class="muted" style="font-size:12px">${esc(m.unit)} · ${mkVat(m.vat)}</div></td><td>${mkSafe(m.url)?`<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.src)}</a>`:esc(m.src)}<div class="muted" style="font-size:12px">read ${mkDate(m.date)}</div></td><td>${esc(m.conf)}</td></tr>`).join('')}</tbody></table></div>`:''}
  <p class="muted" style="margin:0">Visible to head office only.</p></div>`,true)}
 document.addEventListener('click',e=>{const q=e.target.closest?e.target.closest.bind(e.target):null;if(!q)return;let b;
+ if(q('.mm .mmenu .btn')){const d=q('.mm');setTimeout(()=>{if(d)d.open=false},0)}else if(!q('.mm')){document.querySelectorAll('.mm[open]').forEach(d=>d.open=false)}
  if(b=q('[data-mkt]')){e.preventDefault();netDlg(b.dataset.mkt);return}
  if(b=q('[data-mkcat]')){mkCatDlg(b.dataset.mkcat);return}
  if(q('[data-mkadd]')){mkForm('');return}
