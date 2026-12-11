@@ -151,7 +151,7 @@ td.r,th.r{text-align:right}
 .rg .rh{padding-top:7px;padding-bottom:5px}
 .rg .rr{border-bottom:1px solid var(--line);min-height:50px}.rg .rr:hover{background:var(--soft)}.rg .rr.picked{background:var(--accent-soft)}
 .rg .rr.has-req{box-shadow:inset 3px 0 0 #D9625C}.rg .rr.has-warn{box-shadow:inset 3px 0 0 #C9A227}
-.rg .rr .nm{min-width:0;display:flex;flex-direction:column;gap:1px;user-select:none}.rg .rr .nm b{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rg .rr .nm small{color:var(--muted);font-size:11.5px}.rg .rr .nm .st{margin:0}.rg .rr .nm .st:empty{display:none}.rg .rr .nm .st{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.rg .rr .nm .iss{display:contents}.rg .rr .nm .st .chip{font-size:11px}
+.rg .rr .nm{min-width:0;display:flex;flex-direction:column;gap:1px;user-select:none}.rg .rr .nm b{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rg .rr .nm small{color:var(--muted);font-size:11.5px}.rg .rr .nm .st{margin:0}.rg .rr .nm .st:empty{display:none}.rg .rr .nm .st{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.rg .rr .nm .iss{display:contents}.rg .rr .nm .st .chip{font-size:11px}.rg .rr .nm .nmk{display:flex;gap:6px;align-items:center;margin-top:2px}.rg .rr .nm .nmk .chip{font-size:11px}.rg .rr .nm .mkt{font-size:11.5px;color:var(--muted);text-decoration:underline dotted;text-underline-offset:2px;cursor:pointer;background:none;border:0;padding:0}
 .rg .rr .cbbtn{min-width:0;width:100%;padding:5px 8px;font-size:12.5px}.rg .rr select.cell{width:100%;padding:5px 8px;font-size:12.5px;min-width:0}
 .cbw{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;min-width:0;padding-left:10px;border-left:1px solid var(--line)}.cb1{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;min-width:0}.cb1 .v{font-family:var(--f-mono);font-size:12.5px;white-space:nowrap}.cb1 .v.nil{color:var(--muted);font-family:inherit;font-size:12px}.cb1 .d{font-size:11px;font-weight:700;letter-spacing:.01em}.cb1 .d.up{color:var(--warn)}.cb1 .d.dn{color:var(--ok)}.cb1 .d.eq{color:var(--muted);font-weight:500}.cbu{color:var(--warn)}.cbd{color:var(--ok)}
 .newtag{grid-column:1/-1;justify-self:end;font-size:12px;font-weight:600;color:var(--accent2);border:1px solid var(--accent);border-radius:999px;padding:2px 10px;white-space:nowrap}
@@ -242,6 +242,7 @@ td.r,th.r{text-align:right}
 .it-main{min-width:0;display:flex;flex-direction:column}
 .it-main b{font-weight:600;overflow-wrap:anywhere}
 .it-main small{color:var(--muted);font-family:var(--f-mono);font-size:11.5px;overflow-wrap:anywhere}
+.bk .bk-g{display:flex;justify-content:space-between;align-items:center;padding:10px 2px 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:0}.bk .bk-g b{font-weight:600}.bk .bk-g span{font-family:var(--f-mono)}
 .it-main .ds{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .it-price{text-align:right;font-family:var(--f-mono);font-weight:500;white-space:nowrap}
 .it-price small{display:block;font-family:var(--f-body);font-size:11px;color:var(--muted);font-weight:400}
@@ -555,7 +556,7 @@ const COGS_ALIAS={"Other Cons - Equipment Hire": "Other Cons - Equip Hire", "Oth
 const cgFix=n=>COGS_ALIAS[n]||n,cgCols=c=>(c&&c[25]&&COGS_ALIAS[c[25]])?Object.assign({},c,{25:COGS_ALIAS[c[25]]}):c;
 const parseCogs=t=>String(t||'').split('\n').map(l=>l.replace(/[•·]/g,' ').trim()).filter(Boolean).map(l=>{const m=l.match(/^(\d+)\s+(.+)$/);return{code:'',name:(m?m[2]:l).trim()}});
 const CBMEMO=new Map();
-let S={cogsList:COGS0.map(x=>({...x})),cbcats:CBCATS.slice(),cbrules:JSON.parse(JSON.stringify(CB_RULES0)),lists:[],snaps:[],core:{},open:{},sel:{},rules:JSON.parse(JSON.stringify(DEF_RULES)),tol:{g:10,a:25},centre:'Dartford',tab:'select',opts:{hidden:true,header:false,incomplete:false},each:{type:'Discrete',unit:'Each'},seeded:{},crules:{},rscope:'centre',filt:{q:'',sup:'',cats:[],only:false,priced:false},rfilter:'all'};
+let S={regions:{},cogsList:COGS0.map(x=>({...x})),cbcats:CBCATS.slice(),cbrules:JSON.parse(JSON.stringify(CB_RULES0)),lists:[],snaps:[],core:{},open:{},sel:{},rules:JSON.parse(JSON.stringify(DEF_RULES)),tol:{g:10,a:25},centre:'Dartford',tab:'select',opts:{hidden:true,header:false,incomplete:false},each:{type:'Discrete',unit:'Each'},seeded:{},crules:{},rscope:'centre',filt:{q:'',sup:'',cats:[],only:false,priced:false},rfilter:'all'};
 let P=null,ITEM={};
 const cogsOpts=(cur,blank)=>{const L=S.cogsList||[];const has=L.some(x=>x.name===cur);return(blank!=null?`<option value="">${esc(blank)}</option>`:'')+((cur&&!has)?`<option value="${esc(cur)}" selected>${esc(cur)}</option>`:'')+L.map(x=>`<option value="${esc(x.name)}"${x.name===cur?' selected':''}>${esc(x.name)}</option>`).join('')};
 const KEY='pricelist-importer-v1';
@@ -889,6 +890,7 @@ function vSelect(){
     <div class="search">${ic('search',17)}<input type="search" id="q" placeholder="Search materials" value="${esc(S.filt.q)}" aria-label="Search materials"><kbd>/</kbd></div>
     <label class="sw"><input type="checkbox" id="fOnly"${S.filt.only?' checked':''}>Selected only</label>
     <label class="sw"><input type="checkbox" id="fPriced"${S.filt.priced?' checked':''}>Hide unpriced</label>
+    <label class="sw"><input type="checkbox" id="fDesc"${S.filt.desc?' checked':''}>Show descriptions</label>
     <label class="sw" id="recSw" hidden></label></div>
    <div class="rl">Material types <small>pick several</small></div><div class="chips" id="chips" aria-label="Material types (pick several)"></div></div></div>
   <div class="mainlist"><div id="recBanner"></div><div class="rbar" id="rbar"></div>
@@ -923,7 +925,7 @@ function selBody(keep){
  const groups={};rows.forEach(i=>(groups[i.cat]=groups[i.cat]||[]).push(i));
  const cap=700;let n=0,html='';FAMS=[];const adm=isAdmin(),srch=!!S.filt.q.trim();
  const star=(on,attr,any)=>adm?`<button type="button" class="rstar${on?' on':''}" ${attr} title="${on?'In the recommended range. Click to remove':'Add to the recommended range'}" aria-pressed="${on}">★</button>`:(any?'<span class="rstar on ro" title="Recommended by the network">★</span>':'');
- const row=(i,v)=>{const on=!!sel[i.id],r=isRec(i);return`<label class="it${on?' on':''}${v?' sub':''}"><input type="checkbox" data-pick="${esc(i.id)}"${on?' checked':''}><span class="box">${ic('check',14)}</span><span class="it-main"><b>${esc(v||i.name)}</b><small>${esc(i.code||'no code')}${i.alt?` (Metamark ${esc(i.alt)})`:''}${v?'':` · ${sizeLabel(i)}${i.supplier?` · ${esc(i.supplier)}`:''}`}${i.src?` · ${esc(i.src)}`:''}</small>${!v&&i.desc?`<span class="ds" title="${esc(i.desc)}">${esc(i.desc)}</span>`:''}</span><span class="it-end">${star(r,`data-rec="${esc(i.id)}"`,r)}<span class="it-price">${i.cost!=null?`£${fmt(i.cost)}<small>${isEach(i)?'cost each':'cost per m²'}</small>`:'<span class="tag warn">No price</span>'}</span></span></label>`};
+ const row=(i,v)=>{const on=!!sel[i.id],r=isRec(i);return`<label class="it${on?' on':''}${v?' sub':''}"><input type="checkbox" data-pick="${esc(i.id)}"${on?' checked':''}><span class="box">${ic('check',14)}</span><span class="it-main"><b>${esc(v||i.name)}</b><small>${esc(i.code||'no code')}${i.alt?` (Metamark ${esc(i.alt)})`:''}${v?'':` · ${sizeLabel(i)}${i.supplier?` · ${esc(i.supplier)}`:''}`}${i.src?` · ${esc(i.src)}`:''}</small>${!v&&i.desc&&S.filt.desc?`<span class="ds" title="${esc(i.desc)}">${esc(i.desc)}</span>`:''}</span><span class="it-end">${star(r,`data-rec="${esc(i.id)}"`,r)}<span class="it-price">${i.cost!=null?`£${fmt(i.cost)}<small>${isEach(i)?'cost each':'cost per m²'}</small>`:'<span class="tag warn">No price</span>'}</span></span></label>`};
  const famHTML=(g,idx)=>{const its=g.items,pr=its.map(x=>x.i.cost).filter(c=>c!=null),lo=Math.min(...pr),hi=Math.max(...pr),each=isEach(its[0].i),rc=its.filter(x=>isRec(x.i)).length,op=S.open[g.key]!==undefined?S.open[g.key]:srch;
   return`<section class="fam${op?' open':''}"><div class="fh"><label class="famck" title="Tick every size"><input type="checkbox" data-famck="${idx}" aria-label="Select every size of ${esc(g.name)}"><span class="box">${ic('check',14)}<i class="dash"></i></span></label><button type="button" class="fbtn" data-famtog="${idx}" aria-expanded="${op}"><span class="it-main"><b>${esc(g.name)}</b><small class="fsum"></small></span><span class="it-price">${pr.length?(lo===hi?`£${fmt(lo)}`:`£${fmt(lo)} – £${fmt(hi)}`)+`<small>${each?'cost each':'cost per m²'}</small>`:'<span class="tag warn">No price</span>'}</span><span class="chev">${ic('chev',16)}</span></button>${star(rc===its.length,`data-recfam="${idx}"`,rc>0)}</div><div class="fsub"${op?'':' hidden'}>${its.map(x=>row(x.i,x.v)).join('')}</div></section>`};
  for(const c of Object.keys(groups).sort()){
@@ -950,7 +952,7 @@ function renderBasket(){
  const items=selItems(),n=items.length;
  const b=$('#basket');
  if(b)b.innerHTML=`<div class="bk-h"><b>${esc(S.centre)} basket</b><span class="pill">${n}</span></div>`+
-  (n?`<ul class="bk">${items.slice(0,60).map(i=>`<li><span class="bk-n">${esc(i.name)}${eff(i).cost==null?'<span class="dot" title="No price"></span>':''}<small>${esc(i.supplier)}</small></span><button class="x" data-unpick="${esc(i.id)}" aria-label="Remove ${esc(i.name)}">${ic('x',14)}</button></li>`).join('')}</ul>${n>60?`<p class="muted">+ ${n-60} more</p>`:''}`:`<p class="muted bk-empty">Nothing selected yet. Tick materials on the left.</p>`)+
+  (n?`<ul class="bk">${(()=>{let last='';return items.slice().sort((a,b)=>a.supplier.localeCompare(b.supplier)||a.name.localeCompare(b.name)).slice(0,60).map(i=>{const g=i.supplier!==last?(last=i.supplier,`<li class="bk-g"><b>${esc(i.supplier)}</b><span>${items.filter(x=>x.supplier===i.supplier).length}</span></li>`):'';return g+`<li><span class="bk-n">${esc(i.name)}${eff(i).cost==null?'<span class="dot" title="No price"></span>':''}</span><button class="x" data-unpick="${esc(i.id)}" aria-label="Remove ${esc(i.name)}">${ic('x',14)}</button></li>`}).join('')})()}</ul>${n>60?`<p class="muted">+ ${n-60} more</p>`:''}`:`<p class="muted bk-empty">Nothing selected yet. Tick materials on the left.</p>`)+
   `<div class="bk-f"><button class="btn pri block" data-go="review"${n?'':' disabled'}>Review prices ${ic('arrow',16)}</button>${n?'<button class="lnk" id="clearBasket">Clear basket</button>':''}</div>`;
  const a=$('#abar');if(a)a.innerHTML=`<span><b>${n}</b> selected for ${esc(S.centre)}</span><button class="btn pri" data-go="review"${n?'':' disabled'}>Review prices ${ic('arrow',16)}</button>`}
 
@@ -1124,7 +1126,7 @@ const svIss=e=>{const hide=new Set(['cbcat','cogs','cost','rrp']);const q=e.req.
 function svRowHTML(it){const e=eff(it),each=isEach(it),rq=k=>e.req.includes(k),on=!!rsel()[it.id],flag=e.req.length||e.warn.length;
  return`<div class="rr${on?' picked':''}${e.req.length?' has-req':e.warn.length?' has-warn':''}" data-id="${esc(it.id)}">
  <label class="famck"><input type="checkbox" data-rsel="${esc(it.id)}"${on?' checked':''} aria-label="Select ${esc(e.name)}"><span class="box">${ic('check',14)}</span></label>
- <div class="nm"><b title="${esc(e.name)}">${esc(e.name)}</b><small>${esc(it.supplier)}${e.code?` · ${esc(e.code)}`:''} · ${each?'each':'per m²'}</small><div class="st">${svIss(e)}</div></div>
+ <div class="nm"><b title="${esc(e.name)}">${esc(e.name)}</b><small>${esc(it.supplier)}${e.code?` · ${esc(e.code)}`:''} · ${each?'each':'per m²'}</small><div class="st">${svIss(e)}</div>${netLine(it,e)?`<div class="nmk">${netLine(it,e)}</div>`:''}</div>
  <div class="cbc"><button class="cbbtn${e.cbo?' cust':''}${e.cbcats.length?'':' wb'}" data-cbmenu="${esc(it.id)}" aria-haspopup="listbox" aria-expanded="false" aria-label="CoreBridge category for ${esc(e.name)}" title="${e.cbo?'Set by you':'Suggested from the rules in Settings'}">${cbBtnHTML(e)}</button></div>
  <div class="cgc"><select class="cell cgsel${rq('cogs')?' rb':''}" data-sfc="${esc(it.id)}" aria-label="COGS account for ${esc(e.name)}">${cogsOpts(cgOf(e),'Choose…')}</select></div>
  <div class="coc">${e.cost!=null&&!rq('cost')?`<span class="mono">£${fmt(e.cost)}</span>`:`<input type="number" step="0.0001" min="0" class="cell num rb" data-sf="cost" value="${e.cost!=null?e.cost:''}" placeholder="Cost" aria-label="Cost for ${esc(e.name)}">`}</div>
@@ -1261,6 +1263,7 @@ const NET={f:'all',q:'',sort:'attn',skip:true,exp:{},sup:'',min:5,only:false,ope
 const NETRUN={on:false,stop:false,done:0,total:0,cur:''};
 let NETCHK=null,NETCONN='',NETNOTE='';
 const NETLS='pricelist-cbchecks-v1',DAY=864e5;
+const netKey=(sup,code)=>String(sup||'').trim().toLowerCase()+'|'+String(code||'').trim().toLowerCase();
 const baseKey=id=>String(id).replace(/^[^~|]*~/,'').toLowerCase();
 const netBand=d=>d<=30?0:d<=90?1:d<=180?2:3;
 const agoTxt=t=>{if(!t)return'never';const d=Math.floor((Date.now()-t)/DAY);if(d<=0){const h=Math.floor((Date.now()-t)/36e5);return h<1?'just now':h+' h ago'}return d===1?'yesterday':d+' days ago'};
@@ -1273,7 +1276,7 @@ function netData(){
  return{lists,sups,keys,cell}}
 /* ----- stored results: head office table when it exists, otherwise this browser ----- */
 async function netLoad(){
- if(NETCHK)return;NETCHK={};
+ if(NETCHK)return;NETCHK={};NETV++;
  try{const j=JSON.parse(localStorage.getItem(NETLS)||'{}');if(j&&typeof j==='object')NETCHK=j}catch(e){}
  if(REMOTE&&typeof SB!=='undefined'&&SB){try{const r=await SB.from('cb_checks').select('centre,at,data');if(r.error)throw r.error;(r.data||[]).forEach(x=>{if(x.data)NETCHK[x.centre]=Object.assign({at:Number(x.at)||0},x.data)});NETNOTE=''}
   catch(e){NETNOTE='Results are kept in this browser only. To keep them for every head office device, run supabase/cb_checks.sql once in Supabase.'}}}
@@ -1297,20 +1300,20 @@ async function netCheck(c){
  if(!j.hasPrices){const need=pairs.filter(p=>/^\d+$/.test(String(p.m.id))),cap=200;partial=need.length>cap;let i=0;const list=need.slice(0,cap);
   const work=async()=>{while(i<list.length){const p=list[i++];try{const r=await netGet('/cb/material?id='+p.m.id,c);p.m.cost=r.item.cost;p.m.price=r.item.price}catch(e){}}};
   await Promise.all([work(),work(),work()])}
- const tol=CB.tol,old=Date.now()-180*DAY,sup={},rows=[];let out=0,under=0,over=0,unset=0,cur=0,quiet=0,oldest='';
- pairs.forEach(p=>{const m=p.m,b=sup[p.sup]||(sup[p.sup]={m:0,o:0});b.m++;
+ const tol=CB.tol,old=Date.now()-180*DAY,sup={},rows=[],px={};let out=0,under=0,over=0,unset=0,cur=0,quiet=0,oldest='';
+ pairs.forEach(p=>{const m=p.m,b=sup[p.sup]||(sup[p.sup]={m:0,o:0});b.m++;if(m.price>0)px[netKey(p.sup,p.code||p.name)]=+(+m.price).toFixed(2);
   if(m.mod){if(!oldest||m.mod<oldest)oldest=m.mod;if(new Date(m.mod).getTime()<old)quiet++}
   if(!(m.cost>0)){unset++;return}
   if(Math.abs(p.cost-m.cost)<0.00005||Math.abs((p.cost-m.cost)/m.cost*100)<tol){cur++;return}
   out++;b.o++;const pc=(p.cost-m.cost)/m.cost*100;if(pc>0)under++;else over++;
   rows.push({n:p.name,k:p.code,s:p.sup,cb:m.cost,ls:p.cost,p:+pc.toFixed(2),m:m.mod||'',pk:p.picked?1:0})});
  rows.sort((a,b)=>Math.abs(b.p)-Math.abs(a.p));
- return{at:Date.now(),total:items.length,matched:pairs.length,cur,out,under,over,unset,quiet,oldest,sup,rows:rows.slice(0,60),tol,partial}}
+ return{at:Date.now(),total:items.length,matched:pairs.length,cur,out,under,over,unset,quiet,oldest,sup,rows:rows.slice(0,60),tol,partial,px}}
 async function netRun(list){
  if(NETRUN.on)return;NETRUN.on=true;NETRUN.stop=false;NETRUN.done=0;NETRUN.total=list.length;
  for(const c of list){if(NETRUN.stop)break;NETRUN.cur=c;if(S.tab==='network')vNetwork();
   try{NETCHK[c]=await netCheck(c)}catch(e){NETCHK[c]={at:Date.now(),err:e.message||'Could not read CoreBridge.',code:e.code||''}}
-  await netPersist(c);NETRUN.done++;await wait(500)}
+  NETV++;await netPersist(c);NETRUN.done++;await wait(500)}
  NETRUN.on=false;NETRUN.cur='';if(S.tab==='network')vNetwork()}
 /* ----- cost differences between centres' own lists ----- */
 function netCosts(D){
@@ -1416,6 +1419,31 @@ async function vNetwork(){
  $('#netMin').onchange=e=>{const n=parseFloat(e.target.value);NET.min=isFinite(n)&&n>=0?n:5;vNetwork()};
  $('#netOnly').onchange=e=>{NET.only=e.target.checked;vNetwork()}}
 let NETNOTE2='';
+
+/* head office: what the network charges for this material, from each centre's last CoreBridge check */
+let NETPX=null,NETPXV=-1,NETV=0;
+function netPrices(){
+ if(NETPX&&NETPXV===NETV)return NETPX;const m=new Map();
+ if(NETCHK)for(const c in NETCHK){const x=NETCHK[c];if(!x||x.err||!x.px)continue;for(const k in x.px){if(!m.has(k))m.set(k,[]);m.get(k).push({c,p:x.px[k],at:x.at})}}
+ NETPX=m;NETPXV=NETV;return m}
+function netStat(it,e){
+ if(typeof isAdmin!=='function'||!isAdmin()||!NETCHK)return null;
+ const L=netPrices().get(netKey(it.supplier,e.code||it.code));if(!L||L.length<3)return null;
+ const ps=L.map(x=>x.p),avg=ps.reduce((a,b)=>a+b,0)/ps.length;
+ return{L,n:L.length,avg,lo:Math.min(...ps),hi:Math.max(...ps)}}
+function netLine(it,e){const st=netStat(it,e);if(!st)return'';
+ let pos='';if(e.retail!=null&&st.avg>0){const d=(e.retail-st.avg)/st.avg*100,a=Math.abs(d),k=a<=S.tol.g?'ok':a<=S.tol.a?'warn':'bad';pos=` <span class="chip ${k}" title="This centre's selling price against the network average">${d>=0?'+':'−'}${a.toFixed(0)}%</span>`}
+ return`<button class="lnk sm mkt" data-mkt="${esc(it.id)}" title="Where this figure comes from">Network £${fmt(st.avg)} · ${st.n} centres</button>${pos}`}
+function netDlg(id){const it=ITEM[id];if(!it)return;const e=eff(it),st=netStat(it,e);if(!st)return;
+ const reg=c=>(S.regions||{})[c]||'No region',by={};st.L.forEach(x=>{(by[reg(x.c)]=by[reg(x.c)]||[]).push(x)});
+ const rrows=Object.entries(by).sort((a,b)=>a[0].localeCompare(b[0])).map(([r,a])=>{const p=a.map(x=>x.p),av=p.reduce((x,y)=>x+y,0)/p.length;return`<tr><td>${esc(r)}</td><td class="r mono">${a.length}</td><td class="r mono">${a.length>=3?'£'+fmt(av):'<span class="muted">needs 3</span>'}</td><td class="r mono">${a.length>=3?'£'+fmt(Math.min(...p))+' to £'+fmt(Math.max(...p)):''}</td></tr>`}).join('');
+ const crows=st.L.slice().sort((a,b)=>a.p-b.p).map(x=>`<tr><td>${esc(x.c)}</td><td class="muted">${esc(reg(x.c))}</td><td class="r mono">£${fmt(x.p)}</td><td class="muted">${agoTxt(x.at)}</td></tr>`).join('');
+ openOv(`<div class="ovh"><div><h2 style="margin:0">Where this price comes from</h2><p class="muted" style="margin:2px 0 0">${esc(e.name)}</p></div><button class="btn sm" id="ovClose">Close</button></div>
+ <div class="ovb stack"><p style="margin:0"><b>Network average £${fmt(st.avg)}</b> across ${st.n} centres, from £${fmt(st.lo)} to £${fmt(st.hi)}${e.retail!=null?`. This centre sells at £${fmt(e.retail)}.`:'.'}</p>
+ <div class="tw"><table><thead><tr><th>Region</th><th class="r">Centres</th><th class="r">Average</th><th class="r">Range</th></tr></thead><tbody>${rrows}</tbody></table></div>
+ <div class="tw"><table><thead><tr><th>Centre</th><th>Region</th><th class="r">Selling price</th><th>Read from CoreBridge</th></tr></thead><tbody>${crows}</tbody></table></div>
+ <p class="muted" style="margin:0">Each figure is the selling price held in that centre's CoreBridge, matched to this material by SKU when the centre was last checked on the Network page. Regional averages need at least three centres. Visible to head office only. Market reference prices are not included yet.</p></div>`,true)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mkt]');if(b){e.preventDefault();netDlg(b.dataset.mkt)}});
 
 /* ---------- rules ---------- */
 function vRules(){
@@ -1675,6 +1703,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset&&t.dataset.updck!==undefined){const r=UPD&&UPD.rows.find(x=>x.id===t.dataset.updck);if(r){r.ok=t.checked;const n=$('#updN');if(n)n.textContent=UPD.rows.filter(x=>x.ok).length+' approved'}return}
  if(t.dataset&&t.dataset.cbrf){const r=S.cbrules[+t.dataset.i];if(r){r[t.dataset.cbrf]=t.value.trim();cbReset();vSettings()}return}
  if(t.dataset&&t.dataset.uf){setUser(t);return}
+ if(t.dataset&&t.dataset.cenreg){const c=t.dataset.cenreg;S.regions=S.regions||{};const v=t.value.trim();if(v)S.regions[c]=v;else delete S.regions[c];save();return}
  if(t.dataset&&t.dataset.plnote){const l=S.lists.find(x=>x.id===t.dataset.plnote);if(l){l.note=t.value.trim();save()}return}
  if(t.dataset&&t.dataset.c!==undefined){const tr=t.closest('tr'),id=tr&&tr.dataset.id;if(!id||!(S.sel[S.centre]||{})[id])return;const c=+t.dataset.c,ov=OVR_SET(id);ov.cols=ov.cols||{};const e0=eff(ITEM[id]),def=tplBase(ITEM[id],e0)[c];
   if(String(t.value)===String(def))delete ov.cols[c];else ov.cols[c]=t.value;
@@ -1696,6 +1725,7 @@ document.addEventListener('change',e=>{const t=e.target;
   lastPick=idx;shiftHeld=false;save();refreshSelMeta();return}
  if(t.id==='fOnly'){S.filt.only=t.checked;selBody();return}
  if(t.id==='fPriced'){S.filt.priced=t.checked;selBody();return}
+ if(t.id==='fDesc'){S.filt.desc=t.checked;selBody();return}
  if(t.id==='oHidden'||t.id==='oHeader'||t.id==='oIncomplete'){S.opts[t.id==='oHidden'?'hidden':t.id==='oHeader'?'header':'incomplete']=t.checked;save();vExport();return}
  if(t.id==='tolg'||t.id==='tola'){const v=num(t.value);if(v!=null){S.tol[t.id==='tolg'?'g':'a']=v;save()}return}
  if(t.id==='eachType'||t.id==='eachUnit'){S.each[t.id==='eachType'?'type':'unit']=t.value.trim();save();return}
@@ -1776,7 +1806,7 @@ async function loadRemote(user){
   S.sel={};sl.forEach(r=>{(S.sel[r.centre]=S.sel[r.centre]||{})[r.item_id]=r.ov||{}});
   S.rules=JSON.parse(JSON.stringify(DEF_RULES));S.crules={};S.core={};
   ru.forEach(r=>{if(r.scope==='network')S.rules[r.category]=r.data;else(S.crules[r.scope]=S.crules[r.scope]||{})[r.category]=r.data});
-  se.filter(r=>r.scope==='network').forEach(r=>{if(r.key==='tol')S.tol=r.value;else if(r.key==='each')S.each=r.value;else if(r.key==='seeded')S.seeded=r.value||{};else if(r.key==='core'&&r.value&&typeof r.value==='object')S.core=r.value;else if(r.key==='cogs'&&Array.isArray(r.value)&&r.value.length)S.cogsList=r.value;else if(r.key==='cbcats'&&Array.isArray(r.value)&&r.value.length)S.cbcats=r.value;else if(r.key==='cbrules'&&Array.isArray(r.value)&&r.value.length)S.cbrules=r.value;else if(r.key==='centres'&&Array.isArray(r.value)&&r.value.length){CENTRES.length=0;r.value.forEach(c=>CENTRES.push(c))}});
+  se.filter(r=>r.scope==='network').forEach(r=>{if(r.key==='tol')S.tol=r.value;else if(r.key==='each')S.each=r.value;else if(r.key==='seeded')S.seeded=r.value||{};else if(r.key==='core'&&r.value&&typeof r.value==='object')S.core=r.value;else if(r.key==='cogs'&&Array.isArray(r.value)&&r.value.length)S.cogsList=r.value;else if(r.key==='cbcats'&&Array.isArray(r.value)&&r.value.length)S.cbcats=r.value;else if(r.key==='cbrules'&&Array.isArray(r.value)&&r.value.length)S.cbrules=r.value;else if(r.key==='regions'&&r.value&&typeof r.value==='object')S.regions=r.value;else if(r.key==='centres'&&Array.isArray(r.value)&&r.value.length){CENTRES.length=0;r.value.forEach(c=>CENTRES.push(c))}});
   S.seeded=S.seeded||{};
   try{S.snaps=(await get('snapshots')).map(r=>({id:r.id,centre:r.centre,name:r.name,at:Number(r.at)||0,auto:!!r.auto,n:(r.data&&r.data.n)||0,sel:(r.data&&r.data.sel)||{},prices:(r.data&&r.data.prices)||{}}));SNAPOK=true}catch(e){S.snaps=[];SNAPOK=false}
   S.centre=ME.role==='admin'?(CENTRES.includes(S.centre)?S.centre:CENTRES[0]):ME.centre;
@@ -1799,7 +1829,7 @@ function snap(){const m={lists:{},sel:{},rules:{},settings:{},snaps:{}};
  for(const c in S.sel)for(const id in S.sel[c])m.sel[c+SEP+id]=JSON.stringify(S.sel[c][id]);
  for(const k in S.rules)m.rules['network'+SEP+k]=JSON.stringify(S.rules[k]);
  for(const c in S.crules)for(const k in S.crules[c])if(Object.keys(S.crules[c][k]||{}).length)m.rules[c+SEP+k]=JSON.stringify(S.crules[c][k]);
- m.settings.tol=JSON.stringify(S.tol);m.settings.each=JSON.stringify(S.each);m.settings.seeded=JSON.stringify(S.seeded||{});m.settings.centres=JSON.stringify(CENTRES);m.settings.cbcats=JSON.stringify(S.cbcats);m.settings.cbrules=JSON.stringify(S.cbrules);m.settings.core=JSON.stringify(S.core||{});m.settings.cogs=JSON.stringify(S.cogsList);
+ m.settings.tol=JSON.stringify(S.tol);m.settings.regions=JSON.stringify(S.regions||{});m.settings.each=JSON.stringify(S.each);m.settings.seeded=JSON.stringify(S.seeded||{});m.settings.centres=JSON.stringify(CENTRES);m.settings.cbcats=JSON.stringify(S.cbcats);m.settings.cbrules=JSON.stringify(S.cbrules);m.settings.core=JSON.stringify(S.core||{});m.settings.cogs=JSON.stringify(S.cogsList);
  return m}
 function cloudQueue(){if(!ME||!LAST)return;clearTimeout(syncT);setSync('saving');syncT=setTimeout(push,900)}
 const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
@@ -1975,7 +2005,7 @@ function vSettings(){
    <div class="fld"><label for="tola">Amber when within (± % of target)</label><input type="number" id="tola" min="0" value="${S.tol.a}"></div>
    <div class="fld"><label for="eachType">Per-item rows: consumption unit type</label><input type="text" id="eachType" value="${esc(S.each.type)}"></div>
    <div class="fld"><label for="eachUnit">Per-item rows: consumption unit</label><input type="text" id="eachUnit" value="${esc(S.each.unit)}"></div></div></div>
-   <div class="panel stack"><h2 style="margin:0">Centres</h2><p class="muted" style="margin:0">Rename a centre and everything it owns (lists, selections, markups, users) moves with it. A centre can only be removed once it has no lists, selections or users.</p><div class="stack" style="gap:8px">${CENTRES.map(c=>`<div class="row" style="flex-wrap:nowrap"><input type="text" class="cell" id="cn-${esc(c)}" value="${esc(c)}" aria-label="Name of ${esc(c)}" style="max-width:260px"><button class="btn sm" data-cenren="${esc(c)}">Rename</button><button class="btn sm" data-cendel="${esc(c)}">Remove</button></div>`).join('')}</div><div class="row"><input type="text" id="newCentre" placeholder="New centre name" aria-label="New centre name"><button class="btn sm" id="addCentre">Add centre</button></div></div></div>`;return}
+   <div class="panel stack"><h2 style="margin:0">Centres</h2><p class="muted" style="margin:0">Give each centre a region (used for regional price figures), or rename a centre and everything it owns (lists, selections, markups, users) moves with it. A centre can only be removed once it has no lists, selections or users.</p><div class="stack" style="gap:8px">${CENTRES.map(c=>`<div class="row" style="flex-wrap:nowrap"><input type="text" class="cell" id="cn-${esc(c)}" value="${esc(c)}" aria-label="Name of ${esc(c)}" style="max-width:260px"><input type="text" class="cell" data-cenreg="${esc(c)}" list="regList" value="${esc((S.regions||{})[c]||'')}" placeholder="Region" aria-label="Region of ${esc(c)}" style="max-width:170px"><button class="btn sm" data-cenren="${esc(c)}">Rename</button><button class="btn sm" data-cendel="${esc(c)}">Remove</button></div>`).join('')}</div><datalist id="regList">${[...new Set(Object.values(S.regions||{}).filter(Boolean))].map(r=>`<option value="${esc(r)}">`).join('')}</datalist><div class="row"><input type="text" id="newCentre" placeholder="New centre name" aria-label="New centre name"><button class="btn sm" id="addCentre">Add centre</button></div></div></div>`;return}
  const rows=S.lists.slice().sort((a,b)=>(a.centre||'').localeCompare(b.centre||'')||a.supplier.localeCompare(b.supplier)).map(l=>{
   const others=CENTRES.filter(c=>c!==l.centre);
   return`<tr><td><strong>${esc(l.supplier)}</strong>${l.sample?' <span class="tag">sample</span>':''}</td><td><span class="tag ${l.centre?'u':'src'}">${l.centre?esc(l.centre):'Network'}</span></td><td class="muted">${esc(l.file)}</td><td class="muted">${new Date(l.at).toLocaleDateString('en-GB')}</td><td class="r">${l.items.length}</td><td class="r">${l.items.filter(i=>i.cost!=null).length}</td>
