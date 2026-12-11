@@ -876,7 +876,6 @@ function vLists(){
  h+='<div class="stack">';
  if(!isAdmin())S.upScope='centre';
  h+=seedBanner();h+=staleBanner(vis());
- {const CL=myCentres();if(CL.length>1)h+=`<div class="row"><div class="fld" style="min-width:240px"><label for="centrePg">Centre you are working on</label><select id="centrePg">${CL.map(c=>`<option${c===S.centre?' selected':''}>${esc(c)}</option>`).join('')}</select></div></div>`}
  if(isAdmin())h+=`<div class="row"><div class="fld" style="min-width:240px"><label for="upScope">This upload is for</label><select id="upScope"><option value="centre"${S.upScope!=='network'?' selected':''}>${esc(S.centre)} only</option><option value="network"${S.upScope==='network'?' selected':''}>All centres (network pricing)</option></select></div></div>`;
  if(P){h+=mapPanel()}else{
   h+=`<label class="drop" id="drop"><input type="file" id="file" accept=".csv,.xlsx,.xls,.txt"><span class="ico">${ic('upload',24)}</span><strong>Drop a pricelist here, or click to choose</strong><span>CSV or Excel. Metamark price files are recognised and converted automatically.</span></label>
@@ -1827,7 +1826,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='oFull'){S.opts.full=t.checked;save();vReview();return}
  if(t.id==='oCompact'){S.opts.compact=t.checked;save();const tb=$('#rtab');if(tb)tb.classList.toggle('compact',t.checked);return}
  if(t.id==='upScope'){S.upScope=t.value;return}
- if(t.id==='centreSel'||t.id==='centrePg'){S.centre=t.value;save();render();return}
+ if(t.id==='centreSel'){S.centre=t.value;save();render();return}
  if(t.id==='hdrRow'){P.hi=+t.value;guessMap();render();return}
  if(t.id==='basis'){P.basis=t.value;return}
  if(t.id==='supplier'){P.supplier=t.value;return}
